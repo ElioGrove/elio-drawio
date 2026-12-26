@@ -1,6 +1,6 @@
-import { SaxesParser } from 'saxes';
+import { MAX_DIAGRAM_BYTES, readDiagramStream } from '../../auth/diagram-xml.mjs';
 
-const maxSize = 10 * 1024 * 1024;
+const maxSize = MAX_DIAGRAM_BYTES;
 const prefix = 'diagrams/';
 const idPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -18,41 +18,14 @@ function failure(message, status) {
 }
 
 async function readDiagram(request) {
-  if (!request.body || Number(request.headers.get('Content-Length')) > maxSize) {
-    return { error: failure('文件不能为空或超过 10 MiB。', 413) };
+  const result = await readDiagramStream(request, { maxSize });
+  if (result.ok) return { bytes: result.bytes };
+  if (result.status === 413) {
+    const message =
+      result.reason === 'too_large' ? '文件超过 10 MiB。' : '文件不能为空或超过 10 MiB。';
+    return { error: failure(message, 413) };
   }
-  const reader = request.body.getReader();
-  const chunks = [];
-  let size = 0;
-  while (true) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    size += value.byteLength;
-    if (size > maxSize) {
-      await reader.cancel();
-      return { error: failure('文件超过 10 MiB。', 413) };
-    }
-    chunks.push(value);
-  }
-  const bytes = new Uint8Array(size);
-  let offset = 0;
-  for (const chunk of chunks) {
-    bytes.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-  chunks.length = 0;
-  try {
-    const xml = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-    const parser = new SaxesParser();
-    let root;
-    parser.on('opentag', tag => { root ??= tag.name; });
-    parser.on('doctype', () => { throw new Error('DOCTYPE'); });
-    parser.write(xml).close();
-    if (!['mxfile', 'mxGraphModel'].includes(root)) throw new Error('Invalid diagram root');
-    return { bytes };
-  } catch {
-    return { error: failure('请上传有效的 .drawio 或 draw.io XML 文件。', 400) };
-  }
+  return { error: failure('请上传有效的 .drawio 或 draw.io XML 文件。', 400) };
 }
 
 function describe(object, id) {
