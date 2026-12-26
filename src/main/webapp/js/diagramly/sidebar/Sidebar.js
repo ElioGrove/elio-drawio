@@ -48,6 +48,16 @@
 	Sidebar.prototype.gcp2 = ['Paths', 'Zones', 'Service Cards', 'Compute', 'API Management', 'Security', 'Data Analytics', 'Data Transfer', 'Cloud AI', 'Internet of Things', 'Databases', 'Storage', 'Management Tools', 'Networking', 'Developer Tools', 'Expanded Product Cards', 'User Device Cards', 'Product Cards', 'General Icons', 'Icons AI and Machine Learning', 'Icons Compute', 'Icons Serverless', 'Icons Data Analytics', 'Icons Operations', 'Icons Networking', 'Icons CI CD', 'Icons Integration Services', 'Icons API Management', 'Icons Internet of Things', 'Icons Databases', 'Icons Storage', 'Icons Security', 'Icons Migration', 'Icons Hybrid and Multi Cloud', 'Icons Open Source Icons'];
 
 	Sidebar.prototype.gcp3 = ['Categories', 'Core Products'];
+	Sidebar.prototype.cloudflare = ['Groups', 'General', 'Elements', 'Connectors', 'Compute', 'Storage', 'Integration', 'AI', 'Media', 'Application Performance', 'Application Security', 'Cloudflare One', 'Network Services', 'Observability', 'Platform', 'Product Icons'];
+
+	/**
+	 * The Cloudflare shapes stay hidden until Cloudflare has given permission
+	 * to use its icons: no palettes, no entry in More Shapes or in the
+	 * configuration of the libraries, nothing in the search. cloudflare=1 in
+	 * the URL shows them. Their stencils stay registered (Editor.js), so
+	 * diagrams that use them still render.
+	 */
+	Sidebar.prototype.cloudflareEnabled = urlParams['cloudflare'] == '1';
 	
 	Sidebar.prototype.gcpicons = ['AI and Machine Learning', 'API Management', 'Compute', 'Data Analytics', 'Databases', 'Developer Tools', 'Expanded Product Card Icons', 'Generic', 'Hybrid and Multi Cloud', 'Security', 'Internet of Things', 'Management Tools', 'Migration', 'Networking', 'Open Source Icons', 'Storage'];
 	
@@ -185,7 +195,13 @@
            	                           {id: 'archimate', libs: ['archimate']},
            	                           {id: 'webicons', libs: ['webicons', 'weblogos']},
            	                           {id: 'sysml', prefix: 'sysml', libs: Sidebar.prototype.sysml}];
-	
+
+	// Hidden until Cloudflare has given permission (see cloudflareEnabled)
+	if (Sidebar.prototype.cloudflareEnabled)
+	{
+		Sidebar.prototype.configuration.push({id: 'cloudflare', prefix: 'cloudflare', libs: Sidebar.prototype.cloudflare});
+	}
+
 	/**
 	 * Removes disabled libraries from search results.
 	 */
@@ -459,6 +475,145 @@
 	};
 	
 	/**
+	 * Returns true if the footer of the shapes shows the button of the
+	 * libraries (with the name More shapes of the action that it runs since 17
+	 * December 2026, Libraries before) instead of the link More Shapes
+	 * (updateMoreShapes): the feature librariesButton of
+	 * Editor.featureDefaults, on in Simple online first, off in Classic,
+	 * Sketch, Minimal and Atlas. Fusion has the button in the footer of its
+	 * Shapes card (createSimpleLibraries in SimpleShapeLibraries.js), which
+	 * hides More Shapes, so the footer of the other themes is left as it is
+	 * there.
+	 */
+	Sidebar.prototype.isLibrariesButtonShown = function()
+	{
+		return Editor.getFeatureTheme() != 'fusion' && Editor.isFeatureEnabled('librariesButton');
+	};
+
+	/**
+	 * Returns the button Libraries at the bottom of the shapes, the button of
+	 * Fusion in the look of the given skin: the glyph of the libraries, the
+	 * label Libraries and a chevron (Editor.glyphs), which calls the given
+	 * function when it is clicked. The skin has the class names of the button
+	 * (className), of its label (labelClassName) and of its chevron
+	 * (chevronClassName), and createIcon(image, className), which returns the
+	 * element of an icon of the given data URI. Simple shows it instead of
+	 * More Shapes (updateMoreShapes), Fusion in the footer of its Shapes card
+	 * (createSimpleLibraries in SimpleShapeLibraries.js).
+	 */
+	Sidebar.prototype.createLibrariesButton = function(skin, funct)
+	{
+		var btn = document.createElement('button');
+		btn.setAttribute('type', 'button');
+		btn.className = skin.className;
+
+		// Its own tooltip, else it shows the hint of the shapes of the panel
+		// (Kym, 8 December 2026: "it should be Select more or different shape
+		// libraries")
+		btn.setAttribute('title', mxResources.get('librariesHint', null,
+			'Select more or different shape libraries'));
+		btn.appendChild(skin.createIcon(Editor.createGlyphImage(Editor.glyphs.library)));
+
+		// More shapes, the name of the action shapes that it runs in every theme
+		// (one name per command, Kym and the driver, 17 December 2026,
+		// docs/fusion-glossary.md; it said Libraries before)
+		var label = document.createElement('span');
+		label.className = skin.labelClassName;
+		mxUtils.write(label, mxResources.get('moreShapes'));
+		btn.appendChild(label);
+
+		btn.appendChild(skin.createIcon(Editor.createGlyphImage(
+			Editor.glyphs.chevronRight), skin.chevronClassName));
+
+		mxEvent.addListener(btn, 'click', function(evt)
+		{
+			funct(evt);
+			mxEvent.consume(evt);
+		});
+
+		return btn;
+	};
+
+	/**
+	 * Keeps the footer of the shapes to update it (updateMoreShapes).
+	 */
+	var sidebarCreateMoreShapes = Sidebar.prototype.createMoreShapes;
+
+	Sidebar.prototype.createMoreShapes = function()
+	{
+		var div = sidebarCreateMoreShapes.apply(this, arguments);
+		this.moreShapesFooter = div;
+		this.updateMoreShapes();
+
+		return div;
+	};
+
+	/**
+	 * Shows Libraries or More Shapes in the footer of the shapes
+	 * (isLibrariesButtonShown), at the start and after a change of the theme
+	 * without a restart (the listener of currentThemeChanged in EditorUi.init).
+	 * Libraries is created when it is first shown, in the look of the theme:
+	 * a button across the panel below a line (.geLibrariesFooter in
+	 * grapheditor.css) whose glyphs are masks in the color of its text
+	 * (Menus.createShareMenuGlyph). It does what More Shapes does (the action
+	 * shapes): Simple has no list of the libraries in the panel, which
+	 * Libraries shows in Fusion, so it opens the dialog More Shapes.
+	 */
+	Sidebar.prototype.updateMoreShapes = function()
+	{
+		var footer = this.moreShapesFooter;
+		var ui = this.editorUi;
+
+		if (footer != null)
+		{
+			var shown = this.isLibrariesButtonShown();
+
+			if (shown && this.librariesButton == null && ui.menus != null)
+			{
+				this.librariesButton = this.createLibrariesButton({className: 'geBtn geLibrariesBtn',
+					labelClassName: 'geLibrariesBtnLabel', chevronClassName: 'geLibrariesBtnChevron',
+					createIcon: function(image, className)
+					{
+						var glyph = ui.menus.createShareMenuGlyph(image);
+
+						if (className != null)
+						{
+							glyph.classList.add(className);
+						}
+
+						return glyph;
+					}}, function()
+				{
+					var action = ui.actions.get('shapes');
+
+					if (action != null)
+					{
+						action.funct();
+					}
+				});
+
+				// The label and the tooltip follow a change of the language, as
+				// More Shapes
+				var btn = this.librariesButton;
+				var label = btn.querySelector('.geLibrariesBtnLabel');
+
+				ui.addListener('languageChanged', function()
+				{
+					label.textContent = '';
+					mxUtils.write(label, mxResources.get('moreShapes'));
+					btn.setAttribute('title', mxResources.get('librariesHint', null,
+						'Select more or different shape libraries'));
+				});
+
+				mxEvent.preventDefault(this.librariesButton);
+				footer.appendChild(this.librariesButton);
+			}
+
+			footer.classList.toggle('geLibrariesFooter', shown && this.librariesButton != null);
+		}
+	};
+
+	/**
 	 * Overrides the sidebar init.
 	 */
 	Sidebar.prototype.init = function()
@@ -547,6 +702,7 @@
 								{title: 'Cumulus', id: 'cumulus', image: IMAGE_PATH + '/sidebar-cumulus.png'},
 								{title: 'Citrix', id: 'citrix2', image: IMAGE_PATH + '/sidebar-citrix2.png'},
 								{title: 'Citrix (legacy)', id: 'citrix', image: IMAGE_PATH + '/sidebar-citrix.png'},
+								{title: 'Cloudflare', id: 'cloudflare', image: IMAGE_PATH + '/sidebar-cloudflare.png'},
 								{title: 'Dynamics365', id: 'dynamics365', image: IMAGE_PATH + '/sidebar-dynamics365.png'},
 								{title: 'Google Cloud Platform', id: 'gcp2', image: IMAGE_PATH + '/sidebar-gcp2.png'},
 								{title: 'Google Cloud Platform 2026', id: 'gcp3', image: IMAGE_PATH + '/sidebar-gcp3.png'},
@@ -582,6 +738,17 @@
 								{title: 'Web Icons', id: 'webicons', image: IMAGE_PATH + '/sidebar-webIcons.png'},
 								{title: mxResources.get('signs'), id: 'signs', image: IMAGE_PATH + '/sidebar-signs.png'}]}];
 
+		// Hidden until Cloudflare has given permission (see cloudflareEnabled)
+		if (!this.cloudflareEnabled)
+		{
+			for (var i = 0; i < this.entries.length; i++)
+			{
+				this.entries[i].entries = this.entries[i].entries.filter(function(entry)
+				{
+					return entry.id != 'cloudflare';
+				});
+			}
+		}
 	};
 
 	/**
@@ -612,6 +779,38 @@
 			{
 				if (mxEvent.getSource(evt).nodeName == 'BUTTON')
 				{
+					// Renders what the lazy paths (virtualPalettes, virtualThumbs)
+					// have not rendered yet, so the strip has every entry of the
+					// palette, also the ones that were never scrolled into view
+					if (content.initPaletteFn != null)
+					{
+						if (this.paletteObserver != null)
+						{
+							this.paletteObserver.unobserve(content);
+						}
+
+						content.initPaletteFn();
+					}
+
+					var items = content.querySelectorAll('a.geItem');
+
+					for (var i = 0; i < items.length; i++)
+					{
+						var fn = items[i].renderThumbFn;
+
+						if (fn != null)
+						{
+							items[i].renderThumbFn = null;
+
+							if (this.thumbObserver != null)
+							{
+								this.thumbObserver.unobserve(items[i]);
+							}
+
+							fn();
+						}
+					}
+
 					var svgs = content.getElementsByTagName('svg');
 					var w = 6 * 68 + 2 * 12;
 					var h = Math.ceil(svgs.length / 6) * 68 + 24 + 12;
@@ -1076,10 +1275,22 @@
 				});
 			}
 
+			sidebar.addPaletteContextMenuItems(id, addItem, addSeparator);
 			document.body.appendChild(menuDiv);
 			mxUtils.fit(menuDiv);
 			document.addEventListener('mousedown', hideMenu);
 		}));
+	};
+
+	/**
+	 * Hook to add the items of the palette with the given ID at the end of
+	 * the context menu of its title (installPaletteContextMenu) with
+	 * addItem(label, fn) and addSeparator(). This implementation adds none
+	 * (Fusion adds Clear recent... to Recent, SimpleUsedShapes.js).
+	 */
+	Sidebar.prototype.addPaletteContextMenuItems = function(id, addItem, addSeparator)
+	{
+		// empty
 	};
 
 	/**
@@ -1231,6 +1442,215 @@
 				}
 			}
 		}
+	};
+
+	/**
+	 * How long the title and the shapes of a library that was switched on
+	 * flash (flashPalette; the animation geSidebarFlash in grapheditor.css
+	 * lasts as long).
+	 */
+	Sidebar.flashDuration = 2000;
+
+	/**
+	 * Returns the IDs of the palettes that are shown, in their order.
+	 */
+	Sidebar.prototype.getShownPalettes = function()
+	{
+		var order = this.getCurrentPaletteOrder();
+		var result = [];
+
+		for (var i = 0; i < order.length; i++)
+		{
+			var elts = this.palettes[order[i]];
+
+			if (elts != null && elts[0].style.display != 'none')
+			{
+				result.push(order[i]);
+			}
+		}
+
+		return result;
+	};
+
+	/**
+	 * Shows the given entries as showEntries does. If the feature
+	 * revealNewLibrary of Editor.featureDefaults is on (Fusion and Simple),
+	 * the first of the palettes of the libraries that were off is opened,
+	 * scrolled into view and flashed at its place (revealPalettes). For the
+	 * libraries that the user switches on (Apply of More Shapes), not for
+	 * those of the settings, the URL or the configuration.
+	 */
+	Sidebar.prototype.showEntriesAndReveal = function(entries, remember, force)
+	{
+		var before = (Editor.isFeatureEnabled('revealNewLibrary')) ? this.getShownPalettes() : null;
+		this.showEntries(entries, remember, force);
+
+		if (before != null)
+		{
+			this.revealPalettes(this.getShownPalettes().filter(function(id)
+			{
+				return id != 'search' && mxUtils.indexOf(before, id) < 0;
+			}));
+		}
+	};
+
+	/**
+	 * Opens the first of the palettes with the given IDs in the order on the
+	 * screen (the first palette of a library of several, such as Mockups) and
+	 * scrolls it into view and flashes it once it is shown (revealNewPalette):
+	 * a library that was switched on is shown at its place, where showEntries
+	 * puts it, not closed and out of view (the driver, 17 December 2026: "nicht
+	 * zuoberst anzeigen, sondern wie bisher, aber ausklappen, highlighten und
+	 * in den Viewport scrollen"; Nr. 10 of the steps of Fusion of 15 December
+	 * 2026 had put it at the top). Neither the order of the palettes nor
+	 * whether a palette is open is stored.
+	 */
+	Sidebar.prototype.revealPalettes = function(ids)
+	{
+		var order = this.getCurrentPaletteOrder();
+		var first = null;
+
+		for (var i = 0; i < order.length && first == null; i++)
+		{
+			if (order[i] != 'search' && mxUtils.indexOf(ids, order[i]) >= 0 &&
+				this.palettes[order[i]] != null)
+			{
+				first = order[i];
+			}
+		}
+
+		if (first != null)
+		{
+			// Opens the first palette without storing that it is open
+			// (setLibraryExpanded writes the settings)
+			var elts = this.palettes[first];
+			var content = elts[1].firstChild;
+
+			if (content != null && content.style.display == 'none')
+			{
+				var ui = this.editorUi;
+				var own = Object.prototype.hasOwnProperty.call(ui, 'setLibraryExpanded');
+				var setLibraryExpanded = ui.setLibraryExpanded;
+				ui.setLibraryExpanded = function() {};
+
+				try
+				{
+					elts[0].click();
+				}
+				finally
+				{
+					if (own)
+					{
+						ui.setLibraryExpanded = setLibraryExpanded;
+					}
+					else
+					{
+						delete ui.setLibraryExpanded;
+					}
+				}
+			}
+
+			this.newPalette = first;
+			this.revealNewPalette();
+		}
+	};
+
+	/**
+	 * Scrolls the shapes so that the given title and palette are in view: the
+	 * least that shows all of them, or the title at the top of the shapes for
+	 * a palette taller than the shapes or a title above them. The shapes of
+	 * the palette are created first where they wait for the observer
+	 * (deferPaletteInit), as the height of its placeholder is not the height
+	 * of its shapes.
+	 */
+	Sidebar.prototype.scrollPaletteIntoView = function(elts)
+	{
+		var content = elts[1].firstChild;
+
+		if (content != null && content.initPaletteFn != null)
+		{
+			if (this.paletteObserver != null)
+			{
+				this.paletteObserver.unobserve(content);
+			}
+
+			content.initPaletteFn();
+		}
+
+		var w = this.wrapper.getBoundingClientRect();
+		var t = elts[0].getBoundingClientRect();
+		var bottom = Math.max(t.bottom, elts[1].getBoundingClientRect().bottom);
+		var dy = 0;
+
+		if (t.top < w.top || bottom - t.top > w.height)
+		{
+			dy = t.top - w.top;
+		}
+		else if (bottom > w.bottom)
+		{
+			dy = bottom - w.bottom;
+		}
+
+		if (dy != 0)
+		{
+			this.wrapper.scrollTop += dy;
+		}
+	};
+
+	/**
+	 * Shows the palette that revealPalettes opened (newPalette) and flashes
+	 * it, once it is shown: at once in Simple, when the Shapes card of Fusion
+	 * shows the shapes again after the list of the libraries
+	 * (setSimpleLibraryView). The shapes scroll it into view
+	 * (scrollPaletteIntoView). While the Shapes card of Fusion shows the list
+	 * or a library (smLibView), the palette waits for the shapes: the view of
+	 * a library shows the palettes in the same wrapper, and
+	 * setSimpleLibraryView restores the scroll position of the shapes before
+	 * it.
+	 */
+	Sidebar.prototype.revealNewPalette = function()
+	{
+		if (this.newPalette != null && this.editorUi != null && this.editorUi.smLibView != null)
+		{
+			return;
+		}
+
+		var elts = (this.newPalette != null) ? this.palettes[this.newPalette] : null;
+
+		if (elts == null)
+		{
+			this.newPalette = null;
+		}
+		else if (elts[0].style.display == 'none')
+		{
+			// Switched off again before it was shown
+			this.newPalette = null;
+		}
+		else if (elts[0].getClientRects().length > 0 && this.wrapper.clientHeight > 0)
+		{
+			this.newPalette = null;
+			this.scrollPaletteIntoView(elts);
+			this.flashPalette(elts);
+		}
+	};
+
+	/**
+	 * Flashes the given title and palette for a moment (flashDuration).
+	 */
+	Sidebar.prototype.flashPalette = function(elts)
+	{
+		for (var i = 0; i < elts.length; i++)
+		{
+			elts[i].classList.add('geSidebarFlash');
+		}
+
+		window.setTimeout(function()
+		{
+			for (var i = 0; i < elts.length; i++)
+			{
+				elts[i].classList.remove('geSidebarFlash');
+			}
+		}, Sidebar.flashDuration);
 	};
 
 	/**
@@ -1624,6 +2044,13 @@
 		this.addCumulusPalette();
 		this.addCitrix2Palette();
 		this.addCitrixPalette();
+
+		// Hidden until Cloudflare has given permission (see cloudflareEnabled)
+		if (this.cloudflareEnabled)
+		{
+			this.addCloudflarePalette();
+		}
+
 		this.addDynamics365Palette();
 		this.addGCP3Palette();
 		this.addGCP2Palette();
@@ -2183,6 +2610,18 @@
 	};
 
 	/**
+	 * Returns the name of the given icon set for the chips of the search.
+	 * The icon service names its sets by title case of their file names (Ai
+	 * Machine Learning for ai-machine-learning), so the name gets the
+	 * capitals of its acronyms and the lower case of its minor words
+	 * (Editor.fixTitleCase).
+	 */
+	Sidebar.prototype.getIconSetName = function(set)
+	{
+		return Editor.fixTitleCase((set.name != null) ? String(set.name) : '', true);
+	};
+
+	/**
 	 * Renders the chip row above the search results: matching built-in
 	 * libraries first (shown in the sidebar on click), then the matching
 	 * icon sets (installed as custom libraries via the existing plumbing,
@@ -2247,9 +2686,9 @@
 		{
 			(mxUtils.bind(this, function(set)
 			{
-				var chip = this.createSearchResultChip(set.name + ' (' + set.iconCount + ')',
-					mxResources.get('addToLibrary') + ': ' +
-					set.name + ' (' + set.iconCount + ')');
+				var label = this.getIconSetName(set) + ' (' + set.iconCount + ')';
+				var chip = this.createSearchResultChip(label,
+					mxResources.get('addToLibrary') + ': ' + label);
 
 				mxEvent.addListener(chip, 'click', mxUtils.bind(this, function(evt)
 				{

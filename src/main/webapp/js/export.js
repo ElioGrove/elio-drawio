@@ -25,6 +25,14 @@ var IMAGE_TIMEOUT = 15000;
 var MAX_IMAGE_TIMEOUT = 300000;
 var shadowBlocker = null;
 
+// This page loads no resources, so the XML and JSON exports named the page
+// that a file without pages gets (a bare mxGraphModel, CSV or Mermaid input)
+// pageWithNumber [jgraph/drawio-desktop#2591]
+if (mxResources.resources['pageWithNumber'] == null)
+{
+	mxResources.parse('pageWithNumber=Page-{1}');
+}
+
 /**
  * Adds shadow blocker style.
  */
@@ -230,6 +238,162 @@ function getMermaidPageXml(editorUi, xml)
 	return (typeof editorUi.createMermaidPageXml === 'function') ?
 		editorUi.createMermaidPageXml(xml) : xml;
 };
+
+/**
+ * Returns the page background of the given value (see Graph.parseBackground,
+ * which removes values that are nested too deeply to show), or the value if
+ * the app has no such function.
+ */
+function parseBackground(value)
+{
+	return (typeof Graph.parseBackground === 'function') ?
+		Graph.parseBackground(value) : value;
+}
+
+/**
+ * Shows, hides and styles the cells of the page with the given ID in the given
+ * graph as the window that sent the export showed them (the steps of custom
+ * links in locked files and read-only windows, see EditorUi.getCellViewState),
+ * in the view of the graph only (Graph.cellViewVisibility and
+ * Graph.cellViewStyles). The model is not changed, so a copy of the diagram in
+ * the output keeps the file's state. The state maps the ID of a page (0 for a
+ * diagram without pages) to the visibility (cell ID to true or false) and the
+ * styles (cell ID to a list of [key, value], a null value removes the key) of
+ * its cells. Of the styles of a cell only the last maxStyleKeys pairs are read
+ * and the last value of each key is used. Anything else in it is ignored, as
+ * is the state if the graph has no view of its own for cells (this file can be
+ * newer than app.min.js after a release). Returns true if the view changed.
+ */
+function applyCellViewState(graph, state, pageId)
+{
+	var has = function(obj, key)
+	{
+		return obj != null && typeof obj === 'object' &&
+			Object.prototype.hasOwnProperty.call(obj, key);
+	};
+
+	var page = (pageId != null) ? (has(state, pageId) ? state[pageId] : null) :
+		(has(state, '0') ? state['0'] : null);
+
+	if (page == null || typeof page !== 'object' || typeof mxDictionary !== 'function' ||
+		typeof graph.refreshCellViewVisibility !== 'function' ||
+		typeof graph.refreshCellViewStyles !== 'function' ||
+		typeof graph.getStyleInView !== 'function')
+	{
+		return false;
+	}
+
+	var model = graph.getModel();
+
+	// Only cells of the model with the given ID (no table rows or cells, whose
+	// visibility the window does not change either)
+	var getCell = function(id)
+	{
+		var cell = model.getCell(id);
+
+		return (cell instanceof mxCell && cell.getId() == id && model.contains(cell)) ? cell : null;
+	};
+
+	var hidden = [];
+	var styled = [];
+
+	if (page.visible != null && typeof page.visible === 'object')
+	{
+		for (var id in page.visible)
+		{
+			var cell = has(page.visible, id) ? getCell(id) : null;
+			var visible = page.visible[id];
+
+			if (cell != null && typeof visible === 'boolean' && !graph.isTableRow(cell) &&
+				!graph.isTableCell(cell) && model.isVisible(cell) != visible)
+			{
+				if (graph.cellViewVisibility == null)
+				{
+					graph.cellViewVisibility = new mxDictionary();
+				}
+
+				graph.cellViewVisibility.put(cell, {cell: cell, visible: visible});
+				hidden.push(cell);
+			}
+		}
+	}
+
+	if (page.styles != null && typeof page.styles === 'object')
+	{
+		for (var id in page.styles)
+		{
+			var cell = has(page.styles, id) ? getCell(id) : null;
+			var list = page.styles[id];
+			var styles = [];
+
+			if (cell != null && Array.isArray(list))
+			{
+				// One value for each key, the last, in the order in which the
+				// keys were last set, as the window keeps them (see
+				// Graph.putCellStylesInView). Only the last maxStyleKeys pairs
+				// of each cell are read: the window sends each key of a cell
+				// once and keeps at most as many keys (maxCellViewStyleKeys),
+				// so every state that it can hold is drawn, and as each key is
+				// a pass over the style of the cell (see Graph.getStyleInView)
+				// a request cannot make the styles of its cells take more than
+				// linear time. No limit for all cells, which would draw cells
+				// of a page with many styled cells as in the file (the cells
+				// are those of the diagram of the request).
+				var keys = Object.create(null);
+				var first = Math.max(0, list.length - applyCellViewState.maxStyleKeys);
+
+				for (var i = list.length - 1; i >= first; i--)
+				{
+					var key = (Array.isArray(list[i])) ? list[i][0] : null;
+					var value = (Array.isArray(list[i])) ? list[i][1] : null;
+
+					// Keys of the prototype are not styles (the parsed style is
+					// an object)
+					if (typeof key === 'string' && key.length > 0 && key != '__proto__' &&
+						key != 'constructor' && key != 'prototype' && (value == null ||
+						typeof value === 'string' || typeof value === 'number' ||
+						typeof value === 'boolean') && keys[key] !== true)
+					{
+						keys[key] = true;
+						styles.push({key: key, value: value});
+					}
+				}
+
+				styles.reverse();
+			}
+
+			if (styles.length > 0)
+			{
+				if (graph.cellViewStyles == null)
+				{
+					graph.cellViewStyles = new mxDictionary();
+				}
+
+				graph.cellViewStyles.put(cell, {cell: cell, styles: styles});
+				styled.push(cell);
+			}
+		}
+	}
+
+	if (hidden.length > 0)
+	{
+		graph.refreshCellViewVisibility(hidden);
+	}
+
+	if (styled.length > 0)
+	{
+		graph.refreshCellViewStyles(styled);
+	}
+
+	return hidden.length > 0 || styled.length > 0;
+};
+
+/**
+ * Most [key, value] pairs that applyCellViewState reads for the styles of a
+ * cell (the last ones), as many keys as the window sets on a cell
+ * (Graph.maxCellViewStyleKeys), each once.
+ */
+applyCellViewState.maxStyleKeys = 256;
 
 function render(data)
 {
@@ -443,6 +607,10 @@ function render(data)
 	
 	var graph = new Graph(container);
 	graph.enableFlowAnimation = true;
+
+	// A screenshot or a PDF is a still, where every dot of the flow cycle is
+	// in the middle of its line; an SVG keeps the slots
+	graph.staticFlowAnimation = data.format != 'svg';
 
 	// Tags the rendered nodes of cells with tooltips and notes so their page
 	// positions can be measured in collectAnnotRects for PDF annotations
@@ -765,6 +933,14 @@ function render(data)
 		// canonical edge treatment.
 		var layouts = [];
 
+		// The desktop CLI has a limit of its own (--timeout, none by default),
+		// so ELK's limit of 60 s (drawio-elk since 0.1.0+commit.fe0e3f2) must
+		// not end a layout there. timeLimit 0 is no limit. It reaches the ELK
+		// layouts alone (createLayouts passes elkOptions to nothing else) and
+		// never comes from the layout JSON (elkConfigToOptions drops it). An
+		// export service keeps ELK's limit.
+		var elkRunOptions = (mxIsElectron) ? {timeLimit: 0} : null;
+
 		if (data.normalize)
 		{
 			layouts.push({execute: function()
@@ -778,9 +954,9 @@ function render(data)
 			if (data.layout != null)
 			{
 				layouts = layouts.concat(layoutIsJson ?
-					layoutGraph.createLayouts(layoutList) :
-					[new ElkLayout(layoutGraph, elkPreset.algorithm,
-						elkPreset.options, ElkLayout.CANONICAL_EDGE)]);
+					layoutGraph.createLayouts(layoutList, elkRunOptions) :
+					[new ElkLayout(layoutGraph, elkPreset.algorithm, elkPreset.options,
+						Object.assign({}, ElkLayout.CANONICAL_EDGE, elkRunOptions))]);
 			}
 		}
 		catch (e)
@@ -954,11 +1130,51 @@ function render(data)
 		return editorUi.createFileData(editorUi.getXmlFileData(null, null, uncompressed));
 	};
 
-	if (mxIsElectron && data.format == 'xml')
+	// Returns the output of File > Export as > JSON for all pages or for the
+	// pages from data.from to data.to (the first page by default). Runs before
+	// the page selection below, so it selects the pages itself, with the same
+	// rules [jgraph/drawio-desktop#2591]
+	function getFileJson()
+	{
+		var fileNode = origXmlDoc.documentElement;
+
+		if (data.allPages != '1' && fileNode.nodeName == 'mxfile')
+		{
+			var pages = fileNode.getElementsByTagName('diagram');
+
+			if (pages.length > 1)
+			{
+				var first = Math.max(0, Math.min(parseInt(data.from) || 0, pages.length - 1));
+				var last = parseInt(data.to);
+				last = isNaN(last) ? first : Math.max(first, Math.min(last, pages.length - 1));
+				var pagesNode = fileNode.cloneNode(false);
+				pagesNode.removeAttribute('pages');
+
+				for (var i = first; i <= last; i++)
+				{
+					pagesNode.appendChild(pages[i].cloneNode(true));
+				}
+
+				fileNode = pagesNode;
+			}
+		}
+
+		var xml = mxUtils.getXml(fileNode);
+		var editorUi = new HeadlessEditorUi();
+		editorUi.setCurrentFile(new LocalFile(editorUi, xml));
+		editorUi.setFileData(xml);
+
+		return JSON.stringify(editorUi.createJsonForExport(true,
+			data.embedXml == '1', false, false), null, 2);
+	};
+
+	// JSON goes on the xml-data message as well, as both are file text
+	if (mxIsElectron && (data.format == 'xml' || data.format == 'json'))
 	{
 		try
 		{
-			electron.sendMessage('xml-data', getFileXml(data.uncompressed));
+			electron.sendMessage('xml-data', (data.format == 'json') ?
+				getFileJson() : getFileXml(data.uncompressed));
 		}
 		catch(e)
 		{
@@ -1107,7 +1323,7 @@ function render(data)
 		// (graph.background is not populated in this headless renderer, as the
 		// model is decoded directly without setGraphXml) [jgraph/drawio-desktop#2469]
 		var bg = (data.bg == mxConstants.NONE) ? null :
-			xmlDoc.documentElement.getAttribute('background');
+			parseBackground(xmlDoc.documentElement.getAttribute('background'));
 
 		if (bg == mxConstants.NONE || bg == '')
 		{
@@ -1136,9 +1352,12 @@ function render(data)
 		// (see imagePageVisible in renderPage, which installs the
 		// getBackgroundPageBounds override that getSvg uses)
 		// Cell Metadata in the export dialog: adds the properties of
-		// the cells as data-meta-* attributes (see createSvgImageExport)
-		var imgExport = (data.embedCellMetadata == '1') ?
-			graph.createSvgImageExport(true) : null;
+		// the cells as data-meta-* attributes, and Tags and Layers
+		// (embedTagsAndLayers, off if absent) the tags and the names of
+		// the layers as data-tags and data-layer (see createSvgImageExport)
+		var addTags = data.embedTagsAndLayers == '1';
+		var imgExport = (data.embedCellMetadata == '1' || addTags) ?
+			graph.createSvgImageExport(data.embedCellMetadata == '1', null, null, addTags) : null;
 
 		// getSvg adds the gradient of the page background only for
 		// the background color of the page (see
@@ -1149,9 +1368,11 @@ function render(data)
 
 		try
 		{
+			// optimizeSvg: no fallback text of the labels (see doSend)
 			svgRoot = graph.getSvg(bg, expScale, data.border, false, null,
 				true, null, imgExport, linkTarget, null, null, theme,
-				(data.exportType == 'page') ? 'page' : null);
+				(data.exportType == 'page') ? 'page' : null, null, null,
+				null, null, data.optimizeSvg == '1');
 		}
 		finally
 		{
@@ -1231,9 +1452,62 @@ function render(data)
 								Editor.prototype.addMathCss(svgRoot);
 							}
 						
-							function doSend() 
+							// svgImageSize (original, actual or small): the size of the
+							// embedded bitmaps (see EditorUi.resampleSvgImages). The copy
+							// of the diagram (embedXml) is separate from the picture and
+							// keeps them as they are. A value that is not an image size,
+							// or an SVG without embedded bitmaps, is ignored with a warning
+							// (fixed texts, without the value). Checks the function as this
+							// file can be newer than app.min.js after a release.
+							function resampleImages(done)
+							{
+								var imageSize = data.svgImageSize;
+
+								if (imageSize == null || imageSize === '' || imageSize == 'original')
+								{
+									done();
+								}
+								else if (typeof EditorUi.resampleSvgImages !== 'function')
+								{
+									console.warn('svgImageSize ignored: not supported by this version');
+									done();
+								}
+								else if (!EditorUi.isSvgImageSize(imageSize))
+								{
+									console.warn('svgImageSize ignored: use original, actual or small');
+									done();
+								}
+								else
+								{
+									EditorUi.resampleSvgImages(svgRoot, imageSize, function(root, count)
+									{
+										if (count == 0)
+										{
+											console.warn('svgImageSize ignored: the SVG has no embedded bitmaps');
+										}
+
+										done();
+									});
+								}
+							};
+
+							function doSend()
+							{
+								resampleImages(send);
+							};
+
+							function send()
 							{
 								var editable = data.embedXml == '1';
+
+								// optimizeSvg '1': smaller without a visible change in
+								// browsers, with the diagram (see EditorUi.exportSvg).
+								// Checks the function as this file can be newer than
+								// app.min.js after a release.
+								if (data.optimizeSvg == '1' && typeof Graph.optimizeSvg === 'function')
+								{
+									Graph.optimizeSvg(svgRoot, data.embedCellMetadata == '1');
+								}
 
 								if (editable)
 								{
@@ -1625,6 +1899,9 @@ function render(data)
 	 */
 	function renderPage(currentPageId)
 	{
+		// The bounds of all layers of the previous page (see allLayersBounds)
+		graph.fixedGraphBounds = null;
+
 		// Configures math typesetting
 		math = xmlDoc.documentElement.getAttribute('math') == '1';
 		graph.mathEnabled = math;
@@ -1703,21 +1980,26 @@ function render(data)
 		// MathJax to load before reaching this point (see the math gate at the
 		// top of render), and typesetting is synchronous, so refresh the bounds
 		// from this typeset. [jgraph/drawio#5564]
-		if (Editor.mathOutputSize && graph.mathEnabled &&
-			typeof DrawioMathJax !== 'undefined' && typeof DrawioMathJax.typeset === 'function')
+		var typesetMath = function()
 		{
-			try
+			if (Editor.mathOutputSize && graph.mathEnabled &&
+				typeof DrawioMathJax !== 'undefined' && typeof DrawioMathJax.typeset === 'function')
 			{
-				DrawioMathJax.typeset([graph.container]);
-			}
-			catch (e)
-			{
-				// Bounds fall back to the source size and renderMath below
-				// typesets the final output
-			}
+				try
+				{
+					DrawioMathJax.typeset([graph.container]);
+				}
+				catch (e)
+				{
+					// Bounds fall back to the source size and renderMath below
+					// typesets the final output
+				}
 
-			graph.refreshMathBounds();
-		}
+				graph.refreshMathBounds();
+			}
+		};
+
+		typesetMath();
 
 		var bg;
 
@@ -1729,7 +2011,7 @@ function render(data)
 			}
 			else
 			{
-				bg = xmlDoc.documentElement.getAttribute('background');
+				bg = parseBackground(xmlDoc.documentElement.getAttribute('background'));
 
 				if (bg == 'none' || !bg)
 				{
@@ -1750,7 +2032,7 @@ function render(data)
 			// (data.bg == 'none') overrides the diagram background as in
 			// the SVG and PDF paths [jgraph/drawio-desktop#1905]
 			bg = (data.bg == mxConstants.NONE) ? null :
-				xmlDoc.documentElement.getAttribute('background');
+				parseBackground(xmlDoc.documentElement.getAttribute('background'));
 
 			// Normalizes values for transparent backgrounds
 			if (bg == 'none' || bg == '')
@@ -1833,6 +2115,34 @@ function render(data)
 			}
 		}
 
+		// Handle layers shown or hidden only in the window of the export
+		// (see EditorUi.getLayerVisibilityMap). Only booleans of own keys are
+		// used, as the IDs come from the request.
+		if (extras != null && extras.layerVisibility != null &&
+			typeof extras.layerVisibility === 'object')
+		{
+			var ownValue = function(obj, key)
+			{
+				return (obj != null && typeof obj === 'object' &&
+					Object.prototype.hasOwnProperty.call(obj, key)) ? obj[key] : null;
+			};
+
+			var pageLayers = ownValue(extras.layerVisibility, currentPageId) ||
+				ownValue(extras.layerVisibility, 0);
+			var layerCount = model.getChildCount(model.root);
+
+			for (var i = 0; i < layerCount && pageLayers != null; i++)
+			{
+				var layer = model.getChildAt(model.root, i);
+				var visible = ownValue(pageLayers, layer.getId());
+
+				if (typeof visible === 'boolean')
+				{
+					model.setVisible(layer, visible);
+				}
+			}
+		}
+
 		// Handle hidden tags
 		if (extras != null && extras.hiddenTags != null)
 		{
@@ -1847,6 +2157,26 @@ function render(data)
 			{
 				graph.hiddenTags = [];
 			}
+		}
+
+		// Shows, hides and styles the cells of this page as the window of the
+		// export showed them, in the view only (the graph is reused for all
+		// pages, and the decoded page has new cells)
+		graph.cellViewVisibility = null;
+		graph.cellViewStyles = null;
+		applyCellViewState(graph, (extras != null) ? extras.cellViewState : null, currentPageId);
+
+		// Keeps the bounds of all layers of the page while only some layers
+		// are shown, so that the images of different layers have the same
+		// size and line up (--size page included, as the pages under all
+		// layers are used). An app.min.js from before the option ignores it.
+		// The labels of the layers that the export shows or hides above and
+		// of the layers that are shown for the measure are drawn after the
+		// typeset above, so they are typeset again for the measure.
+		if (extras != null && extras.allLayersBounds == true &&
+			typeof graph.getAllLayersBounds === 'function')
+		{
+			graph.fixedGraphBounds = graph.getAllLayersBounds(typesetMath);
 		}
 
 		// Sets initial value for PDF page background
@@ -2136,6 +2466,17 @@ function render(data)
 				throw new Error('Too many pages in print output: ' + printPageCount);
 			}
 
+			// Leaves out the sheets with nothing on them with skipEmptyPages=1
+			// (the option Skip Empty Pages of Print in the desktop app), but
+			// never all sheets of the output: the last page keeps one. Checks
+			// nothing in mxPrintPreview, which ignores the fields if this file
+			// is newer than app.min.js after a release.
+			var setSkipEmptyPages = function(pv)
+			{
+				pv.skipEmptyPages = data.skipEmptyPages == '1';
+				pv.keepOnePage = to == null || from >= to;
+			};
+
 			if (preview == null)
 			{
 				preview = new mxPrintPreview(graph, scale, pf, border, x0, y0);
@@ -2210,6 +2551,7 @@ function render(data)
 				preview.gridColor = gridColor;
 				preview.gridSize = graph.gridSize;
 				preview.gridSteps = graph.view.gridSteps;
+				setSkipEmptyPages(preview);
 				preview.open(null, window, null, null, anchorId, pf);
 			}
 			else
@@ -2219,6 +2561,7 @@ function render(data)
 				preview.gridSteps = graph.view.gridSteps;
 				preview.backgroundColor = getPrintBackground(bg);
 				preview.autoOrigin = autoOrigin; 
+				setSkipEmptyPages(preview);
 				preview.appendGraph(graph, scale, x0, y0, null, null, anchorId, pf);
 			}
 

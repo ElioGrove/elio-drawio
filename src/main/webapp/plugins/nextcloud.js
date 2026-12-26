@@ -12,6 +12,12 @@ Draw.loadPlugin(function(ui)
     
     mxEvent.addListener(window, 'message', mxUtils.bind(this, function(evt)
     {
+        // Only messages of the host, as in EditorUi.installMessageHandler
+        if (evt.source != (ui.embedMessageSource || window.opener || window.parent))
+        {
+            return;
+        }
+
         var data = evt.data;
 
         try
@@ -159,11 +165,16 @@ Draw.loadPlugin(function(ui)
     {
         this.saveStarted = true;
         
+        // Without an error function, DrawioFile.save throws
         DrawioFile.prototype.save.apply(this, [revision, mxUtils.bind(this, function()
         {
             this.saveFile(null, revision, success, error, unloading, overwrite);
             this.saveStarted = false;
-        }), error, unloading, overwrite]);
+        }), (error != null) ? mxUtils.bind(this, function(err)
+        {
+            this.saveStarted = false;
+            error(err);
+        }) : null, unloading, overwrite]);
     };
 
     /**
@@ -197,14 +208,85 @@ Draw.loadPlugin(function(ui)
             {
                 this.beginSave();
 
+                var saveError = mxUtils.bind(this, function(err)
+                {
+                    try
+                    {
+                        this.savingFile = false;
+
+                        if (this.isConflict(err))
+                        {
+                            EditorUi.debug('EmbedFile.saveFile.conflict', [this],
+                                'err', err, 'overwrite', overwrite);
+
+                            // Overwrite was chosen against the other version: no
+                            // catchup, the conflict dialog comes back instead
+                            if (overwrite)
+                            {
+                                this.setConflict();
+
+                                if (error != null)
+                                {
+                                    error(err);
+                                }
+                            }
+                            else
+                            {
+                                this.handleSaveConflict(null, doSave, error);
+                            }
+                        }
+                        else if (error != null)
+                        {
+                            error(err);
+                        }
+                    }
+                    catch (e)
+                    {
+                        this.savingFile = false;
+
+                        if (error != null)
+                        {
+                            error(e);
+                        }
+                        else
+                        {
+                            throw e;
+                        }
+                    }
+                });
+
+                // The app answers 409 for an etag that is not the one of the
+                // stored file and 400 for none, so Overwrite sends the etag
+                // that the stored file has now (jgraph/drawio#5862)
                 var doSave = mxUtils.bind(this, function()
+                {
+                    if (overwrite)
+                    {
+                        this.loadDescriptor(mxUtils.bind(this, function(desc)
+                        {
+                            try
+                            {
+                                writeFile(this.getDescriptorEtag(desc));
+                            }
+                            catch (e)
+                            {
+                                saveError(e);
+                            }
+                        }), saveError);
+                    }
+                    else
+                    {
+                        writeFile(this.getCurrentEtag());
+                    }
+                });
+
+                var writeFile = mxUtils.bind(this, function(etag)
                 {
                     try
                     {
                         var lastDesc = this.desc;
                         var savedData = this.getData();
-                        var etag = this.getCurrentEtag();
-                        
+
                         if (this.sync != null)
                         {
                             this.sync.fileSaving();
@@ -242,37 +324,7 @@ Draw.loadPlugin(function(ui)
                                     throw e;
                                 }
                             }
-                        }),
-                        mxUtils.bind(this, function(err)
-                        {
-                            try
-                            {
-                                this.savingFile = false;
-                            
-                                if (this.isConflict(err))
-                                {
-                                    EditorUi.debug('EmbedFile.saveFile.conflict', [this], 'err', err);
-                                    this.handleSaveConflict(null, doSave, error);
-                                }
-                                else if (error != null)
-                                {
-                                    error(err);
-                                }
-                            }
-                            catch (e)
-                            {
-                                this.savingFile = false;
-                                
-                                if (error != null)
-                                {
-                                    error(e);
-                                }
-                                else
-                                {
-                                    throw e;
-                                }
-                            }
-                        }));
+                        }), saveError);
                     }
                     catch (e)
                     {
@@ -453,13 +505,9 @@ Draw.loadPlugin(function(ui)
         ui.remoteInvoke('getFileInfo', this.desc.ver > 1? [this.desc.id, this.desc.shareToken] : [this.desc.path], null, success, error);
     };
     
-    var allowAutoSave = true;
-    
-    EmbedFile.prototype.isAutosaveNow = function(success, error)
-    {
-        return allowAutoSave;
-    };
-    
+    // The Save that waits for a save in progress, see below
+    var waitingSave = null;
+
     //Ensure saving is via the file
     ui.actions.get('save').funct = function(exit)
     {
@@ -469,15 +517,26 @@ Draw.loadPlugin(function(ui)
         }
 
         var curFile = ui.getCurrentFile();
-        
-        if (exit)
+
+        // A new file is created when its template is chosen
+        if (curFile == null)
         {
-            allowAutoSave = false;
+            return;
+        }
+
+        // Ctrl+S passes its key event as exit
+        var current = {file: curFile, exit: exit === true};
+
+        // One Save waits for a save in progress, however often it is clicked
+        if (waitingSave != null && waitingSave.file == curFile)
+        {
+            waitingSave.exit = waitingSave.exit || current.exit;
+            return;
         }
 
         function doActions()
         {
-            if (exit)
+            if (current.exit)
             {
                 ui.actions.get('exit').funct();
             }
@@ -487,10 +546,23 @@ Draw.loadPlugin(function(ui)
         {
             if (curFile.saveStarted || curFile.savingFile)
             {
+                waitingSave = current;
                 setTimeout(doSave, 100);
                 return;
             }
-            
+
+            if (waitingSave == current)
+            {
+                waitingSave = null;
+            }
+
+            // A blank new file is not modified, but the stored one is empty
+            if (!curFile.isModified() && curFile.isEditable() &&
+                curFile.emptyEtag != null && curFile.emptyEtag == curFile.desc.etag)
+            {
+                curFile.fileChanged(false);
+            }
+
             if (curFile.isModified())
             {
                 ui.saveFile(null, doActions);
@@ -509,12 +581,18 @@ Draw.loadPlugin(function(ui)
     
     ui.installMessageHandler = function(callback)
     {
-        origInstallMessageHandler.call(this, function(xml, evt)
+        origInstallMessageHandler.call(this, function(xml, evt, modified)
         {
+            var isTemplate = false;
+
             try
             {
+                var data = JSON.parse(evt.data);
+
                 // New empty files
-                if (JSON.parse(evt.data).xml == ' ') return;
+                if (data.xml == ' ') return;
+
+                isTemplate = data.action == 'template';
             }
             catch (e) {} // Ignore
 
@@ -529,6 +607,19 @@ Draw.loadPlugin(function(ui)
                 loadDescriptor.isLoaded = true;
                 file.setDescriptor(loadDescriptor);
                 ui.fileLoaded(file, true);
+
+                // The stored file is empty in this version, so the cells of the
+                // template are unsaved changes
+                if (isTemplate && file.isEditable() && !ui.editor.isChromelessView() &&
+                    ui.getCurrentFile() == file)
+                {
+                    file.emptyEtag = file.desc.etag;
+
+                    if (modified)
+                    {
+                        file.fileChanged(false);
+                    }
+                }
             }
         });
     }

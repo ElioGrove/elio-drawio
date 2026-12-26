@@ -68,7 +68,7 @@
 		{
 			return 'swimlane;html=1;startSize=20;horizontal=' +
 				((sideTitle) ? '0' : '1') + ';resizable=0;fontSize=12;' +
-				'transparentBounds=1;groupPadding=20;' + extra;
+				'transparentBounds=1;groupPadding=20;swimlaneCorners=1;' + extra;
 		};
 
 		// The optional vertex and edge styles are the styles of the seed cells
@@ -186,6 +186,355 @@
 	};
 
 	/**
+	 * Adds the state of the network to the given menu of Share as a disabled
+	 * item and a separator: offline or the state of saving and realtime (not
+	 * in the standalone app).
+	 */
+	Menus.prototype.addShareNetworkStatus = function(menu, parent)
+	{
+		var ui = this.editorUi;
+
+		if (!ui.isStandaloneApp())
+		{
+			var err = (ui.isOffline(true)) ? mxResources.get('offline') :
+				ui.getNetworkStatus();
+
+			if (err != null)
+			{
+				menu.addItem(err, null, null, parent, null, false);
+				menu.addSeparator(parent);
+			}
+		}
+	};
+
+	/**
+	 * Returns true if Share has Presentation mode: on the own domains of
+	 * draw.io, not in the desktop app and in apps added to the home screen.
+	 */
+	Menus.prototype.isPresentationModeShown = function()
+	{
+		var ui = this.editorUi;
+
+		return !EditorUi.isElectronApp && ui.isOwnGDriveDomain() &&
+			ui.getServiceName() == 'draw.io' && !navigator.standalone;
+	};
+
+	/**
+	 * Returns the entries of Share in Simple and Fusion in their order, in two
+	 * groups (the driver, 13 November 2026): Share, Publish and the export
+	 * entry (export, the look adds its own), then Presentation mode and
+	 * Explore. Both looks add the state of the network before them and the
+	 * accounts after them; Fusion adds captions, hints and Follow me.
+	 */
+	Menus.prototype.getShareMenuGroups = function()
+	{
+		var first = (this.editorUi.isStandaloneApp()) ? [] : ['share'];
+		var present = (this.isPresentationModeShown()) ? ['presentationMode'] : [];
+
+		return [first.concat(['publishLink', 'export']), present.concat(['exploreMode'])];
+	};
+
+	/**
+	 * The captions of the groups of Share (getShareMenuGroups) and the second
+	 * lines of its items by the names of the groups, shared by Share of Fusion
+	 * (addSimpleShareItems in SimpleMenus.js) and Share with the switch
+	 * shareMenu in the other looks (addShareMenuItems). The resources are those
+	 * of Fusion.
+	 */
+	Menus.prototype.shareMenuCaptions = ['share', 'present'];
+
+	Menus.prototype.shareMenuHints = {'share': 'shareInviteHint', 'publishLink': 'publishHint',
+		'lastExport': 'lastExportHint', 'export': 'exportFormatsHint',
+		'presentationMode': 'presentationModeHint', 'exploreMode': 'exploreHint',
+		'presentToEveryone': 'followMeHint', 'bringEveryoneToMe': 'bringEveryoneToMeHint'};
+
+	/**
+	 * The glyphs of the items of Share by the names of the groups: those of
+	 * Share in Fusion (SimpleUi.icons share, globe, exportAgain, download, play,
+	 * explore, eye and cursor: outline on a 24 grid, stroke 1.8, round caps; the test
+	 * share-menu-fusion of test/classic-simple compares them), as Simple and
+	 * Classic have no glyphs for these items. The share glyph is also on Share
+	 * of Simple (updateSimpleShareButton).
+	 */
+	Menus.shareMenuGlyphs = {
+		'share': '<path d="M12 14.5v-11M8.5 7 12 3.5 15.5 7"/><path d="M9 10H7a1.5 1.5 0 0 0-1.5 ' +
+			'1.5V19A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5v-7.5A1.5 1.5 0 0 0 17 10h-2"/>',
+		'publishLink': '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.5 5.4 3.5 ' +
+			'8.5s-1 5.9-3.5 8.5c-2.5-2.6-3.5-5.4-3.5-8.5s1-5.9 3.5-8.5z"/>',
+		'export': '<path d="M12 4v11M7 10l5 5 5-5M5 19.5h14"/>',
+		'presentationMode': '<path d="M3.5 12h3M9 12h2M13.5 12h1"/><path d="M16.5 8l4 4-4 4z"/>',
+		'exploreMode': '<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+		'presentToEveryone': '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 ' +
+			'12z"/><circle cx="12" cy="12" r="3"/>',
+		'bringEveryoneToMe': '<path d="M5 3.5l13 7.2-5.6 1.4-2.6 5.4z"/>'};
+
+	// Export... with the last settings exports again: the circular arrow of
+	// replay (Material Symbols) over the tray of the download of the export
+	// entry, as in Fusion (SimpleUi.icons.exportAgain in SimpleModern.js), so
+	// that no two items of the menu share a glyph
+	Menus.shareMenuGlyphs['lastExport'] = '<path d="M6 9.5a6 6 0 1 0 1.76-4.24"/>' +
+		'<path d="M6 3.5v3.2h3.2M5 19.5h14"/>';
+
+	/**
+	 * Returns the image of the glyph of the given item of Share (shareMenuGlyphs)
+	 * as a data URI, as Fusion draws its glyphs (SimpleUi.createSvgIcon), or null.
+	 */
+	Menus.prototype.getShareMenuGlyph = function(name)
+	{
+		return (Object.prototype.hasOwnProperty.call(Menus.shareMenuGlyphs, name)) ?
+			Editor.createSvgDataUri('<svg xmlns="http://www.w3.org/2000/svg" ' +
+				'viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8" ' +
+				'stroke-linecap="round" stroke-linejoin="round">' +
+				Menus.shareMenuGlyphs[name] + '</svg>') : null;
+	};
+
+	/**
+	 * Returns a new glyph of the given image (getShareMenuGlyph): a mask in the
+	 * color of the text, so that it follows dark mode, hover and disabled.
+	 */
+	Menus.prototype.createShareMenuGlyph = function(image)
+	{
+		var glyph = document.createElement('span');
+		glyph.className = 'geMenuGlyph';
+		glyph.style.setProperty('--ge-menu-glyph', 'url(\'' + image + '\')');
+		glyph.setAttribute('aria-hidden', 'true');
+
+		return glyph;
+	};
+
+	/**
+	 * Adds the given caption of Share (shareMenuCaptions) to the given menu or
+	 * submenu and returns its row: a heading in capitals that is not an
+	 * item (the keys skip it) and is hidden from screen readers, which hear the
+	 * items with their second lines, as the captions of Fusion.
+	 */
+	Menus.prototype.addShareMenuCaption = function(menu, parent, title)
+	{
+		var owner = parent || menu;
+		var tbody = owner.tbody;
+		var tr = null;
+
+		if (tbody != null)
+		{
+			// A separator that smartSeparators keeps for the next item (after the
+			// state of the network) goes above the caption
+			if (owner.willAddSeparator)
+			{
+				if (owner.containsItems)
+				{
+					menu.addSeparator(parent, true);
+				}
+
+				owner.willAddSeparator = false;
+			}
+
+			tr = document.createElement('tr');
+			tr.className = 'geMenuCaption';
+			tr.setAttribute('aria-hidden', 'true');
+			var td = document.createElement('td');
+			td.setAttribute('colspan', '3');
+			td.setAttribute('role', 'presentation');
+			mxUtils.write(td, title);
+			tr.appendChild(td);
+			tbody.appendChild(tr);
+		}
+
+		return tr;
+	};
+
+	/**
+	 * Adds the glyph and the second line of the given item of Share by the name
+	 * of its group (shareMenuGlyphs, shareMenuHints), the second line of
+	 * hintName if it is given (Export... that opens the last export keeps the
+	 * download). A checked item (Follow me while presenting) shows its
+	 * checkmark in place of the glyph.
+	 */
+	Menus.prototype.addShareMenuDecoration = function(item, name, hintName)
+	{
+		if (item != null && item.cells != null && item.cells.length > 1)
+		{
+			var image = this.getShareMenuGlyph(name);
+			var hint = this.shareMenuHints[(hintName != null) ? hintName : name];
+
+			if (image != null && item.getAttribute('aria-checked') != 'true')
+			{
+				item.cells[0].appendChild(this.createShareMenuGlyph(image));
+			}
+
+			if (hint != null)
+			{
+				// A span: the menu styles the divs of its labels as checkmarks
+				var span = document.createElement('span');
+				span.className = 'geMenuHint';
+				mxUtils.write(span, mxResources.get(hint));
+				item.cells[1].appendChild(span);
+				item.setAttribute('data-menu-hint', '1');
+			}
+		}
+
+		return item;
+	};
+
+	/**
+	 * Adds the items of Share in Simple (getShareMenuGroups) in the look of the
+	 * menu of Fusion (the driver, 17 November 2026: "soll auch so aussehen wie
+	 * im Fusion Theme"): the captions Share and Present instead of separators,
+	 * each item with its glyph and what it does as a second line, in the frame
+	 * of the context menu of the theme (a dropdown has the background, border,
+	 * radius and shadow of the context menu of its theme; bars and toolbars
+	 * keep theirs), so grey in Simple, as its context menu, and white in
+	 * Fusion. A caption is only added to a group with items. The export entry
+	 * is Export... alone in every theme while the Export dialog is on, as in
+	 * Share of Fusion (Embed ▸ stays in File and …), which opens the format
+	 * and the settings of the last export while that is on (the driver, 17
+	 * November 2026: no Export as next to it), else Export as ▸, also while
+	 * Export... is hidden (isSimpleExportItemShown); nothing if Export as ▸
+	 * is hidden (hideMenuItems). Files with collaborators in
+	 * realtime (Google Drive and OneDrive, see isFollowMeShown) also have
+	 * Follow me (the action
+	 * presentToEveryone; the driver, 17 November 2026:
+	 * "in Google Mode vielleicht noch Follow Me. Bei Share") and Bring
+	 * Everyone to Me after Explore, as in Share of Fusion (the driver, 16
+	 * November 2026); View of Simple keeps them (addCollaborationItems), as
+	 * the menus of Classic, Sketch and Minimal do.
+	 */
+	Menus.prototype.addShareMenuItems = function(menu, parent)
+	{
+		var ui = this.editorUi;
+		var groups = this.getShareMenuGroups();
+
+		this.addShareNetworkStatus(menu, parent);
+
+		// Captions at the top of a submenu (Share ▸ of the overflow menu) need
+		// the submenu
+		if (parent != null && parent.div == null && menu.createSubmenu != null)
+		{
+			menu.createSubmenu(parent);
+		}
+
+		var div = (parent != null) ? parent.div : menu.div;
+
+		if (div != null && div.classList != null)
+		{
+			div.classList.add('geShareMenu');
+		}
+
+		for (var i = 0; i < groups.length; i++)
+		{
+			var caption = this.addShareMenuCaption(menu, parent,
+				mxResources.get(this.shareMenuCaptions[i]));
+			var count = 0;
+
+			for (var j = 0; j < groups[i].length; j++)
+			{
+				var name = groups[i][j];
+				var hintName = name;
+				var item = null;
+
+				if (name == 'export')
+				{
+					if (this.hiddenMenuItems == null || !this.hiddenMenuItems['exportAs'])
+					{
+						// Export as ▸ while Export... is hidden (hideMenuItems) or
+						// the Export dialog is off (isSimpleExportItemShown)
+						if (typeof this.isSimpleExportItemShown === 'function' &&
+							this.isSimpleExportItemShown())
+						{
+							item = this.addMenuItem(menu, 'simpleExport', parent);
+
+							// The second line says what it opens: the last export
+							// while that is on (lastExportHint); the glyph stays the
+							// download of the export entry, as in Fusion
+							if (ui.isLastExportEnabled())
+							{
+								hintName = 'lastExport';
+							}
+						}
+						else
+						{
+							item = this.addSubmenu('exportAs', menu, parent);
+						}
+					}
+				}
+				else if (name == 'publishLink')
+				{
+					item = this.addMenuItem(menu, name, parent, null, null,
+						mxResources.get('publish') + '...');
+				}
+				else
+				{
+					item = this.addMenuItem(menu, name, parent);
+				}
+
+				if (item != null)
+				{
+					this.addShareMenuDecoration(item, name, hintName);
+					count++;
+				}
+			}
+
+			if (count == 0 && caption != null && caption.parentNode != null)
+			{
+				caption.parentNode.removeChild(caption);
+			}
+		}
+
+		if (this.isFollowMeShown())
+		{
+			this.addShareMenuDecoration(this.addMenuItem(menu, 'presentToEveryone', parent),
+				'presentToEveryone');
+			this.addShareMenuDecoration(this.addMenuItem(menu, 'bringEveryoneToMe', parent),
+				'bringEveryoneToMe');
+		}
+
+		if (ui.getMainUser() != null)
+		{
+			menu.addSeparator(parent);
+			this.addMenuItems(menu, ['accounts'], parent);
+		}
+	};
+
+	/**
+	 * Returns true if Follow me (Present to Everyone) and Bring Everyone to
+	 * Me are offered: files with collaborators in realtime (see
+	 * addCollaborationItems), which are the files of Google Drive and
+	 * OneDrive (isRealtimeSupported) while realtime is on for them.
+	 */
+	Menus.prototype.isFollowMeShown = function()
+	{
+		var file = this.editorUi.getCurrentFile();
+
+		return file != null && file.isRealtimeEnabled() && file.isRealtimeSupported();
+	};
+
+	/**
+	 * Returns true if Share of the File menu is the menu share as a submenu
+	 * (Share ▸, see addShareMenuItems) instead of Share...: in the themes
+	 * without a Share button, Sketch, Minimal and Atlas, while the switch
+	 * shareMenu is on (the driver, 22 November 2026: "für share button auch in
+	 * min das neue menu"). Classic opens the menu with its Share button
+	 * (App.updateButtonContainer) and keeps Share... in File, Simple has
+	 * Share in its top bar.
+	 */
+	Menus.prototype.isShareSubmenu = function()
+	{
+		var theme = Editor.getFeatureTheme();
+
+		return (theme == 'sketch' || theme == 'min' || theme == 'atlas') &&
+			Editor.isFeatureEnabled('shareMenu');
+	};
+
+	/**
+	 * Adds Share to the File menu and returns its item: Share ▸ where
+	 * isShareSubmenu is true, else Share... (the action share).
+	 */
+	Menus.prototype.addFileShareEntry = function(menu, parent)
+	{
+		return (this.isShareSubmenu()) ? this.addSubmenu('share', menu, parent) :
+			this.addMenuItem(menu, 'share', parent);
+	};
+
+	/**
 	 * Removes the given font from the list of custom fonts.
 	 */
 	Menus.prototype.removeCustomFont = function(name, url)
@@ -251,15 +600,188 @@
 	};
 
 	/**
-	 * Returns true if the layout picker and the layout form (Choose Layout,
-	 * Layout Settings, see LayoutPicker.js) are in the menus: in the new look
-	 * of the Simple theme (the theme modern) and with the developer switch
-	 * layoutPicker=1, so that the app is as before without them.
+	 * Returns true if the layout picker and the layout form (Arrange my
+	 * diagram, Layout Settings, see LayoutPicker.js) are in the menus: the
+	 * feature layoutPicker of Editor.featureDefaults, on in Classic, the
+	 * Simple theme, Sketch, Minimal and Atlas in the web app and in Fusion,
+	 * where layoutPicker=1 or 0 in the URL and enableLayoutPicker in the
+	 * configuration change the default of the themes but Fusion.
 	 */
 	Menus.prototype.isLayoutPickerEnabled = function()
 	{
-		return (typeof Editor.isSimpleModern === 'function' && Editor.isSimpleModern()) ||
-			urlParams['layoutPicker'] == '1';
+		return this.editorUi.isFeatureEnabled('layoutPicker');
+	};
+
+	/**
+	 * Adds the first section of the layout menu of Classic and Simple (Arrange
+	 * › Layout ▸ of the menu bar, Layout ▸ of the Insert menu of Simple):
+	 * Arrange my diagram... where the layout picker is on, Style my diagram...
+	 * where the theme offers it (the switch tidy, see TidyActions.js), and a
+	 * separator after them (driver, 16 November 2026: "auf die ersten zwei
+	 * Plätze im Layout-Menü [...] mit einem Section-Trenner"). Fusion has its
+	 * own items in … › Arrange (SimpleMenus.js) and does not call it. Returns
+	 * the number of items that it added (the Layout menu of the top bar of
+	 * Simple has them above Layout ▸, see the menu simpleLayout).
+	 */
+	Menus.prototype.addLayoutStartItems = function(menu, parent)
+	{
+		var ui = this.editorUi;
+		var items = 0;
+		var item = (this.isLayoutPickerEnabled()) ?
+			this.addMenuItem(menu, 'chooseLayout', parent) : null;
+
+		if (item != null)
+		{
+			items++;
+
+			// A checkmark while its panel is open, which it closes then (see
+			// showLayoutPicker), as Layers and Tags (Kym, 7 December 2026)
+			if (ui.layoutPanel != null && !ui.layoutPanel.hosted)
+			{
+				menu.addCheckmark(item, Editor.checkmarkImage);
+			}
+		}
+
+		// The action has no dots in its name, as it is also a button. While
+		// its panel is open in Simple the item has a checkmark and closes it,
+		// keeping the result, as Arrange my diagram... (Kym, 7 December 2026:
+		// chosen twice it opened again). Only this item toggles: the action
+		// of the context menu and the selection toolbar styles the selection
+		var label = mxResources.get('styleMyDiagram') + '...';
+
+		if (ui.actions.get('styleMyDiagram') != null &&
+			typeof ui.isStyleMyDiagramShowing === 'function' &&
+			ui.isStyleMyDiagramShowing() && (this.hiddenMenuItems == null ||
+			!this.hiddenMenuItems['styleMyDiagram']))
+		{
+			item = menu.addItem(label, null, function()
+			{
+				if (ui.isStyleMyDiagramShowing())
+				{
+					ui.tidyWindow.closeKeepingResult();
+				}
+			}, parent);
+			menu.addCheckmark(item, Editor.checkmarkImage);
+		}
+		else
+		{
+			item = (ui.actions.get('styleMyDiagram') != null) ?
+				this.addMenuItem(menu, 'styleMyDiagram', parent, null, null, label) : null;
+		}
+
+		if (item != null)
+		{
+			items++;
+		}
+
+		if (items > 0)
+		{
+			menu.addSeparator(parent);
+		}
+
+		return items;
+	};
+
+	/**
+	 * Adds Sort Pages, Page Groups, the given toggles after it and Delete All,
+	 * the end of the menu Pages and of ⋯ of the page overview (see
+	 * addPageOverviewItems).
+	 */
+	Menus.prototype.addPagesMenuActions = function(menu, parent, toggles)
+	{
+		var editorUi = this.editorUi;
+		this.addMenuItems(menu, ['sortPages', 'pageGroups'].concat(
+			(toggles != null) ? toggles : []), parent);
+
+		// The toast with Undo says how many pages were deleted (UndoToast.js)
+		menu.addItem(mxResources.get('deleteAll'), null, mxUtils.bind(this, function()
+		{
+			editorUi.runWithPageToast(function()
+			{
+				editorUi.removeAllPages();
+				editorUi.actions.get('resetView').funct();
+			});
+		}), parent, null, editorUi.editor.graph.isEnabled());
+	};
+
+	/**
+	 * Returns the names of the toggle actions that ⋯ of the page overview has
+	 * after Page Groups (addPageOverviewItems), or null: none here, Fusion
+	 * adds Page tabs (SimplePages.js).
+	 */
+	Menus.prototype.getPageOverviewToggles = function()
+	{
+		return null;
+	};
+
+	/**
+	 * Adds the items of the menu Pages other than the pages to ⋯ in the head of
+	 * the page overview (PageOverview.js): Insert Page, Insert Page Group,
+	 * Sort Pages, Page Groups, Delete All and the items of plugins.
+	 */
+	Menus.prototype.addPageOverviewItems = function(menu, parent)
+	{
+		this.addMenuItems(menu, (this.editorUi.isPageGroupsEnabled()) ?
+			['insertPage', 'insertPageGroup', '-'] : ['insertPage', '-'], parent);
+		this.addPagesMenuActions(menu, parent, this.getPageOverviewToggles());
+
+		// The items of plugins for the menu Pages (addPluginMenuItems), as the
+		// menu Pages of a button has them (createMenu)
+		this.appendPluginMenuItems('pages', menu, parent);
+	};
+
+	/**
+	 * Returns the items of the apps at the end of Embed ▸ in every theme:
+	 * Google Docs, Sheets and Slides in one section, then Microsoft Office
+	 * and Notion in another (the driver, 22 November 2026). Their actions
+	 * exist online and outside embed mode only (addEmbedAppActions), so the
+	 * menu leaves both sections out elsewhere; the smart separators of the
+	 * menus add a separator only before a next item, so hidden items leave
+	 * no double or trailing separator.
+	 */
+	Menus.prototype.getEmbedAppItems = function()
+	{
+		return ['-', 'googleDocs', 'googleSheets', 'googleSlides',
+			'-', 'microsoftOffice', 'embedNotion'];
+	};
+
+	/**
+	 * Adds the actions of Embed ▸ that open the page of an app, online and
+	 * outside embed mode only: Microsoft Office and the add-ons of draw.io
+	 * for Google Docs, Sheets and Slides, whose links open their listings in
+	 * the Google Workspace Marketplace. Embed ▸ had the Google items until
+	 * July 2025 (88406f7a11, "Removes unused embedding options"): since
+	 * August 2024 Google had blocked new authorizations of the scope of the
+	 * add-ons then, drive.readonly (jgraph/drawio#4589). Since September 2026
+	 * they need drive.file only (etc/google-addons, jgraph/drawio#5559). The
+	 * links of then, docsaddon.draw.io and the others, answer 404.
+	 */
+	Menus.prototype.addEmbedAppActions = function()
+	{
+		var ui = this.editorUi;
+
+		if (!ui.isOffline() && urlParams['embed'] != '1')
+		{
+			ui.actions.addAction('microsoftOffice...', function()
+			{
+				ui.openLink('https://office.draw.io');
+			});
+
+			ui.actions.addAction('googleDocs...', function()
+			{
+				ui.openLink('https://docsaddon.diagrams.net');
+			});
+
+			ui.actions.addAction('googleSheets...', function()
+			{
+				ui.openLink('https://sheetsaddon.diagrams.net');
+			});
+
+			ui.actions.addAction('googleSlides...', function()
+			{
+				ui.openLink('https://slidesaddon.diagrams.net');
+			});
+		}
 	};
 
 	var menusInit = Menus.prototype.init;
@@ -335,7 +857,10 @@
 				'chooseFileSystemEntries' in window), null, null, null, null, null, null,
 				null, null, null, null, null, null, null, null, null, null, null, true);
 
-			editorUi.showDialog(dlg.container, (compact) ? 350 : 620, (compact) ? 70 : 460, true, true, function(cancel)
+			// The Browser template is larger (TemplateBrowser.js)
+			var size = editorUi.getNewDialogSize(dlg, (compact) ? 350 : 620, (compact) ? 70 : 460);
+
+			editorUi.showDialog(dlg.container, size.width, size.height, true, true, function(cancel)
 			{
 				if (editorUi.sidebar != null)
 				{
@@ -352,7 +877,9 @@
 					editorUi.showSplash();
 				}
 			});
-			
+
+			// The Browser template can be resized (TemplateBrowser.js)
+			editorUi.addNewDialogResize(dlg);
 			dlg.init();
 		};
 
@@ -366,13 +893,11 @@
 			editorUi.openTemplateDialog();
 		})).isEnabled = isGraphEnabled;
 
-		var pageAction = mxResources.get('page');
-
 		// Shown in the Pages menu if the tabs show page groups. Added before
 		// insertPage, which the search of the sidebar finds for "insert page"
 		// as it returns the last action that matches (see Sidebar.addSearchPalette).
 		editorUi.actions.put('insertPageGroup', new Action(mxResources.get('insertPageGroup',
-			null, 'Insert Group') + '...', function()
+			null, 'Insert group') + '...', function()
 		{
 			editorUi.insertPageGroup();
 		})).isEnabled = function()
@@ -393,17 +918,17 @@
 			}
 		})).isEnabled = function() { return editorUi.currentPage != null; };
 
-		editorUi.actions.put('removePage', new Action(mxResources.get('removeIt', [pageAction]), function()
+		editorUi.actions.put('removePage', new Action(mxResources.get('removePage'), function()
 		{
 			editorUi.removePage(editorUi.currentPage);
 		})).isEnabled = function() { return editorUi.currentPage != null; };
 
-		editorUi.actions.put('renamePage', new Action(mxResources.get('renameIt', [pageAction]) + '...', function()
+		editorUi.actions.put('renamePage', new Action(mxResources.get('renamePage') + '...', function()
 		{
 			editorUi.renamePage(editorUi.currentPage);
 		})).isEnabled = function() { return editorUi.currentPage != null; };
 
-		editorUi.actions.put('duplicatePage', new Action(mxResources.get('duplicateIt', [pageAction]), function()
+		editorUi.actions.put('duplicatePage', new Action(mxResources.get('duplicatePage'), function()
 		{
 			var page = editorUi.currentPage;
 			editorUi.duplicatePage(page, mxResources.get('copyOf', [page.getName()]));
@@ -419,7 +944,7 @@
 		};
 
 		var pageGroupsAction = editorUi.actions.put('pageGroups', new Action(
-			mxResources.get('pageGroups', null, 'Page Groups'), function()
+			mxResources.get('pageGroups', null, 'Page groups'), function()
 		{
 			editorUi.setPageGroupsEnabled(!editorUi.isPageGroupsEnabled());
 		}));
@@ -452,10 +977,10 @@
 			editorUi.bringEveryoneToMe();
 		});
 
-		var presentToEveryoneAction = editorUi.actions.addAction('presentToEveryone', function()
+		var presentToEveryoneAction = editorUi.actions.put('presentToEveryone', new Action('followMe', function()
 		{
 			editorUi.togglePresenting();
-		});
+		}));
 
 		presentToEveryoneAction.setToggleAction(true);
 		presentToEveryoneAction.setSelectedCallback(function() { return editorUi.isPresenting(); });
@@ -528,7 +1053,7 @@
 		rulerAction.setEnabled(Editor.canvasSupported && document.documentMode != 9);
 		rulerAction.setToggleAction(true);
 		rulerAction.setSelectedCallback(function() { return editorUi.isRulerVisible(); });
-		
+
         var fullscreenAction = editorUi.actions.addAction('fullscreen', function()
 		{
 			if (urlParams['embedInline'] == '1')
@@ -610,10 +1135,18 @@
 			editorUi.getPublicUrl(editorUi.getCurrentFile(), function(url)
 			{
 				var dlg = new FilePropertiesDialog(editorUi, url);
-				editorUi.showDialog(dlg.container, 360, null, true, true);
+				editorUi.showDialog(dlg.container, (typeof editorUi.getPropertiesDialogWidth === 'function') ?
+					editorUi.getPropertiesDialogWidth(dlg, 360) : 360, null, true, true);
 				dlg.init();
 			});
 		}).isEnabled = isGraphEnabled;
+
+		// The lock of a locked file in the status (EditorUi.createLockedStatus),
+		// invisible as it is in no menu (omnibox, search of the shapes)
+		editorUi.actions.put('unlockFile', new Action(mxResources.get('unlock'), function()
+		{
+			editorUi.confirmUnlockFile();
+		}, null, null, null, false));
 
 		var readOnlyAction = editorUi.actions.addAction('readOnly', function()
 		{
@@ -628,15 +1161,25 @@
 
 		if (window.mxFreehand)
 		{
-			var freehandAction = editorUi.actions.put('insertFreehand', new Action('freehand', function()
+			var freehandAction = editorUi.actions.put('insertFreehand', new Action('draw', function()
 			{
+				// Drawing and the Hand tool of Simple are one tool at a time. The
+				// Hand of Fusion stays: it is Read-only (EditorUi.isHandReadOnly),
+				// where Draw draws nothing
+				if (editorUi.isPanMode() && !editorUi.isHandReadOnly())
+				{
+					editorUi.setPanMode(false);
+				}
+
 				if (graph.isEnabled())
 				{
 					if (editorUi.freehandWindow == null)
 					{
 						var saved = mxSettings.getWindowState('freehand');
+						// In the window also on phones, where 420 from the right
+						// was left of it (Classic and Simple at 390 wide)
 						var fx = (saved != null && saved.x != null) ? saved.x :
-							document.body.offsetWidth - 420;
+							Math.max(10, document.body.offsetWidth - 420);
 						var fy = (saved != null && saved.y != null) ? saved.y : 102;
 						var fw = (saved != null && saved.w != null) ? saved.w : 180;
 						var fh = (saved != null && saved.h != null) ? saved.h : 126;
@@ -651,17 +1194,41 @@
 						}
 					}
 					
-					// Draws in the mode of the window (see FreehandWindow)
-					if (editorUi.freehandWindow.isDrawing())
+					var wnd = editorUi.freehandWindow;
+
+					// Shows the window that Hide took away and draws on
+					// (FreehandWindow.hideOptions)
+					if (wnd.isOptionsHidden())
 					{
-						editorUi.freehandWindow.stopDrawing();
+						wnd.showOptions();
 					}
 					else
 					{
-						editorUi.freehandWindow.startDrawing();
+						// Draws in the mode of the window (see FreehandWindow)
+						if (wnd.isDrawing())
+						{
+							wnd.stopDrawing();
+						}
+						else
+						{
+							wnd.startDrawing();
+						}
+
+						// Hide on start draws without the window (hideOptions
+						// keeps drawing, every other hide of the window ends it;
+						// with the handle of hideOptions where no Freehand button
+						// is shown)
+						wnd.optionsHidden = false;
+
+						if (wnd.canHideOptions() && mxSettings.isFreehandHiddenOnStart())
+						{
+							wnd.hideOptions();
+						}
+						else
+						{
+							wnd.window.setVisible(wnd.isDrawing());
+						}
 					}
-					
-					editorUi.freehandWindow.window.setVisible(editorUi.freehandWindow.isDrawing());
 				}
 			}, null, null, 'X'));
 			
@@ -672,12 +1239,36 @@
 
 			freehandAction.setToggleAction(true);
 
+			// On while the window draws or Hide took it away: Escape and Stop
+			// drawing keep the window of Classic and Simple, where the item
+			// starts drawing again
 			freehandAction.setSelectedCallback(function()
 			{
-				return editorUi.freehandWindow != null && editorUi.freehandWindow.window.isVisible();
+				var wnd = editorUi.freehandWindow;
+
+				return wnd != null && ((wnd.window.isVisible() && wnd.isDrawing()) ||
+					wnd.isOptionsHidden());
 			});
 		}
-		
+
+		// Draws one tie across any connectors (see EditorUi.startTieTool): the
+		// gesture of Alt+Shift+drag without the keys, also on touch, in every
+		// theme (the Bundle popover of the inline toolbar and the context menu,
+		// in no menu of the menu bar since 7 December 2026; Fusion since batch
+		// 33, the others since 19 November 2026)
+		var drawTieAction = editorUi.actions.addAction('drawTie', function()
+		{
+			editorUi.startTieTool();
+		});
+
+		// The current isEnabled of the graph, as startTieTool checks it
+		// (read-only and locked files replace it after isGraphEnabled was bound)
+		drawTieAction.isEnabled = function()
+		{
+			return typeof TieTool !== 'undefined' && Action.prototype.isEnabled.apply(this, arguments) &&
+				graph.isEnabled() && !graph.isCellLocked(graph.getDefaultParent());
+		};
+
 		editorUi.actions.put('exportXml', new Action('formatXml' + '...', function()
 		{
 			var div = document.createElement('div');
@@ -697,6 +1288,16 @@
 				null, null, null, null, true);
 			var compressed = editorUi.addCheckbox(section, mxResources.get('compressed'),
 				Editor.defaultCompressed, null, null, null, null, null, true);
+
+			// The explanation of its info button in the Export dialog (see
+			// addOptionInfos in PreviewDialog.js), also for JSON
+			compressed.setAttribute('data-info', 'compressedInfo');
+
+			// What the checkboxes export, for the toggle group Pages of the
+			// Export dialog of Fusion (see addSimpleExportPagesChoice in
+			// SimpleExport.js), also for JSON and VSDX
+			selection.setAttribute('data-export-what', 'selection');
+			pages.setAttribute('data-export-what', 'all');
 
 			div.appendChild(section);
 
@@ -727,7 +1328,8 @@
 			{
 				editorUi.showPublishLinkDialog(mxResources.get('url'), null, null, null, null, null, null, null,
 					function(linkTarget, linkColor, currentPage, lightbox, editLink, layers, width, height,
-						tags, link, transparent, darkMode, allPages, useTagSettings, linkIcons, tooltipIcons)
+						tags, link, transparent, darkMode, allPages, useTagSettings, linkIcons, tooltipIcons,
+						viewerUi)
 					{
 						var params = [];
 
@@ -738,12 +1340,27 @@
 								JSON.stringify(hiddenTagsMap || {})));
 						}
 
-						var dlg = new EmbedDialog(editorUi, editorUi.createLink(linkTarget, linkColor,
+						var link = editorUi.createLink(linkTarget, linkColor,
 							allPages, lightbox, editLink, layers, null, true, params, null,
-							currentPage, null, darkMode, linkIcons, tooltipIcons));
-						editorUi.showDialog(dlg.container, 450, 270, true, true, null, false, null, new mxRectangle(0, 0, 400, 250));
-						dlg.init();
-					}, null, true, true);
+							currentPage, null, darkMode, linkIcons, tooltipIcons, viewerUi);
+
+						// Copy as URL of the Export dialog takes the link (see
+						// copyExportText in PreviewDialog.js), unless the
+						// address bar cuts it: that link is shown with its
+						// warning, as Export URL does, not copied without a
+						// word (EmbedDialog.maxLinkLength, review of #2176)
+						if (editorUi.exportCopyCapture != null &&
+							link.length <= EmbedDialog.maxLinkLength)
+						{
+							editorUi.exportCopyCapture(link);
+						}
+						else
+						{
+							var dlg = new EmbedDialog(editorUi, link);
+							editorUi.showDialog(dlg.container, 450, 270, true, true, null, false, null, new mxRectangle(0, 0, 400, 250));
+							dlg.init();
+						}
+					}, null, true, true, true);
 			}));
 		}
 		
@@ -769,6 +1386,9 @@
 				false, null, null, null, null, null, true);
 			var compressed = editorUi.addCheckbox(section, mxResources.get('compressed'),
 				Editor.defaultCompressed, true, null, null, null, null, true);
+			compressed.setAttribute('data-info', 'compressedInfo');
+			selection.setAttribute('data-export-what', 'selection');
+			pages.setAttribute('data-export-what', 'all');
 
 			div.appendChild(section);
 
@@ -921,14 +1541,16 @@
 				if (state != null && state.shape != null && state.shape.stencil != null)
 				{
 			    	var dlg = new EditShapeDialog(editorUi, cell, mxResources.get('editShape'));
-					editorUi.showDialog(dlg.container, 640, 480, true, false,
-						null, null, null, new mxRectangle(0, 0, 300, 200));
+
+					// The dialog has its size (EditShapeDialog.install)
+					editorUi.showDialog(dlg.container, dlg.width, dlg.height, true, false,
+						null, null, null, dlg.minSize);
 					dlg.init();
 				}
 			}
 		}));
 		
-		editorUi.actions.addAction('revisionHistory...', function()
+		editorUi.actions.put('revisionHistory', new Action('versionHistory...', function()
 		{
 			if (!editorUi.isRevisionHistorySupported())
 			{
@@ -940,14 +1562,15 @@
 				{
 					editorUi.spinner.stop();
 					var dlg = new RevisionDialog(editorUi, revs, restoreFn);
-					editorUi.showDialog(dlg.container, 640, 480, true, true);
+					var size = RevisionDialog.getSize(dlg, 640, 480);
+					editorUi.showDialog(dlg.container, size.width, size.height, true, true);
 					dlg.init();
 				}), mxUtils.bind(this, function(err)
 				{
 					editorUi.handleError((err != null) ? err : mxResources.get('notAvailable'));
 				}));
 			}
-		});
+		}));
 		
 		editorUi.actions.addAction('createRevision', function()
 		{
@@ -1258,37 +1881,66 @@
 		
 		editorUi.actions.put('exportSvg', new Action('formatSvg' + '...', function()
 		{
+			// Exports with the values of the dialog. The size estimate of the
+			// dialog passes a saveFn that gets the SVG, an errorFn, which
+			// export without the spinner, and the function that says when the
+			// estimate is no longer wanted (see EditorUi.installSvgSizeEstimate),
+			// after Labels as Images, the last argument of the dialog
+			var exportSvg = function(scale, transparentBackground, ignoreSelection,
+				addShadow, editable, embedImages, border, cropImage, currentPage,
+				linkTarget, grid, theme, exportType, embedFonts, embedCellMetadata,
+				dpi, icons, allPages, optimize, imageSize, tags, labelsAsImages,
+				saveFn, errorFn, cancelled)
+			{
+				// The zoom can have decimals, eg. for a width typed in the dialog
+				var val = parseFloat(scale);
+
+				if (isFinite(val) && val > 0)
+				{
+					// The export of the click in the desktop app, also if the
+					// other pages are prepared later (see exportSvg in
+					// EditorUi.js, which takes it itself when it starts)
+					var exportHandle = (allPages && saveFn == null && typeof errorFn !== 'function' &&
+						EditorUi.isElectronApp && typeof editorUi.beginLastExport === 'function') ?
+						editorUi.beginLastExport('svg') : null;
+
+					var run = function()
+					{
+						editorUi.exportSvg(val / 100, transparentBackground, ignoreSelection,
+							addShadow, editable, embedImages, border, !cropImage, currentPage,
+							linkTarget, theme, exportType, embedFonts, saveFn, embedCellMetadata,
+							grid, icons, allPages, null, optimize, imageSize, errorFn,
+							cancelled, tags, labelsAsImages, exportHandle);
+					};
+
+					if (allPages)
+					{
+						editorUi.prepareOtherPages(run);
+					}
+					else
+					{
+						run();
+					}
+				}
+				else if (errorFn != null)
+				{
+					errorFn();
+				}
+			};
+
 			editorUi.showExportDialog(mxResources.get('formatSvg'), true, mxResources.get('export'),
 				'https://www.drawio.com/doc/faq/export-diagram',
 				mxUtils.bind(this, function(scale, transparentBackground, ignoreSelection,
 					addShadow, editable, embedImages, border, cropImage, currentPage,
 					linkTarget, grid, theme, exportType, embedFonts, embedCellMetadata,
-					dpi, icons, allPages)
+					dpi, icons, allPages, optimize, imageSize, tags, labelsAsImages)
 				{
-					// The zoom can have decimals, eg. for a width typed in the dialog
-					var val = parseFloat(scale);
 					editorUi.lastExportSvgEditable = editable;
-
-					if (isFinite(val) && val > 0)
-					{
-						var exportSvg = function()
-						{
-							editorUi.exportSvg(val / 100, transparentBackground, ignoreSelection,
-								addShadow, editable, embedImages, border, !cropImage, currentPage,
-								linkTarget, theme, exportType, embedFonts, null, embedCellMetadata,
-								grid, icons, allPages);
-						};
-
-						if (allPages)
-						{
-							editorUi.prepareOtherPages(exportSvg);
-						}
-						else
-						{
-							exportSvg();
-						}
-					}
-				}), true, editorUi.lastExportSvgEditable, 'svg', true);
+					exportSvg(scale, transparentBackground, ignoreSelection, addShadow,
+						editable, embedImages, border, cropImage, currentPage, linkTarget,
+						grid, theme, exportType, embedFonts, embedCellMetadata, dpi, icons,
+						allPages, optimize, imageSize, tags, labelsAsImages);
+				}), true, editorUi.lastExportSvgEditable, 'svg', true, exportSvg);
 		}));
 
 		function exportImage(format, defaultEditable, done)
@@ -1321,12 +1973,14 @@
 			}
 			else if (editorUi.isRemoteExportEnabled() && (!mxClient.IS_IOS || !navigator.standalone))
 			{
+				// The grid and the DPI of PNG on the server (see showRemoteExportDialog)
 				editorUi.showRemoteExportDialog(mxResources.get('export'), null, mxUtils.bind(this,
-					function(ignoreSelection, editable, transparent, scale, border)
+					function(ignoreSelection, editable, transparent, scale, border, grid, dpi)
 				{
 					editorUi.downloadFile((editable && format == 'png') ? 'xmlpng' : format,
-						null, null, ignoreSelection, null, null, transparent, scale, border);
-				}), false, true);
+						null, null, ignoreSelection, null, null, transparent, scale, border, grid,
+						null, null, null, null, null, null, null, null, (format == 'png') ? dpi : null);
+				}), false, true, format);
 			}
 		};
 		
@@ -1378,9 +2032,17 @@
 		action.setToggleAction(true);
 		action.setSelectedCallback(function() { return graph.shadowVisible; });
 
-		editorUi.actions.put('about', new Action('v' + EditorUi.VERSION, function(arg1, evt)
+		// The version at the end of the Help menu (getAppVersion: the one of
+		// the desktop app in the desktop app): About draw.io where the row
+		// aboutDialog is on (isAboutDialogEnabled, MessageTemplate.js), Shift
+		// switches the debug output
+		editorUi.actions.put('about', new Action('v' + editorUi.getAppVersion(), function(arg1, evt)
 		{
-			if (mxEvent.isShiftDown(evt) && (EditorUi.isElectronApp ||
+			if (!mxEvent.isShiftDown(evt) && editorUi.isAboutDialogEnabled())
+			{
+				editorUi.showAboutDialog();
+			}
+			else if (mxEvent.isShiftDown(evt) && (EditorUi.isElectronApp ||
 				editorUi.isOwnGDriveDomain()))
 			{
 				if (urlParams['test'] == '1')
@@ -1421,9 +2083,19 @@
 
 		editorUi.actions.addAction('keyboardShortcuts...', function()
 		{
+			// The sheet of the actions in the Classic skin where the feature
+			// shortcutsDialog is on (Simple, and Classic, Sketch, Minimal and
+			// Atlas in the web app and the desktop app, ShortcutsSheet.js;
+			// Fusion shows its skin, SimpleHelp.js), else shortcuts.svg as
+			// before (in the desktop app with shortcutsDialog=0)
+			if (typeof editorUi.isShortcutsSheetEnabled === 'function' &&
+				editorUi.isShortcutsSheetEnabled())
+			{
+				editorUi.showShortcutsSheet(ShortcutsSheet.skins.classic);
+			}
 			// Desktop app cannot open local files in a window, so the bundled
 			// shortcuts.svg is shown in a dialog which also works offline
-			if (EditorUi.isElectronApp)
+			else if (EditorUi.isElectronApp)
 			{
 				// Height and width of shortcuts.svg
 				var ratio = 1165 / 1427;
@@ -1474,8 +2146,12 @@
 			if (editorUi.editor.graph.isEnabled())
 			{
 				var dlg = new StyleRulesDialog(editorUi);
-				editorUi.showDialog(dlg.container, 760, 440, true, true, null, null, null,
-					new mxRectangle(0, 0, 560, 300), null, 'styleRules');
+				// The Classic skin of the Rules template has its own size (RulesLayout.js)
+				var size = (typeof editorUi.getStyleRulesDialogSize === 'function') ?
+					editorUi.getStyleRulesDialogSize(dlg) : {width: 760, height: 440,
+					minSize: new mxRectangle(0, 0, 560, 300)};
+				editorUi.showDialog(dlg.container, size.width, size.height, true, true, null, null, null,
+					size.minSize, null, 'styleRules');
 				dlg.init();
 			}
 		});
@@ -1614,7 +2290,13 @@
 		action.setSelectedCallback(mxUtils.bind(this, function() { return this.animationWindow != null && this.animationWindow.window.isVisible(); }));
 
 		// Shown on aj/ac domains and in the desktop app unless
-		// AI is explicitly disabled in the configuration
+		// AI is explicitly disabled in the configuration, and only with a
+		// backend of the chat (EditorUi.getGenerateBackends): offline has
+		// none without a model with its key or the key enableAiClipboard,
+		// whose Clipboard is off by default (the driver, 30 November 2026),
+		// and the desktop app none without that key, as its header CSP
+		// blocks every model (getAiModels of ElectronApp.js; David, 7
+		// December 2026)
 		if (((EditorUi.isElectronApp && (Editor.enableAi ||
 			Editor.config == null || (Editor.config.enableAi == null &&
 			Editor.config.enableChatGpt == null))) ||
@@ -1626,7 +2308,8 @@
 			Editor.aiActions.length > 0 &&
 			editorUi.isExternalDataComms())) &&
 			editorUi.getServiceName() == 'draw.io' &&
-			EditorUi.isMermaidSupported())
+			EditorUi.isMermaidSupported() &&
+			editorUi.getGenerateBackends().length > 0)
 		{
 			var generateAction = editorUi.actions.put('generate', new Action('generate', function()
 			{
@@ -1652,6 +2335,24 @@
 			{
 				return isGraphEnabled();
 			};
+
+			// The button Generate of the toolbar of Classic and Atlas shows and
+			// runs the flag of the action (Toolbar.addItem), so the flag follows
+			// the graph: disabled while no file is open (setGraphEnabled), as
+			// the menus have no Generate then (Codex's review, 30 November 2026),
+			// and while the diagram is read-only or the file is locked, where
+			// the chat would insert into the locked diagram. The current
+			// isEnabled of the graph, as read-only and locked files replace it
+			// after isGraphEnabled was bound, and they fire lockedChanged
+			// (Codex's review of #1915)
+			var updateGenerateEnabled = function()
+			{
+				generateAction.setEnabled(graph.isEnabled());
+			};
+
+			graph.addListener('enabledChanged', updateGenerateEnabled);
+			editorUi.addListener('lockedChanged', updateGenerateEnabled);
+			updateGenerateEnabled();
 
 			generateAction.setToggleAction(true);
 
@@ -1687,6 +2388,7 @@
 				section.className = 'geDialogSection';
 
 				var pages = editorUi.addCheckbox(section, mxResources.get('allPages'), !noPages, noPages);
+				pages.setAttribute('data-export-what', 'all');
 
 				div.appendChild(section);
 
@@ -1722,7 +2424,19 @@
 					{
 						try
 						{
-							localStorage.removeItem(Editor.configurationKey);
+							// Keeps the values that the company configuration of
+							// the desktop app enforces (getCompanyManagedValues)
+							var managed = EditorUi.getCompanyManagedValues(Editor.configurationKey);
+
+							if (managed != null && Object.keys(managed).length > 0)
+							{
+								localStorage.setItem(Editor.configurationKey, JSON.stringify(managed));
+							}
+							else
+							{
+								localStorage.removeItem(Editor.configurationKey);
+							}
+
 							editorUi.hideDialog();
 							editorUi.alert(mxResources.get('restartForChangeRequired'));
 						}
@@ -1951,19 +2665,39 @@
 			return editorUi.menus.isLayoutPickerEnabled() && editorUi.editor.graph.isEnabled();
 		};
 
-		editorUi.actions.addAction('chooseLayout...', function()
+		var chooseLayoutAction = editorUi.actions.addAction('chooseLayout...', function()
 		{
 			if (isLayoutPickerEnabled())
 			{
 				editorUi.showLayoutPicker();
 			}
-		}).isEnabled = isLayoutPickerEnabled;
+		});
 
+		chooseLayoutAction.isEnabled = isLayoutPickerEnabled;
+
+		// Named Arrange my diagram where the layout picker is on, like the
+		// panel (Simple and Classic UI) and the dialog (Classic on phones,
+		// Sketch and Minimal, see showLayoutPicker) that it shows; the label
+		// keeps the old name, so its words still find the action in the omnibox
+		chooseLayoutAction.getTitle = function()
+		{
+			return (editorUi.menus.isLayoutPickerEnabled()) ?
+				mxResources.get('arrangeMyDiagram') + '...' :
+				Action.prototype.getTitle.apply(this, arguments);
+		};
+
+		// The dialog Layout Settings next to Arrange my diagram in every theme
+		// (the driver, 1 December 2026: "dann layout einstellungen den alten
+		// dialog wieder zurückbringen, wir behalten den neben arrange my
+		// diagram", first for Fusion, then in Classic, Sketch, Minimal, Atlas
+		// and Simple too), in the look of the theme (showLayoutSettingsDialog,
+		// LayoutForms.js); the section Settings of the panel of Arrange my
+		// diagram stays as an API (showLayoutSettings)
 		editorUi.actions.addAction('layoutSettings...', function()
 		{
 			if (isLayoutPickerEnabled())
 			{
-				editorUi.showLayoutSettings();
+				editorUi.showLayoutSettingsDialog();
 			}
 		}).isEnabled = isLayoutPickerEnabled;
 
@@ -2033,6 +2767,53 @@
 		
 		var menus = this;
 
+		// The menu of the Layout button in the top bar of Simple (simpleLayoutElt
+		// in SimpleClassic.js): Arrange my diagram... and Style my diagram...,
+		// then the layout menu as Layout ▸ without the two (simpleLayoutSubmenu).
+		// No Generate (the driver, 1 December 2026: "im layout button sollte
+		// dann "erzeugen" fehlen, der rest bleibt wie im sparkle button"),
+		// which Insert has; it was the first item, in a section of its own,
+		// while the button was the sparkle (25 November to 1 December 2026).
+		// The toolbar of Classic and Atlas had this menu from 28 to 30 November
+		// 2026; since then it has the button Generate and the Layout menu again
+		// (grapheditor/Toolbar.js).
+		// Where the theme has neither of the two (the layout picker and tidy
+		// are off, as in the desktop app) or the configuration hides Layout ▸
+		// it is the layout menu itself. It is enabled as the layout menu is.
+		var layoutMenu = this.get('layout');
+		var simpleLayoutMenu = this.put('simpleLayout', new Menu(function(menu, parent)
+		{
+			// Where the configuration hides Layout ▸ (hideMenuItems: ['layout'],
+			// eg. Arrange › Layout ▸ of Classic) the menu has the layouts
+			// itself, as without the two items, so it never drops them
+			// (Codex's review of #1867, when the toolbar of Classic had this
+			// menu). Simple shows no Layout button then (isSimpleLayoutMenuShown)
+			var submenu = menus.hiddenMenuItems == null || !menus.hiddenMenuItems['layout'];
+
+			if (submenu && menus.addLayoutStartItems(menu, parent) > 0)
+			{
+				menus.simpleLayoutSubmenu = true;
+
+				try
+				{
+					menus.addSubmenu('layout', menu, parent);
+				}
+				finally
+				{
+					menus.simpleLayoutSubmenu = false;
+				}
+			}
+			else
+			{
+				menus.addMenu('layout', menu, parent);
+			}
+		}, layoutMenu.isEnabled()));
+
+		layoutMenu.addListener('stateChanged', function()
+		{
+			simpleLayoutMenu.setEnabled(layoutMenu.isEnabled());
+		});
+
 		this.get('layout').funct = function(menu, parent)
 		{
 			// The Simple UI has the layout picker and the layout form instead
@@ -2040,24 +2821,67 @@
 			var picker = menus.isLayoutPickerEnabled();
 			var simple = Editor.currentTheme == 'simple' && picker;
 
-			// Choose Layout first, so every menu with this submenu can apply a
-			// layout (… › Arrange of Simple Modern has them above Layout ▸,
-			// see SimpleMenus.js)
-			if (simple && !menus.simpleArrangeLayout)
+			if (typeof Editor.isSimpleModern === 'function' && Editor.isSimpleModern())
 			{
-				menus.addMenuItems(menu, ['chooseLayout', 'layoutSettings', '-'], parent);
+				// Fusion: Choose Layout first, so every menu with this submenu
+				// can apply a layout, and Layout Settings... with its dialog
+				// next to it (… › Arrange has them above Layout ▸, see
+				// SimpleMenus.js; the driver, 1 December 2026: "wir behalten
+				// den neben arrange my diagram")
+				if (simple && !menus.simpleArrangeLayout)
+				{
+					menus.addMenuItems(menu, ['chooseLayout', 'layoutSettings', '-'], parent);
+				}
+			}
+			else
+			{
+				// Classic and Simple keep their layouts and tools below
+				// Arrange my diagram and Style my diagram, a section of its own
+				// at the top (driver, 13 and 16 November 2026); not as Layout ▸
+				// of the menu simpleLayout, which has them above it
+				if (!menus.simpleLayoutSubmenu)
+				{
+					menus.addLayoutStartItems(menu, parent);
+				}
+
+				// Layout Settings... is the first item below them in Simple and,
+				// since 28 November 2026, in Classic, Sketch, Minimal and Atlas
+				// too, wherever the layout picker is on (the driver: "noch das
+				// "Layout Einstellungen" von simple theme ins classic layout menu
+				// nehmen, aber im classic die "alten" layout menu einträge noch
+				// lassen, einfach layout einstellungen oben hineinnehmen"), and
+				// the first of Layout ▸ of the menu simpleLayout. It opens the
+				// dialog Layout Settings (since 1 December 2026), as More
+				// options... of Arrange my diagram does in every theme (the
+				// driver, 1 December 2026). No separator below it, as in Simple
+				if (picker)
+				{
+					menus.addMenuItems(menu, ['layoutSettings'], parent);
+				}
 			}
 
 			// Grayed out until a layout has run in this session; see the
 			// runLastLayout action for the replay semantics.
 			var action = editorUi.actions.get('runLastLayout');
 
+			var lastEnabled = isGraphEnabled() && editorUi.lastLayoutSpec != null;
+
 			var item = menu.addItem(mxResources.get('runLastLayout'), null, function()
 			{
 				action.funct();
-			}, parent, null, isGraphEnabled() && editorUi.lastLayoutSpec != null);
+			}, parent, null, lastEnabled);
 
+			// One entry of the omnibox with the path and the state of this item
+			menus.setItemAction(item, 'runLastLayout', 'runLastLayout');
 			menus.addShortcut(item, action);
+
+			// Says why it is disabled (see EditorUi.getDisabledReason)
+			if (!lastEnabled && item != null)
+			{
+				editorUi.updateDisabledReason(item, 'runLastLayout',
+					item.getAttribute('title'), false, true);
+			}
+
 			menus.addMenuItems(menu, ['editLayout', 'editOutline'], parent);
 			menu.addSeparator(parent);
 
@@ -2211,13 +3035,6 @@
 			{
 				menu.addSeparator(parent);
 				editorUi.menus.addMenuItem(menu, 'runLayout', parent, null, null, mxResources.get('custom') + '...');
-
-				// The layout picker and the layout form after the items of the
-				// Classic UI, which stay where they are
-				if (picker)
-				{
-					menus.addMenuItems(menu, ['-', 'chooseLayout', 'layoutSettings'], parent);
-				}
 			}
 		};
 		
@@ -2458,6 +3275,14 @@
 				console.log('states checked', count, 'invalid', invalid);
 			}));
 	
+			// What the text dialogs of Check File and Diff/Sync act on: the
+			// file, its name and its storage (the subtitle of their layout)
+			var getDevSubtitle = function()
+			{
+				return (typeof MessageTemplate !== 'undefined') ?
+					MessageTemplate.getFileSubtitle(editorUi.getCurrentFile()) : null;
+			};
+
 			editorUi.actions.addAction('testCheckFile', mxUtils.bind(this, function()
 			{
 				var xml = (editorUi.pages != null && editorUi.getCurrentFile() != null) ?
@@ -2622,7 +3447,10 @@
 					}
 				});
 		    	
-				editorUi.showDialog(dlg.container, 620, 460, true, true, null, null, null, new mxRectangle(0, 0, 440, 280));
+				var size = editorUi.layoutTextareaDialog(dlg, 'Paste Data:', {width: 620, height: 460,
+					minSize: new mxRectangle(0, 0, 440, 280)}, getDevSubtitle());
+				editorUi.showDialog(dlg.container, size.width, size.height, true, true, null, null, null,
+					size.minSize, null, size.key);
 				dlg.init();
 			}));
 	
@@ -2696,7 +3524,10 @@
 							snapshot, editorUi.pages), null, 2);
 					}
 					
-					editorUi.showDialog(dlg.container, 620, 460, true, true, null, null, null, new mxRectangle(0, 0, 440, 280));
+					var size = editorUi.layoutTextareaDialog(dlg, 'Diff/Sync:', {width: 620, height: 460,
+						minSize: new mxRectangle(0, 0, 440, 280)}, getDevSubtitle());
+					editorUi.showDialog(dlg.container, size.width, size.height, true, true, null, null, null,
+						size.minSize, null, size.key);
 					dlg.init();
 				}
 				else
@@ -3167,19 +3998,25 @@
 		
 		editorUi.actions.put('shapes', new Action('moreShapes' + '...', function(evt)
 		{
+			// The Browser template of Simple takes the size of New, limited to
+			// the window (MoreShapesDialog.getSize)
 			if (mxClient.IS_CHROMEAPP || !editorUi.isOffline())
 			{
-				editorUi.showDialog(new MoreShapesDialog(editorUi, true).container, 680, (isLocalStorage) ?
-						((mxClient.IS_IOS) ? 500 : 480) : 460, true, true);
+				var dlg = new MoreShapesDialog(editorUi, true);
+				var size = MoreShapesDialog.getSize(dlg, 680, (isLocalStorage) ?
+					((mxClient.IS_IOS) ? 500 : 480) : 460);
+				editorUi.showDialog(dlg.container, size.width, size.height, true, true);
 			}
 			else
 			{
-				editorUi.showDialog(new MoreShapesDialog(editorUi, false).container, 360, (isLocalStorage) ?
-						((mxClient.IS_IOS) ? 300 : 280) : 260, true, true);
+				var dlg = new MoreShapesDialog(editorUi, false);
+				var size = MoreShapesDialog.getSize(dlg, 360, (isLocalStorage) ?
+					((mxClient.IS_IOS) ? 300 : 280) : 260);
+				editorUi.showDialog(dlg.container, size.width, size.height, true, true);
 			}
 		}));
 
-		editorUi.actions.put('createShape', new Action('shape' + '...', function(evt)
+		editorUi.actions.put('createShape', new Action('customShape...', function(evt)
 		{
 			if (graph.isEnabled())
 			{
@@ -3188,12 +4025,15 @@
 				cell.vertex = true;
 				
 				var dlg = new EditShapeDialog(editorUi, cell, mxResources.get('editShape'));
-				editorUi.showDialog(dlg.container, 640, 480, true, false,
-					null, null, null, new mxRectangle(0, 0, 300, 200),
-					null, 'createShape');
+
+				// The dialog has its size (EditShapeDialog.install)
+				editorUi.showDialog(dlg.container, dlg.width, dlg.height, true, false,
+					null, null, null, dlg.minSize, null, 'createShape');
 				dlg.init();
 			}
 		})).isEnabled = isGraphEnabled;
+
+		this.addEmbedAppActions();
 
 		if (!editorUi.isOffline())
 		{
@@ -3252,11 +4092,6 @@
 							}, null, true);
 					});
 				}));
-
-				editorUi.actions.addAction('microsoftOffice...', function()
-				{
-					editorUi.openLink('https://office.draw.io');
-				});
 			}
 
 			editorUi.actions.put('embedHtml', new Action('html' + '...', function()
@@ -3383,7 +4218,8 @@
 			{
 				editorUi.showPublishLinkDialog(null, null, null, null, null, null, publicUrl, editorUi.getCurrentFile(),
 					function(linkTarget, linkColor, currentPage, lightbox, editLink, layers, width, height,
-						tags, link, transparent, darkMode, allPages, useTagSettings, linkIcons, tooltipIcons)
+						tags, link, transparent, darkMode, allPages, useTagSettings, linkIcons, tooltipIcons,
+						viewerUi)
 					{
 						var params = [];
 
@@ -3394,12 +4230,14 @@
 								JSON.stringify(hiddenTagsMap || {})));
 						}
 
+						// The link has the layout of the form of Publish › Link
 						var dlg = new EmbedDialog(editorUi, editorUi.createLink(linkTarget, linkColor,
 							allPages, lightbox, editLink, layers, (link == 'public') ? publicUrl : null,
-							link == 'copy', params, null, currentPage, null, darkMode, linkIcons, tooltipIcons));
+							link == 'copy', params, null, currentPage, null, darkMode, linkIcons, tooltipIcons,
+							viewerUi), null, null, null, null, null, null, null, null, 'publishLinkDialog');
 						editorUi.showDialog(dlg.container, 450, 270, true, true, null, false, null, new mxRectangle(0, 0, 400, 250));
 						dlg.init();
-					}, null, true);
+					}, null, true, null, true);
 			});
 		}, null, null, null, !editorUi.isOffline()));
 
@@ -3459,6 +4297,29 @@
 		action.setToggleAction(true);
 		action.setSelectedCallback(function() { return editorUi.sidebar != null &&
 			editorUi.sidebar.isEntryVisible('search'); });
+
+		// The library of the shapes of the page in the sidebar (UsedShapes.js),
+		// disabled in themes without it (Fusion has its own), also in the omnibox
+		if (editorUi.setUsedShapesOn != null)
+		{
+			action = editorUi.actions.addAction('inThisDiagram', function()
+			{
+				if (editorUi.sidebar != null && editorUi.isUsedShapesEnabled())
+				{
+					editorUi.setUsedShapesOn(!editorUi.sidebar.isEntryVisible(EditorUi.usedShapesId));
+				}
+			});
+
+			action.isEnabled = function()
+			{
+				return Action.prototype.isEnabled.apply(this, arguments) &&
+					editorUi.isUsedShapesEnabled();
+			};
+
+			action.setToggleAction(true);
+			action.setSelectedCallback(function() { return editorUi.sidebar != null &&
+				editorUi.sidebar.isEntryVisible(EditorUi.usedShapesId); });
+		}
 
 		editorUi.actions.get('clearDefaultStyle').funct = function(exit)
 		{
@@ -3617,7 +4478,10 @@
 			if (editorUi.vsdxExportEnabled() &&
 				(typeof(VsdxExport) !== 'undefined' || !editorUi.isOffline()))
 			{
-				this.addMenuItems(menu, ['exportVsdx'], parent);
+				// The trigger makes VSDX of one page, which has no dialog, open
+				// the Export dialog with VSDX while it is on, like the other
+				// formats (see installExportDialogActions in PreviewDialog.js)
+				this.addMenuItems(menu, ['exportVsdx'], parent, 'exportAs');
 			}
 
 			var exportItems = ['-', 'exportHtml', 'exportXml'];
@@ -3631,15 +4495,10 @@
 
 			this.addMenuItems(menu, exportItems, parent);
 
-			if (!editorUi.isOffline())
-			{
-				menu.addSeparator(parent);
-				this.addMenuItem(menu, 'export', parent).firstChild.nextSibling.innerHTML = mxResources.get('advanced') + '...';
-			}
-
 			if (!mxClient.IS_CHROMEAPP && !EditorUi.isElectronApp &&
 				Editor.currentTheme == 'min' && !editorUi.isOffline())
 			{
+				menu.addSeparator(parent);
 				this.addMenuItems(menu, ['publishLink'], parent);
 			}
 
@@ -3887,34 +4746,51 @@
 
 			if (Editor.currentTheme == 'simple')
 			{
-				// Elements are hidden with the following widths:
+				// The toolbar hides these buttons at these widths plus the
+				// width of the buttons of embeds and of the bell of new
+				// notifications (not insert), the zoom, pages and insert
+				// later where the label of File needs more room
+				// (getSimpleFileShift), share plus the icon of File and its
+				// shift (see getSimpleToolbarOffset in SimpleClassic.js)
 				// ViewZoom: <750
-				// Insert edge: <680
-				// Insert text: <660
-				// Comments: <560
-				// Insert Table: <500
-				// Pages: <480
-				// Insert Shapes: <440
-				// Insert Freehand: <390
-				// Share: <360
-				// Insert: <320
+				// Pages: <480 (only without the tabs of the pages, which
+				// have its menu, see isSimplePagesButtonVisible)
+				// Share: <=360
+				// Insert: <=320
+				var eo = 0;
+				var off = 0;
+				var po = 0;
+				var io = 0;
+				var ts = 0;
 
-				if (iw < 750)
+				if (typeof editorUi.getSimpleToolbarOffset === 'function')
+				{
+					var fo = editorUi.getSimpleFileExtraWidth();
+					eo = editorUi.getSimpleToolbarOffset(false);
+					off = editorUi.getSimpleToolbarOffset(true);
+					po = editorUi.getSimpleFileShift('pages', fo);
+					io = editorUi.getSimpleFileShift('insert', fo);
+					ts = editorUi.getSimpleFileShift('tools', fo);
+				}
+
+				if (iw < 750 + eo + ts)
 				{
 					this.addSubmenu('viewZoom', menu, parent, mxResources.get('zoom'));
 				}
 
-				if (iw < 460 && editorUi.isPageMenuVisible())
+				if (iw < 480 + eo + po && editorUi.isPageMenuVisible() &&
+					(typeof editorUi.isSimplePagesButtonVisible !== 'function' ||
+					editorUi.isSimplePagesButtonVisible()))
 				{
 					this.addSubmenu('pages', menu, parent);
 				}
 
-				if (iw < 320)
+				if (iw <= 320 + io)
 				{
 					this.addSubmenu('insert', menu, parent);
 				}
 
-				if (iw < 360  && urlParams['embed'] != '1' &&
+				if (iw <= 360 + off && urlParams['embed'] != '1' &&
 					editorUi.getServiceName() == 'draw.io')
 				{
 					this.addSubmenu('share', menu, parent);
@@ -4008,8 +4884,9 @@
 					if (key == 'simple')
 					{
 						// The theme Fusion (formerly Simple Modern, see FusionTheme.js),
-						// listed as Beta on app.diagrams.net (Editor.fusionThemeOffered),
-						// with test=1 and in its sessions
+						// listed where it is offered (app.diagrams.net, preprod.diagrams.net,
+						// the previews of drawio-dev and a desktop app that ships all of the theme, see
+						// Editor.fusionThemeOffered), with test=1 and in its sessions
 						if (typeof Editor.isModernThemeListed === 'function' &&
 							Editor.isModernThemeListed(theme))
 						{
@@ -4058,33 +4935,38 @@
 				{
 					var filename = (file.getTitle() != null) ? file.getTitle() : this.editorUi.defaultFilename;
 					
-					var dlg = new FilenameDialog(this.editorUi, filename, mxResources.get('rename'), mxUtils.bind(this, function(title)
+					// Marks the prompt as Rename of the file, so it says what it renames
+					// and where the file is saved (EditorUi.withRenameFile in MessageTemplate.js)
+					var dlg = editorUi.withRenameFile(file, mxUtils.bind(this, function()
 					{
-						if (title != null && title.length > 0 && file != null && title != file.getTitle() &&
-							this.editorUi.spinner.spin(document.body, mxResources.get('renaming')))
+						return new FilenameDialog(this.editorUi, filename, mxResources.get('rename'), mxUtils.bind(this, function(title)
 						{
-							// Delete old file, save new file in dropbox if autosize is enabled
-							file.rename(title, mxUtils.bind(this, function(resp)
+							if (title != null && title.length > 0 && file != null && title != file.getTitle() &&
+								this.editorUi.spinner.spin(document.body, mxResources.get('renaming')))
 							{
-								this.editorUi.spinner.stop();
-							}),
-							mxUtils.bind(this, function(resp)
-							{
-								this.editorUi.handleError(resp, (resp != null) ? mxResources.get('errorRenamingFile') : null);
-							}));
-						}
-					}), (file.constructor == DriveFile || file.constructor == StorageFile) ?
-						mxResources.get('diagramName') : null, function(name)
-					{
-						if (name != null && name.length > 0)
+								// Delete old file, save new file in dropbox if autosize is enabled
+								file.rename(title, mxUtils.bind(this, function(resp)
+								{
+									this.editorUi.spinner.stop();
+								}),
+								mxUtils.bind(this, function(resp)
+								{
+									this.editorUi.handleError(resp, (resp != null) ? mxResources.get('errorRenamingFile') : null);
+								}));
+							}
+						}), (file.constructor == DriveFile || file.constructor == StorageFile) ?
+							mxResources.get('diagramName') : null, function(name)
 						{
-							return true;
-						}
+							if (name != null && name.length > 0)
+							{
+								return true;
+							}
 						
-						editorUi.showError(mxResources.get('error'), mxResources.get('invalidName'), mxResources.get('ok'));
+							editorUi.showError(mxResources.get('error'), mxResources.get('invalidName'), mxResources.get('ok'));
 						
-						return false;
-					}, null, FilenameDialog.filenameHelpLink, null, null, editorUi.editor.fileExtensions);
+							return false;
+						}, null, FilenameDialog.filenameHelpLink, null, null, editorUi.editor.fileExtensions);
+					}));
 					this.editorUi.showDialog(dlg.container, 340, 100, true, true);
 					dlg.init();
 				}
@@ -4155,7 +5037,7 @@
 
 		openFolderAction.getTitle = function()
 		{
-			return mxResources.get('openIt', [mxResources.get('folder')]) + '...';
+			return mxResources.get('openFolder') + '...';
 		};
 
 		editorUi.actions.put('openFolder', openFolderAction);
@@ -4288,6 +5170,10 @@
 			EditorUi.prototype.addChromelessClickHandler = function() {};
 
 			var ui = new EditorUi(new Editor(true), document.createElement('div'), true);
+
+			// Follows the system as the editor does, not as the dark parameter
+			// set above (EditorUi.darkModeOfUrl)
+			ui.darkModeOfUrl = editorUi.darkModeOfUrl;
 
 			EditorUi.prototype.updateActionStates = origUpdateActionStates;
 			EditorUi.prototype.addBeforeUnloadListener = origAddBeforeUnload;
@@ -4525,35 +5411,13 @@
 				return result;
 			};
 
-			// Duration of the zoom transitions of the buttons
-			var zoomDuration = (ForceExplorer.isReducedMotion()) ? 0 : 300;
-
-			// Returns the point in model units for the given client coordinates
-			var getModelPoint = function(x, y)
-			{
-				var view = graph.view;
-				var pt = mxUtils.convertPoint(lightbox, x, y);
-
-				return new mxPoint(pt.x / view.scale - view.translate.x,
-					pt.y / view.scale - view.translate.y);
-			};
-
 			// Applies the given change of the view at once and transitions from
-			// the previous view with an ease-out (see Graph.transitionViewState)
+			// the previous view with an ease-out (see Graph.animateViewChange,
+			// also used by the new Lightbox and the new Viewer)
 			var animateViewChange = function(change)
 			{
-				var view = graph.view;
-				var s0 = view.scale;
-				var tr0 = view.translate.clone();
-				var left = lightbox.scrollLeft;
-				var top = lightbox.scrollTop;
 				stopScroll();
-				change();
-
-				// The change of the scroll position is part of the previous translate
-				graph.transitionViewState(s0, new mxPoint(
-					tr0.x + (lightbox.scrollLeft - left) / s0,
-					tr0.y + (lightbox.scrollTop - top) / s0), zoomDuration);
+				graph.animateViewChange(change);
 			};
 
 			// Moves the cell to the center, zooming a little if needed, and makes
@@ -4825,147 +5689,6 @@
 				}
 			};
 
-			// Laser pointer: a red dot instead of the mouse cursor over the diagram,
-			// which the collaborators that follow a presenter see as well (see
-			// EditorUi.getSharedLaser)
-			var createLaserDot = function()
-			{
-				var dot = document.createElement('div');
-				dot.style.cssText = 'position:absolute;z-index:1001;width:12px;height:12px;' +
-					'margin:-6px 0 0 -6px;border-radius:50%;pointer-events:none;display:none;' +
-					'background:radial-gradient(circle, #ffd6d6 0%, #ff2020 45%, #e00000 100%);' +
-					'box-shadow:0 0 8px 3px rgba(255, 0, 0, 0.55)';
-				frame.appendChild(dot);
-
-				return dot;
-			};
-
-			var laserOn = false;
-			var laserDot = createLaserDot();
-			var laserClient = null;
-			var laserPoint = null;
-			var remoteDot = createLaserDot();
-			var remotePoint = null;
-			var remoteThread = null;
-			var lightboxCursor = null;
-
-			// Moves the laser pointer to the client point, which is a new point
-			// of the diagram after scrolling and zooming
-			var updateLaser = function()
-			{
-				var pt = (laserOn && laserClient != null) ?
-					getModelPoint(laserClient.x, laserClient.y) : null;
-
-				if (pt != null)
-				{
-					laserDot.style.left = laserClient.x + 'px';
-					laserDot.style.top = laserClient.y + 'px';
-					laserDot.style.display = '';
-				}
-				else
-				{
-					laserDot.style.display = 'none';
-				}
-
-				if ((pt == null) != (laserPoint == null) || (pt != null &&
-					(pt.x != laserPoint.x || pt.y != laserPoint.y)))
-				{
-					laserPoint = pt;
-					editorUi.laserChanged();
-				}
-			};
-
-			var updateRemoteLaser = function()
-			{
-				if (remotePoint != null && loaded && !closing)
-				{
-					var view = graph.view;
-					var s = view.scale;
-					var r = lightbox.getBoundingClientRect();
-					remoteDot.style.left = (r.left + (remotePoint.x + view.translate.x) *
-						s - lightbox.scrollLeft) + 'px';
-					remoteDot.style.top = (r.top + (remotePoint.y + view.translate.y) *
-						s - lightbox.scrollTop) + 'px';
-					remoteDot.style.display = '';
-				}
-				else
-				{
-					remoteDot.style.display = 'none';
-				}
-			};
-
-			var updateLasers = function()
-			{
-				updateLaser();
-				updateRemoteLaser();
-			};
-
-			mxEvent.addListener(lightbox, 'scroll', updateLasers);
-			graph.view.addListener(mxEvent.SCALE, updateLasers);
-			graph.view.addListener(mxEvent.TRANSLATE, updateLasers);
-			graph.view.addListener(mxEvent.SCALE_AND_TRANSLATE, updateLasers);
-
-			lightbox.addEventListener('pointermove', function(evt)
-			{
-				if (laserOn)
-				{
-					// Link handling sets the cursor of the container
-					if (lightbox.style.cursor != 'none')
-					{
-						lightbox.style.cursor = 'none';
-					}
-
-					laserClient = new mxPoint(evt.clientX, evt.clientY);
-					updateLaser();
-				}
-			});
-
-			lightbox.addEventListener('pointerleave', function()
-			{
-				laserClient = null;
-				updateLaser();
-			});
-
-			// Cells have no cursor while the laser pointer is on
-			var graphGetCursorForCell = graph.getCursorForCell;
-
-			graph.getCursorForCell = function(cell)
-			{
-				return (laserOn) ? 'none' : graphGetCursorForCell.apply(this, arguments);
-			};
-
-			var laserIcon = document.createElement('div');
-			laserIcon.style.cssText = 'width:10px;height:10px;border-radius:50%;' +
-				'background-color:#ff2020;box-shadow:0 0 4px 1px rgba(255, 0, 0, 0.5)';
-
-			var laserButton = addButton(topRight, laserIcon,
-				mxResources.get('laserPointer'), function()
-			{
-				laserOn = !laserOn;
-				laserButton.setAttribute('aria-pressed', (laserOn) ? 'true' : 'false');
-				laserButton.style.backgroundColor = (laserOn) ?
-					'rgba(255, 32, 32, 0.25)' : 'rgba(127, 127, 127, 0.12)';
-
-				if (laserOn)
-				{
-					lightboxCursor = lightbox.style.cursor;
-					lightbox.style.cursor = 'none';
-				}
-				else
-				{
-					lightbox.style.cursor = lightboxCursor;
-				}
-
-				graph.view.states.visit(function(key, state)
-				{
-					state.setCursor(graph.getCursorForCell(state.cell));
-				});
-
-				updateLaser();
-			});
-
-			laserButton.setAttribute('aria-pressed', 'false');
-
 			// Explores the current cell, shown if a cell has connections. Hidden
 			// for the classic Explore view (forceExplore is false), which opens
 			// behind the presentation.
@@ -5024,28 +5747,24 @@
 				});
 			});
 
+			// Toggles between actual size and fit (see Graph.toggleActualSize)
 			addButton(bottomRight, createIcon(Editor.zoomFitImage), mxResources.get('fit'), function()
 			{
-				animateViewChange(function()
+				stopScroll();
+				graph.toggleActualSize(function()
 				{
-					if (graph.view.scale == 1)
-					{
-						ui.lightboxMaxFitScale = maxFitScale;
+					ui.lightboxMaxFitScale = maxFitScale;
 
-						try
-						{
-							ui.lightboxFit();
-						}
-						finally
-						{
-							ui.lightboxMaxFitScale = 1;
-						}
-					}
-					else
+					try
 					{
-						graph.zoomTo(1);
+						ui.lightboxFit();
 					}
-
+					finally
+					{
+						ui.lightboxMaxFitScale = 1;
+					}
+				}, null, function()
+				{
 					ui.chromelessResize(false);
 				});
 			});
@@ -5126,33 +5845,6 @@
 				}
 			};
 
-			// The point of the laser pointer in model units or null
-			presentation.getLaser = function()
-			{
-				return laserPoint;
-			};
-
-			// Shows the laser pointer of a presenter at the given point in model
-			// units, which comes from a collaborator, or hides it. It is hidden
-			// without updates, which the presenter sends at least every 2 s.
-			presentation.setRemoteLaser = function(pt)
-			{
-				remotePoint = pt;
-				window.clearTimeout(remoteThread);
-				remoteThread = null;
-
-				if (pt != null)
-				{
-					remoteThread = window.setTimeout(function()
-					{
-						remotePoint = null;
-						updateRemoteLaser();
-					}, 3000);
-				}
-
-				updateRemoteLaser();
-			};
-
 			presentation.close = function()
 			{
 				ui.destroy();
@@ -5177,22 +5869,44 @@
 					}
 
 					ForceExplorer.fireChange();
-					window.clearTimeout(remoteThread);
-					laserOn = false;
-					updateLaser();
 					mxEvent.removeListener(document.documentElement, 'keydown', keydownHandler);
 					graph.removeMouseListener(clickListener);
 					stopScroll();
 					editorUi.keyHandler.setEnabled(keyHandlerEnabled);
 					frame.style.pointerEvents = 'none';
 
-					// Gives the focus back if it was in the presentation
-					var active = document.activeElement;
+					// Gives the focus back if it was in the presentation, to the diagram
+					// if the element that had it is gone (eg. the field of the omnibox).
+					// The diagram gets the focus without its focus ring, as after a
+					// dialog (EditorUi.hideDialog), however the presentation closes
+					// (Kym, 14 December 2026: "the drawing canvas is always
+					// highlighted"): it would take :focus-visible from the frame after
+					// Escape or another key in the presentation, and where a clicked
+					// button takes no focus (Safari, Firefox on macOS) also after a
+					// click on ✕ (see EditorUi.init)
+					var isFocusLost = function()
+					{
+						var active = document.activeElement;
 
-					if (active == null || active == document.body || frame.contains(active))
+						return active == null || active == document.body || frame.contains(active);
+					};
+
+					if (isFocusLost())
 					{
 						ForceExplorer.restoreFocus(previousFocus);
+
+						if (isFocusLost())
+						{
+							ForceExplorer.restoreFocus(editorUi.editor.graph.container);
+						}
+
+						editorUi.editor.graph.container.classList.remove('geFocusVisible');
 					}
+
+					// The frame takes no focus while it fades out: the editor of the
+					// presentation keeps its listeners until the frame is removed, and
+					// a focus in the frame would then fall to the page
+					frame.inert = true;
 
 					// Restores the global state at once, as another presentation may
 					// be opened during the animation and would save this state
@@ -5229,6 +5943,10 @@
 					else
 					{
 						ui.destroy();
+
+						// The editors take no Escape: the presentation's would move
+						// the focus back into the frame while it fades out
+						mxEvent.consume(evt);
 					}
 				}
 				else if ((evt.keyCode == 37 || evt.keyCode == 39) && !mxEvent.isShiftDown(evt) &&
@@ -5340,19 +6058,18 @@
 				this.addMenuItems(menu, ['embedIframe'], parent);
 			}
 			
-			this.addMenuItems(menu, ['-', 'microsoftOffice', '-', 'embedNotion'], parent);
+			this.addMenuItems(menu, this.getEmbedAppItems(), parent);
 		})));
 
-		var addInsertAction = function(method)
+		// The optional key is the name of the action (one name per command in
+		// every theme, docs/fusion-glossary.md), else the title of the method
+		var addInsertAction = function(method, key)
 		{
-			var title = mxResources.get(method);
+			var title = (key != null) ? key : mxResources.get(method);
 
 			editorUi.actions.put(method, new Action(title + '...', function(evt)
 			{
-				var dlg = new ParseDialog(editorUi, title, method);
-				editorUi.showDialog(dlg.container, 640, 420, true,
-					false, null, null, null, new mxRectangle(0, 0, 440, 280));
-				dlg.init();
+				editorUi.showParseDialog(method);
 			})).isEnabled = isGraphEnabled;
 		};
 
@@ -5437,7 +6154,7 @@
 		addLayoutContainerAction('circle', treeSeed);
 
 		addInsertAction('mermaid');
-		addInsertAction('fromText');
+		addInsertAction('fromText', 'textOrOutline');
 		addInsertAction('formatSql');
 
 		// Always available: both outputs (editable diagram group and static
@@ -5538,7 +6255,7 @@
 			}
 		}, null, null, 'D')).isEnabled = isGraphEnabled;
 		
-		editorUi.actions.put('insertNote', new Action('note', function(evt)
+		editorUi.actions.put('insertNote', new Action('stickyNote', function(evt)
 		{
 			if (graph.isEnabled() && !graph.isCellLocked(graph.getDefaultParent()))
 			{
@@ -5568,7 +6285,7 @@
 			}
 		}, null, null, 'R')).isEnabled = isGraphEnabled;
 
-		editorUi.actions.put('insertEdge', new Action('line', function(evt)
+		editorUi.actions.put('insertEdge', new Action('connector', function(evt)
 		{
 			if (graph.isEnabled() && !graph.isCellLocked(graph.getDefaultParent()))
 			{
@@ -5631,7 +6348,7 @@
 		}));
 		
 		// Shape picker action for passiveScroll mode (shows inline shape picker instead of shapes panel)
-		editorUi.actions.put('showShapePicker', new Action(mxResources.get('shapes') + '...', function()
+		editorUi.actions.put('showShapePicker', new Action('shape...', function()
 		{
 			// The picker is placed in the scrolled content of the container,
 			// so without a point of the context menu it is in the middle of
@@ -5671,7 +6388,7 @@
 
 				editorUi.menus.addMenuItems(menu, ['-', 'insertFreehand', 'generate', '-'], parent);
 				editorUi.menus.addSubmenu('layout', menu, parent);
-				editorUi.menus.addSubmenu('insertAdvanced', menu, parent, mxResources.get('advanced'));
+				editorUi.menus.addSubmenu('insertAdvanced', menu, parent, mxResources.get('moreOptions'));
 			}
 			else if (Editor.currentTheme == 'sketch')
 			{
@@ -5693,7 +6410,7 @@
 
 				editorUi.menus.addMenuItems(menu, ['-', 'insertFreehand', 'generate', '-'], parent);
 				editorUi.menus.addSubmenu('layout', menu, parent);
-				editorUi.menus.addSubmenu('insertAdvanced', menu, parent, mxResources.get('advanced'));
+				editorUi.menus.addSubmenu('insertAdvanced', menu, parent, mxResources.get('moreOptions'));
 			}
 			else
 			{
@@ -5716,23 +6433,25 @@
 				if (uiTheme == 'min' || Editor.currentTheme == 'simple')
 				{
 					// The layout picker instead of the names of the layouts
-					// in the layout menu
-					if (Editor.currentTheme == 'simple' && this.isLayoutPickerEnabled())
+					// in the layout menu; Simple has Arrange my diagram only
+					// as the first item of Layout ▸ (see addLayoutStartItems)
+					if (typeof Editor.isSimpleModern === 'function' &&
+						Editor.isSimpleModern() && this.isLayoutPickerEnabled())
 					{
 						this.addMenuItems(menu, ['chooseLayout'], parent);
 					}
 
 					this.addSubmenu('layout', menu, parent);
-					this.addSubmenu('insertLayout', menu, parent, mxResources.get('insert'));
+					this.addSubmenu('insertLayout', menu, parent, mxResources.get('selfArrangingContainer'));
 					menu.addSeparator(parent);
 					this.addSubmenu('table', menu, parent);
 				}
 				else
 				{
-					this.addSubmenu('insertLayout', menu, parent, mxResources.get('layout'));
+					this.addSubmenu('insertLayout', menu, parent, mxResources.get('selfArrangingContainer'));
 				}
 
-				this.addSubmenu('insertAdvanced', menu, parent, mxResources.get('advanced'));
+				this.addSubmenu('insertAdvanced', menu, parent, mxResources.get('moreOptions'));
 			}
 		})));
 
@@ -5748,7 +6467,7 @@
 				'organic', 'circle'], parent);
 		})));
 
-		editorUi.actions.put('csv', new Action(mxResources.get('csv') + '...', function()
+		editorUi.actions.put('csv', new Action('spreadsheetCsv...', function()
 		{
 			graph.popupMenuHandler.hideMenu();
 			editorUi.showImportCsvDialog();
@@ -6227,6 +6946,13 @@
 
 			if (scrollToCellId != null)
 			{
+				// The comments of the cell are shown and flash, also in
+				// a window that was minimized (which it keeps otherwise)
+				if (this.commentsWindow.window.minimized)
+				{
+					this.commentsWindow.window.toggleMinimized();
+				}
+
 				this.commentsWindow.scrollToCell(scrollToCellId);
 			}
 
@@ -6306,7 +7032,17 @@
 					editorUi.menus.addMenuItems(menu, ['comments'], parent);
 				}
 
-				editorUi.menus.addMenuItems(menu, ['textOutline', 'animation', '-', 'outline', 'search'], parent);
+				editorUi.menus.addMenuItems(menu, ['textOutline', 'animation'], parent);
+
+				// Action shows the actions of the link of the selection
+				// (addSimpleActionPanelAction in SimpleWindows.js), which
+				// writes links as Edit Link
+				if (editorUi.isSimpleMenuItemVisible('editLink'))
+				{
+					editorUi.menus.addMenuItems(menu, ['actionPanel'], parent);
+				}
+
+				editorUi.menus.addMenuItems(menu, ['-', 'outline', 'search'], parent);
 
 				if (isLocalStorage || mxClient.IS_CHROMEAPP)
 				{
@@ -6349,6 +7085,11 @@
 						editorUi.menus.addLinkToItem(item, 'https://www.drawio.com/doc/faq/scratchpad');
 					}
 				}
+
+				if (editorUi.isUsedShapesEnabled != null && editorUi.isUsedShapesEnabled())
+				{
+					editorUi.menus.addMenuItems(menu, ['inThisDiagram'], parent);
+				}
 				
 				editorUi.menus.addMenuItems(menu, ['-', 'findReplace',
 					'layers', 'tags', 'outline', 'textOutline'], parent);
@@ -6358,9 +7099,25 @@
 				{
 					editorUi.menus.addMenuItems(menu, ['comments'], parent);
 				}
-				
+
 				this.addCollaborationItems(menu, parent);
-				this.addMenuItems(menu, ['-', 'readOnly', 'fullscreen'], parent);
+
+				// Read-only directly above Fullscreen: a drag pans there instead of
+				// the rubber band (EditorUi.isReadOnlyPanEnabled; the driver,
+				// 24 November 2026). Select (V) and the Hand tool (H) are above it
+				// only while the top bar has no Hand button (windows narrower than
+				// simpleHandToolMinWidth; the driver, 22 November 2026), checked as
+				// the menu opens, as the pair of the top bar (the driver, 25
+				// November 2026)
+				var items = ['-'];
+
+				if (editorUi.isHandToolEnabled() && (editorUi.isSimpleHandButtonShown == null ||
+					!editorUi.isSimpleHandButtonShown()))
+				{
+					items.push('selectTool', 'handTool');
+				}
+
+				this.addMenuItems(menu, items.concat(['readOnly', 'fullscreen']), parent);
 			}
 			else
 			{
@@ -6378,6 +7135,11 @@
 					{
 						this.addLinkToItem(item, 'https://www.drawio.com/doc/faq/scratchpad');
 					}
+				}
+
+				if (editorUi.isUsedShapesEnabled != null && editorUi.isUsedShapesEnabled())
+				{
+					this.addMenuItems(menu, ['inThisDiagram'], parent);
 				}
 				
 				this.addMenuItems(menu, ['toggleShapes', '-', 'pageView', 'pageScale']);
@@ -6426,7 +7188,7 @@
 
 			if (page != null)
 			{
-				this.addMenuItems(menu, ['renamePage', 'removePage'], parent);
+				this.addMenuItems(menu, ['renamePage'], parent);
 
 				if (editorUi.pages.length > 1)
 				{
@@ -6450,6 +7212,9 @@
 						}), parent);
 					}
 				}
+
+				// Last and apart, as in the menu of the page tab
+				editorUi.addRemovePageMenuItem(menu, parent);
 			}
 		})));
 
@@ -6483,6 +7248,13 @@
 						{
 							groupItem = (group != null) ? menu.addItem(group, null, null, parent) : null;
 							lastGroup = group;
+
+							// The group of the item for other views of the pages
+							// (eg. the grid of the sheet of Fusion on phones)
+							if (groupItem != null)
+							{
+								groupItem.menuPageGroup = group;
+							}
 						}
 
 						var itemParent = (groupItem != null) ? groupItem : parent;
@@ -6501,6 +7273,9 @@
 								editorUi.selectPage(editorUi.pages[index]);
 							}), itemParent);
 						}
+
+						// The page of the item for other views of the pages
+						item.menuPage = editorUi.pages[index];
 
 						var id = editorUi.pages[index].getId();
 						item.setAttribute('title', editorUi.pages[index].getName() +
@@ -6523,13 +7298,7 @@
 				if (!editorUi.editor.graph.isLightboxView())
 				{
 					menu.addSeparator(parent);
-					this.addMenuItems(menu, ['sortPages', 'pageGroups'], parent);
-
-					menu.addItem(mxResources.get('deleteAll'), null, mxUtils.bind(this, function()
-					{
-						editorUi.removeAllPages();
-						editorUi.actions.get('resetView').funct();
-					}), parent, null, editorUi.editor.graph.isEnabled());
+					this.addPagesMenuActions(menu, parent);
 				}
 			}
 		})));
@@ -6581,6 +7350,34 @@
 
 			autoUpdateAction.setToggleAction(true);
 			autoUpdateAction.setSelectedCallback(function() { return autoUpdate; });
+
+			// A setting that the company configuration of the desktop app
+			// enforces shows the enforced value, is disabled and says why: the
+			// desktop app does not change it, so its checkmark never flips
+			// (jgraph/drawio-desktop#2461). Without a company configuration
+			// nothing changes.
+			var lockCompanySetting = function(action, key, value)
+			{
+				if (EditorUi.isCompanyEnforced(key))
+				{
+					var enforced = EditorUi.getCompanyEnforced()[key];
+					var selected = (typeof enforced === 'boolean') ? enforced : value;
+
+					action.funct = function() {};
+					action.setEnabled(false);
+					action.setSelectedCallback(function() { return selected; });
+					action.getDisabledReason = function()
+					{
+						return mxResources.get('managedByOrganization', null,
+							'Managed by your organization');
+					};
+				}
+			};
+
+			lockCompanySetting(spellCheckAction, 'enableSpellCheck', enableSpellCheck);
+			lockCompanySetting(storeBkpAction, 'enableStoreBkp', enableStoreBkp);
+			lockCompanySetting(googleFontsAction, 'isGoogleFontsEnabled', enableGoogleFonts);
+			lockCompanySetting(autoUpdateAction, 'autoUpdate', autoUpdate);
 
 			// Older desktop builds do not pass autoUpdate and have no handler for it
 			var desktopItems = ['-', 'googleFonts', 'spellCheck', 'autoBkp', 'drafts'];
@@ -6677,6 +7474,24 @@
 					editorUi.menus.addMenuItem(menu, 'organizationAdmin', parent);
 				}
 
+				// All settings... as the last item of Simple (the Settings dialog
+				// of SettingsLayouts.js, which shows this menu without it): where
+				// Menus.addMenu shows this menu it adds the item after the items
+				// that plugins add, see allSettingsPlace
+				if (!this.allSettingsMenu && editorUi.isAllSettingsShown != null &&
+					editorUi.isAllSettingsShown())
+				{
+					if (this.allSettingsPlace != null)
+					{
+						this.allSettingsPlace.count = menu.itemCount;
+						this.allSettingsPlace.separator = (parent || menu).willAddSeparator == true;
+					}
+					else
+					{
+						editorUi.menus.addMenuItem(menu, 'allSettings', parent);
+					}
+				}
+
 				// Adds trailing separator in case new plugin entries are added
 				menu.addSeparator(parent);
 			}
@@ -6740,6 +7555,24 @@
 				if (editorUi.isOrganizationAdminVisible != null && editorUi.isOrganizationAdminVisible())
 				{
 					this.addMenuItems(menu, ['organizationAdmin'], parent);
+				}
+
+				// All settings... as the last item of Classic and Atlas, as in
+				// Simple above (the driver, 16 December 2026); the menubar
+				// (createMenubar of grapheditor) shows this menu without
+				// Menus.addMenu, there appendPluginMenuItems adds the item after
+				// the items of plugins (SettingsLayouts.js)
+				if (!this.allSettingsMenu && editorUi.isAllSettingsShown != null &&
+					editorUi.isAllSettingsShown())
+				{
+					var place = (this.allSettingsPlace != null) ? this.allSettingsPlace : {};
+					place.count = menu.itemCount;
+					place.separator = (parent || menu).willAddSeparator == true;
+
+					if (this.allSettingsPlace == null)
+					{
+						menu.allSettingsPlace = place;
+					}
 				}
 			}
 		})));
@@ -6819,35 +7652,40 @@
 
 		this.put('share', new Menu(mxUtils.bind(this, function(menu, parent)
 		{
-			if (!editorUi.isStandaloneApp())
+			// Simple has the order of Fusion: Share, Publish and Export, then
+			// Presentation mode and Explore (the driver, 13 November 2026; the
+			// switch shareMenu of Editor.featureDefaults), and so do the Share
+			// button of Classic and Share ▸ of the File menu of Sketch, Minimal
+			// and Atlas (22 November 2026, isShareSubmenu). Fusion adds its own
+			// items (addSimpleShareItems) and keeps these where it has no menu
+			// of its own (embeds)
+			if (Editor.isFeatureEnabled('shareMenu') && Editor.getFeatureTheme() != 'fusion')
 			{
-				var err = (editorUi.isOffline(true)) ?
-					mxResources.get('offline') :
-					editorUi.getNetworkStatus();
+				this.addShareMenuItems(menu, parent);
+			}
+			else
+			{
+				this.addShareNetworkStatus(menu, parent);
 
-				if (err != null)
+				if (!editorUi.isStandaloneApp())
 				{
-					menu.addItem(err, null, null, parent, null, false);
-					menu.addSeparator(parent);
+					editorUi.menus.addMenuItems(menu, ['share'], parent);
 				}
 
-				editorUi.menus.addMenuItems(menu, ['share'], parent);
-			}
+				this.addMenuItem(menu, 'publishLink', parent, null,
+					null, mxResources.get('publish') + '...');
 
-			this.addMenuItem(menu, 'publishLink', parent, null,
-				null, mxResources.get('publish') + '...');
+				if (this.isPresentationModeShown())
+				{
+					this.addMenuItem(menu, 'presentationMode', parent);
+				}
 
-			if (!EditorUi.isElectronApp && editorUi.isOwnGDriveDomain() &&
-				editorUi.getServiceName() == 'draw.io' && !navigator.standalone)
-			{
-				this.addMenuItem(menu, 'presentationMode', parent);
-			}
+				this.addMenuItem(menu, 'exploreMode', parent);
 
-			this.addMenuItem(menu, 'exploreMode', parent);
-
-			if (editorUi.getMainUser() != null)
-			{
-				this.addMenuItems(menu, ['accounts'], parent);
+				if (editorUi.getMainUser() != null)
+				{
+					this.addMenuItems(menu, ['accounts'], parent);
+				}
 			}
 		})));
 
@@ -6925,8 +7763,16 @@
 				}
 			}
 			
-			editorUi.menus.addSubmenu('exportAs', menu, parent);
-			
+			// Simple has one export entry in File and … (addSimpleExportEntry)
+			if (typeof editorUi.addSimpleExportEntry === 'function' && Editor.isSimpleClassic()) // SIMPLE-CLASSIC
+			{
+				editorUi.addSimpleExportEntry(menu, parent);
+			}
+			else
+			{
+				editorUi.menus.addExportEntry(menu, parent);
+			}
+
 			if (mxClient.IS_CHROMEAPP || EditorUi.isElectronApp || editorUi.getServiceName() == 'atlassian')
 			{
 				editorUi.menus.addMenuItems(menu, ['import'], parent);
@@ -7065,8 +7911,13 @@
 			if (urlParams['embed'] == '1')
 			{
 				this.addSubmenu('importFrom', menu, parent);
-				this.addSubmenu('exportAs', menu, parent);
-				this.addSubmenu('embed', menu, parent);
+				this.addExportEntry(menu, parent);
+
+				// Export... may be followed by Embed ▸ (addExportEntry)
+				if (this.exportEmbedItem == null)
+				{
+					this.addSubmenu('embed', menu, parent);
+				}
 
 				if (urlParams['libraries'] == '1')
 				{
@@ -7148,7 +7999,7 @@
 						file.constructor == GitHubFile ||
 						file.constructor == OneDriveFile))
 					{
-						editorUi.menus.addMenuItems(menu, ['share'], parent);
+						this.addFileShareEntry(menu, parent);
 					}
 
 					if ((Editor.currentTheme == 'sketch' || Editor.currentTheme == 'min') &&
@@ -7210,6 +8061,19 @@
 				
 				menu.addSeparator(parent);
 
+				// The File button of Simple also has import, export, page setup
+				// and print in the groups of Classic's File (the driver, 13
+				// November 2026), not File ▸ of the … menu, where they follow
+				var simpleFileButton = parent == null && typeof editorUi.addSimpleExportEntry === 'function' &&
+					Editor.isSimpleClassic(); // SIMPLE-CLASSIC
+
+				if (simpleFileButton)
+				{
+					this.addSubmenu('importFrom', menu, parent);
+					editorUi.addSimpleExportEntry(menu, parent);
+					menu.addSeparator(parent);
+				}
+
 				if (file != null && file.isRevisionHistorySupported())
 				{
 					editorUi.menus.addMenuItems(menu, ['revisionHistory'], parent);
@@ -7220,9 +8084,29 @@
 					this.addMenuItems(menu, ['properties'], parent);
 				}
 
+				if (simpleFileButton)
+				{
+					this.addMenuItems(menu, ['-', 'pageSetup'], parent);
+
+					// Cannot use print in standalone mode on iOS as we cannot open new windows
+					if (!mxClient.IS_IOS || !navigator.standalone)
+					{
+						this.addMenuItems(menu, ['print'], parent);
+					}
+				}
+
 				if (Editor.currentTheme == 'simple')
 				{
 					editorUi.menus.addMenuItems(menu, ['-', 'autosave'], parent);
+				}
+
+				// The File button of Simple ends with Close where the … menu has
+				// it (the driver, 17 November 2026); File ▸ of …, which Close
+				// follows there, does not repeat it
+				if (simpleFileButton && urlParams['embed'] != '1' && file != null &&
+					typeof AtlasFile == 'undefined') // Exclude Atlasian plugin
+				{
+					this.addMenuItems(menu, ['-', 'close'], parent);
 				}
 			}
 			else
@@ -7236,7 +8120,8 @@
 						this.addMenuItems(menu, ['exportOptionsDisabled'], parent);
 					}
 					
-					this.addMenuItems(menu, ['save', '-', 'share'], parent);
+					this.addMenuItems(menu, ['save', '-'], parent);
+					this.addFileShareEntry(menu, parent);
 					
 					var item = this.addMenuItem(menu, 'synchronize', parent);
 					
@@ -7290,7 +8175,8 @@
 						editorUi.getServiceName() == 'draw.io' &&
 						!editorUi.isOfflineApp() && file != null)
 					{
-						this.addMenuItems(menu, ['share', '-'], parent);
+						this.addFileShareEntry(menu, parent);
+						menu.addSeparator(parent);
 					}
 					
 					if (file != null && file.isRenamable())
@@ -7323,7 +8209,7 @@
 				
 				menu.addSeparator(parent);
 				this.addSubmenu('importFrom', menu, parent);
-				this.addSubmenu('exportAs', menu, parent);
+				this.addExportEntry(menu, parent);
 
 				if (!editorUi.isOffline())
 				{

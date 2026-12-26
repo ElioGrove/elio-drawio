@@ -147,7 +147,7 @@
 			this.addEntry('accordion', function()
 			{
 				var cell = new mxCell('', new mxGeometry(0, 0, 100, 220),
-			    	'swimlane;strokeColor=#666666;swimlaneFillColor=#FFFFFF;fillColor=#ffffff;fontColor=#008CFF;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=0;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fontSize=17;');
+			    	'swimlane;swimlaneCorners=1;strokeColor=#666666;swimlaneFillColor=#FFFFFF;fillColor=#ffffff;fontColor=#008CFF;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=0;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fontSize=17;');
 				cell.vertex = true;
 				var field1 = new mxCell('Group 1', new mxGeometry(0, 0, 100, 26),
 					'text;spacing=0;strokeColor=inherit;align=center;verticalAlign=middle;overflow=hidden;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;rotatable=0;whiteSpace=wrap;html=1;fillColor=inherit;fontColor=#666666;fontStyle=1;fontSize=17;');
@@ -301,7 +301,7 @@
 			this.addEntry('checkboxes', function()
 			{
 				var cell = new mxCell('', new mxGeometry(0, 0, 150, 120),
-			    	'swimlane;strokeColor=#999999;swimlaneFillColor=#FFFFFF;fillColor=#ffffff;fontColor=#666666;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=0;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;');
+			    	'swimlane;swimlaneCorners=1;strokeColor=#999999;swimlaneFillColor=#FFFFFF;fillColor=#ffffff;fontColor=#666666;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=0;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;');
 				cell.vertex = true;
 				var field1 = new mxCell('Option 1', new mxGeometry(0, 0, 150, 30),
 					'text;strokeColor=none;align=left;verticalAlign=middle;spacingLeft=27;spacingRight=10;overflow=hidden;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;rotatable=0;whiteSpace=wrap;html=1;fillColor=none;fontColor=inherit;fontSize=17;');
@@ -349,7 +349,7 @@
 			this.addEntry('radiobutton radio button group', function()
 			{
 				var cell = new mxCell('', new mxGeometry(0, 0, 150, 120),
-			    	'swimlane;strokeColor=#999999;swimlaneFillColor=#FFFFFF;fillColor=#ffffff;fontColor=#666666;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=0;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;');
+			    	'swimlane;swimlaneCorners=1;strokeColor=#999999;swimlaneFillColor=#FFFFFF;fillColor=#ffffff;fontColor=#666666;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=0;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;');
 				cell.vertex = true;
 				var field1 = new mxCell('Setting 1', new mxGeometry(0, 0, 150, 30),
 					'text;strokeColor=none;align=left;verticalAlign=middle;spacingLeft=27;spacingRight=10;overflow=hidden;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;rotatable=0;whiteSpace=wrap;html=1;fillColor=none;fontColor=inherit;fontSize=17;');
@@ -449,7 +449,7 @@
 			this.addEntry('list box', function()
 			{
 				var cell = new mxCell('Title', new mxGeometry(0, 0, 150, 120),
-			    	'swimlane;strokeColor=#999999;swimlaneFillColor=#FFFFFF;fillColor=#ffffff;fontColor=#008CFF;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fontSize=17;');
+			    	'swimlane;swimlaneCorners=1;strokeColor=#999999;swimlaneFillColor=#FFFFFF;fillColor=#ffffff;fontColor=#008CFF;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fontSize=17;');
 				cell.vertex = true;
 				var field1 = new mxCell('Item 1', new mxGeometry(0, 0, 150, 20),
 					'text;spacing=0;strokeColor=none;align=left;verticalAlign=middle;spacingLeft=7;spacingRight=10;overflow=hidden;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;rotatable=0;whiteSpace=wrap;html=1;fillColor=none;fontColor=#666666;fontSize=17;');
@@ -547,7 +547,7 @@
 			this.createVertexTemplateEntry(s + 'graphics.bubbleChart;' + skclN + 'strokeColor2=none;strokeColor3=#666666;fillColor2=#008cff;fillColor3=#dddddd;',
 										400, 200, '', 'Bubble Chart', null, null, this.getTagsForStencil(gn, 'bubbleChart', dt + 'bubble chart').join(' ')),
 			this.addDataEntry(dt + 'gauge;', 100, 100, 'Gauge',
-				'zZXdT8IwEMD/mr6S0jqVRxnKiya8GJ/LemwN3bp0BcZ/760tXwKRGEGbLblv7n49MsLTsh1bURdvRoIm/Jnw1BrjglS2KWhNGFWS8BFhjOJL2MsZb997aS0sVO6SBBYSlkIvIFiCoXFrHQ1LsE5lQr+KKeiJaZRTpkLX1DhnSsKHTSGkWaGFoiJFU4CMitAq70Iz7AYsGgpX4oijPoqbsk8xxpm6q+WsmcOHkq6IcVi97jop27yj1CtNNl/UPa+orOnlYpGjfzhTWqdGG+u75jN/thX3PAN/0OMzcSA0s6SLxG5CYBMip1MpsQZLUZYSYCMPBlnma/sKnkvISLuHDysAqfd/ktLHkBBp4+jQnr0xb4rXNQZTgrNrDFlFKF0EDbdKC1B54b4YRWiG5dvc3QKgEHfg9D7wo31IJ+8kwcYTkoyOduPkdf1gGb67ZFFlRQdzODOV2wN778+lYNlpsDEBJ/QZ66hGmnvYkxPU2S9AvzuCTv+e9KaIhpm7Mnh6AP4huRn45Aj89k/0H9DbMO012fNbsUd191XzvoOP3ic='),
+				'zZXdT8IwEMD/mr6S2jqVRzfUF014MT6X9bY1dOvSFR3/vdcPEAUjMaI2W3LfXH93ZIQX7XhnRd88GAma8BvCC2uMi1I7FqA1YVRJwmeEMYovYbefeM+Cl/bCQueOSWAx4VnoFURLNAxurZPhGaxTpdD3YgF6bgbllOnQtTDOmZbwfGiENC9ooahIMTQgkyK0qn1oid2ARUPjWrzi7AzFTdnrFONM72s5a5bwpKRrUhxW730n7Vh7SpPWlMtVPwmKKodJLVY1+vNKaV0YbWzomlfhbCvueKbhoCdk4oXQzDIfid3EwCFGLhZSYg1WoCwlwEaeTssy1A4VApeYUfiH5x2A1Ls/SelVTBBDD6UfTKVGTylP+JEFjJ+OMJjS/O7AtODsGkNeEiUfQeOYaQOqbtwHo4jdsXqb+7YRKKSlOLwgfG9BivkjybDxjGSzvWU5OL9vbMdXUxdd2Xi6eWU6t0P6IpxjwbLDYFMC3jBkrJOaaO5gzw5QZz8A/XwPOv170psiGip3YvD0HfjL7NfAZ3vgt3+i/4Dextuekj3/Lfaovn3mgu/dV/AV'),
 
 			this.createVertexTemplateEntry(s + 'graphics.plotChart;' + mxConstants.STYLE_STROKECOLOR + '=none;strokeColor2=#aaaaaa;strokeColor3=#666666;fillColor2=#99aaff,#0022ff,#008cff;',
 										400, 200, '', 'Plot Chart', null, null, this.getTagsForStencil(gn, 'plotChart', dt + 'plot chart').join(' ')),

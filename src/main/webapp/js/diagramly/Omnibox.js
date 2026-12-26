@@ -14,6 +14,36 @@
 		'exportOptionsDisabled']);
 
 	/**
+	 * Contexts of the actions of draw.io that no menu of the theme shows (see
+	 * Omnibox.actionContexts).
+	 */
+	Omnibox.actionContexts = Omnibox.actionContexts.concat([
+		{path: ['edit'], actions: ['copyStyle', 'pasteStyle', 'copyTextStyle', 'pasteTextStyle',
+			'copyAsImage', 'copyAsSvg', 'editGeometry', 'editPolygon', 'editConnectionPoints',
+			'editShape', 'extractText', 'addToScratchpad']},
+		{path: ['edit', 'select'], actions: ['selectChildren', 'selectDescendants', 'selectParent',
+			'selectSiblings']},
+		{path: ['arrange', 'layout'], actions: ['runLastLayout', 'layoutSettings', 'tidyUp']},
+		{path: ['format', 'style'], actions: ['animateFlow', 'styleRules']},
+		{path: ['format', 'diagram'], actions: ['mathematicalTypesetting', 'shadowVisible',
+			'adaptiveColors']},
+		{path: ['format', 'diagram', 'adaptiveColors'], actions: ['defaultAdaptiveColors',
+			'automaticAdaptiveColors', 'simpleAdaptiveColors', 'noAdaptiveColors']},
+		{path: ['view'], actions: ['exploreMode', 'presentationMode', 'comments', 'animation']},
+		{path: ['view', 'appearance'], actions: ['lightMode', 'darkMode', 'autoMode']},
+		{path: ['insert'], actions: ['insertTemplate', 'insertText', 'insertRectangle',
+			'insertEllipse', 'insertRhombus', 'insertEdge', 'shapes', 'showShapePicker']},
+		{path: ['pages'], actions: ['insertPage', 'insertPageGroup', 'removePage', 'renamePage',
+			'duplicatePage', 'sortPages', 'pageGroups', 'previousPage', 'nextPage']},
+		{path: ['file'], actions: ['myDiagrams', 'revisionHistory', 'createRevision', 'synchronize',
+			'organizationAdmin', 'accounts', 'openFolder', 'openFile', 'moveToFolder', 'dataSources']},
+		{path: ['file', 'export'], actions: ['exportVsdx']},
+		{path: ['share'], actions: ['shareCursor', 'showRemoteCursors', 'bringEveryoneToMe',
+			'presentToEveryone']},
+		{path: ['help'], actions: ['support', 'quickStart', 'searchHelp']}
+	]);
+
+	/**
 	 * Returns the menus of the toolbars in the simple, sketch and minimal
 	 * themes.
 	 */
@@ -212,7 +242,8 @@
 	};
 
 	/**
-	 * Adds Find in Diagram.
+	 * Adds Find in Diagram, followed by Find Shape … in Diagram where shapes of
+	 * the diagram are of the kind that the words name (see getFindShapeEntry).
 	 */
 	var omniboxGetSearchEntries = Omnibox.prototype.getSearchEntries;
 
@@ -228,9 +259,88 @@
 				{
 					ui.showSearchWindow(ui.editor.graph.isEnabled(), query);
 				}});
+
+			var findShape = this.getFindShapeEntry(query);
+
+			if (findShape != null)
+			{
+				result.push(findShape);
+			}
 		}
 
 		return result;
+	};
+
+	/**
+	 * Returns the entry Find Shape … in Diagram for the given text, with the
+	 * number of shapes of the diagram whose kind it names (eg. ellipse or
+	 * ellipses, see EditorUi.findShapesOfKind) as the detail, or null if no
+	 * shape matches. Where the omnibox read a part of the cells only (see
+	 * EditorUi.maxShapeKindCells), the number is the least (eg. 2+ shapes),
+	 * and the entry has no number where no shape of the part matches, as
+	 * Find reads every page. It opens Find with the shape type (see
+	 * FindWindow), which selects the first of these shapes, and Find (Enter)
+	 * and its previous button (Shift+Enter) go to the next and the previous
+	 * one on all pages.
+	 */
+	Omnibox.prototype.getFindShapeEntry = function(query)
+	{
+		var ui = this.editorUi;
+		var result = null;
+
+		if (ui.getShapeKindWords(query) != null)
+		{
+			var found = ui.findShapesOfKind(query, this.getShapeKindIndex());
+
+			if (found.total > 0 || found.partial)
+			{
+				result = {group: 'search', icon: Editor.selectImage,
+					label: mxResources.get('findShapeInDiagramFor', [query], 'Find shape \'{1}\' in diagram'),
+					detail: (found.partial) ? ((found.total > 0) ? mxResources.get('toastShapes',
+						[found.total + '+'], '{1} shapes') : null) : ((found.total == 1) ?
+						mxResources.get('toastOneShape', null, '1 shape') :
+						mxResources.get('toastShapes', [found.total], '{1} shapes')),
+					enabled: true, run: function()
+					{
+						var graph = ui.editor.graph;
+
+						// Leaves an entered group, as the shapes of the whole diagram are counted
+						if (graph.view.currentRoot != null)
+						{
+							graph.home();
+						}
+
+						ui.showSearchWindow(false, query, true);
+					}};
+			}
+		}
+
+		return result;
+	};
+
+	/**
+	 * Returns the shapes of the diagram for Find Shape … in Diagram (see
+	 * EditorUi.getShapeKindIndex), read once per opening of the omnibox (with
+	 * its entries), and again once the map of the sidebar is loaded, which
+	 * adds the names of its palettes.
+	 */
+	Omnibox.prototype.getShapeKindIndex = function()
+	{
+		var ui = this.editorUi;
+		var sidebar = ui.sidebar;
+		var loaded = sidebar != null && typeof sidebar.isStyleToLibsLoaded === 'function' &&
+			sidebar.isStyleToLibsLoaded();
+
+		if (this.shapeKindIndex == null || this.entries == null ||
+			this.shapeKindIndexEntries != this.entries ||
+			this.shapeKindIndexLoaded != loaded)
+		{
+			this.shapeKindIndex = ui.getShapeKindIndex();
+			this.shapeKindIndexEntries = this.entries;
+			this.shapeKindIndexLoaded = loaded;
+		}
+
+		return this.shapeKindIndex;
 	};
 
 	/**
@@ -314,6 +424,163 @@
 	};
 
 	/**
+	 * With File › Export... instead of Export as ▸ (EditorUi.isShortExportMenu
+	 * in PreviewDialog.js) the actions of the formats are in no menu: they are
+	 * offered with the path, the state and the hiding of Export... and with
+	 * Export and Export as as keywords, so PNG and Export as PDF find them,
+	 * and they open the dialog with their format. Fusion links them to its
+	 * own menus (Omnibox.simpleLinkedActions in SimpleOmnibox.js). Export...
+	 * is not offered while the Export dialog is off (EditorUi.isExportDialogEnabled),
+	 * as the action, which every theme has for a switch to Fusion, is then
+	 * disabled and in no menu. Export... with the last settings (the action
+	 * lastExport) is offered only before Export as ▸ (Classic) while it is on
+	 * and Export as is not hidden, and then instead of Export..., which opens
+	 * the same; the short menus have Export... alone, which opens the last
+	 * export itself (installExportDialogActions in PreviewDialog.js). The
+	 * action export (Export... of grapheditor, which opens what Export...
+	 * opens since the advanced export was removed, see
+	 * installExportDialogActions) is offered only where a menu shows it,
+	 * which no menu of the app does: else it was an Export... without a path
+	 * before Export... of the menu (the driver, 17 November 2026). Fusion
+	 * offers only the actions of its menus (SimpleOmnibox.js).
+	 */
+	var omniboxAddExportEntries = Omnibox.prototype.addActionEntries;
+
+	Omnibox.prototype.addActionEntries = function(entries, paths, hidden, enabled)
+	{
+		var ui = this.editorUi;
+
+		if (typeof ui.isExportDialogEnabled === 'function' && !ui.isExportDialogEnabled() &&
+			ui.actions.get('simpleExport') != null && (hidden == null || hidden.simpleExport != true))
+		{
+			var result = Object.create(null);
+
+			for (var key in hidden)
+			{
+				result[key] = hidden[key];
+			}
+
+			result.simpleExport = true;
+			hidden = result;
+		}
+
+		// Export... with the last settings is only offered while it is on
+		// (EditorUi.isLastExportEnabled in PreviewDialog.js) and with Export as
+		// ▸, not in the short menus, whose Export... opens it
+		var shortMenus = typeof ui.isShortExportMenu === 'function' && ui.isShortExportMenu();
+
+		if (ui.actions.get('lastExport') != null && (hidden == null || hidden.lastExport != true) &&
+			(typeof ui.isLastExportEnabled !== 'function' || !ui.isLastExportEnabled() ||
+			this.isHiddenMenuItem('exportAs') || shortMenus))
+		{
+			var result = Object.create(null);
+
+			for (var key in hidden)
+			{
+				result[key] = hidden[key];
+			}
+
+			result.lastExport = true;
+			hidden = result;
+		}
+
+		// One Export...: that with the last settings before Export as ▸
+		// replaces the action of the short menus, which does the same
+		if (ui.actions.get('lastExport') != null && (hidden == null || hidden.lastExport != true) &&
+			!this.isHiddenMenuItem('lastExport') && ui.actions.get('simpleExport') != null &&
+			(hidden == null || hidden.simpleExport != true))
+		{
+			var result = Object.create(null);
+
+			for (var key in hidden)
+			{
+				result[key] = hidden[key];
+			}
+
+			result.simpleExport = true;
+			hidden = result;
+		}
+
+		var simpleMenus = typeof this.isSimpleMenus === 'function' && this.isSimpleMenus();
+
+		if (paths != null && paths['export'] == null && !simpleMenus && ui.actions.get('export') != null &&
+			(hidden == null || hidden['export'] != true))
+		{
+			var result = Object.create(null);
+
+			for (var key in hidden)
+			{
+				result[key] = hidden[key];
+			}
+
+			result['export'] = true;
+			hidden = result;
+		}
+
+		if (shortMenus && EditorUi.exportFormats != null && paths != null && !simpleMenus)
+		{
+			var keys = Object.create(null);
+
+			for (var i = 0; i < EditorUi.exportFormats.length; i++)
+			{
+				var key = EditorUi.exportFormats[i].action;
+
+				if (paths[key] == null)
+				{
+					keys[key] = true;
+				}
+			}
+
+			var target = ui.actions.get('simpleExport');
+			var off = target == null || this.isHiddenMenuItem('exportAs') ||
+				this.isHiddenMenuItem('simpleExport') || (hidden != null && hidden.simpleExport == true);
+
+			if (off)
+			{
+				var result = Object.create(null);
+
+				for (var key in hidden)
+				{
+					result[key] = hidden[key];
+				}
+
+				for (var key in keys)
+				{
+					result[key] = true;
+				}
+
+				hidden = result;
+			}
+
+			var start = entries.length;
+			omniboxAddExportEntries.call(this, entries, paths, hidden, enabled);
+
+			if (!off && paths.simpleExport != null)
+			{
+				var path = paths.simpleExport.concat([String(target.getTitle()).replace(/(\.\.\.|…)$/, '')]);
+
+				for (var i = start; i < entries.length; i++)
+				{
+					var entry = entries[i];
+
+					if (entry.action != null && keys[entry.action] == true)
+					{
+						entry.path = path;
+						entry.keys = ((entry.keys != null) ? entry.keys :
+							this.getResourceKeys(entry.label)).concat(['export', 'exportAs']);
+						entry.enabled = entry.enabled && target.isEnabled() &&
+							(enabled == null || enabled.simpleExport !== false);
+					}
+				}
+			}
+		}
+		else
+		{
+			omniboxAddExportEntries.call(this, entries, paths, hidden, enabled);
+		}
+	};
+
+	/**
 	 * Actions in the submenu of a page (… › Pages › Page-1 › Remove Page on
 	 * phones, also … › Pages › Group › Page-1 › Remove Page) have the path of
 	 * the pages menu without the group and the name of the page: else the name
@@ -340,6 +607,62 @@
 		}
 
 		omniboxAddActionEntries.call(this, entries, paths, hidden, enabled);
+	};
+
+	/**
+	 * The search offers Read-only in every theme, as View does, and the Hand
+	 * tool only where it is a tool of its own: in Simple, next to Read-only
+	 * (handToolKeywords and readOnlyKeywords find both; the driver, 25 November
+	 * 2026), with Select (V) next to it (selectTool). Fusion's Hand is
+	 * Read-only of the window (EditorUi.isHandReadOnly), so its search has
+	 * Read-only only (the review of #1587), and Classic, Sketch and Minimal
+	 * have no Hand tool and no Select.
+	 */
+	var omniboxAddHandEntries = Omnibox.prototype.addActionEntries;
+
+	Omnibox.prototype.addActionEntries = function(entries, paths, hidden, enabled)
+	{
+		var ui = this.editorUi;
+
+		if ((!ui.isHandToolEnabled() || ui.isHandReadOnly()) &&
+			(hidden == null || hidden.handTool != true || hidden.selectTool != true))
+		{
+			var result = Object.create(null);
+
+			for (var name in hidden)
+			{
+				result[name] = hidden[name];
+			}
+
+			result.handTool = true;
+			result.selectTool = true;
+			hidden = result;
+		}
+
+		omniboxAddHandEntries.call(this, entries, paths, hidden, enabled);
+	};
+
+	/**
+	 * Interact, the name of the Hand (Kym and the driver, 25 November 2026),
+	 * finds Read-only only where the tool is offered (isHandToolEnabled): in
+	 * Fusion, whose Interact is Read-only of the window, and in Simple, next
+	 * to its tool. Classic, Sketch, Minimal and Atlas have no Interact, so it
+	 * is no word of readOnlyKeywords (the review of #1597): the entry has the
+	 * name in the language and in English as aliases.
+	 */
+	var omniboxCreateHandActionEntry = Omnibox.prototype.createActionEntry;
+
+	Omnibox.prototype.createActionEntry = function(key, action, title, labelKey)
+	{
+		var entry = omniboxCreateHandActionEntry.apply(this, arguments);
+
+		if (key == 'readOnly' && entry != null && this.editorUi.isHandToolEnabled())
+		{
+			entry.aliases = ((entry.aliases != null) ? entry.aliases : []).concat(
+				[mxResources.get('handTool'), this.getEnglish('handTool')]);
+		}
+
+		return entry;
 	};
 
 	/**
@@ -597,16 +920,17 @@
 	})(Omnibox.prototype.getFormatControlFocus);
 
 	/**
-	 * The omnibox is part of the new look of the Simple theme (the theme modern),
-	 * and the developer switch omnibox=1 shows it in all themes: without them
-	 * the app has no omnibox, as before (no Ctrl+Alt+P, no search buttons in
-	 * the toolbar and the format panel of the Simple theme, no entry in the
-	 * action search of the sidebar).
+	 * The omnibox is the feature omnibox of Editor.featureDefaults: on in the
+	 * Simple theme in the web app and in Fusion, where omnibox=1 or 0 in the
+	 * URL and enableOmnibox in the configuration change the default of the
+	 * Classic and the Simple theme. Where it is off the app has no omnibox,
+	 * as before (no Ctrl+Alt+P, no search buttons in the toolbar and the
+	 * format panel of the Simple theme, no entry in the action search of the
+	 * sidebar).
 	 */
 	EditorUi.prototype.isOmniboxEnabled = function()
 	{
-		return typeof Omnibox !== 'undefined' && (urlParams['omnibox'] == '1' ||
-			(typeof Editor.isSimpleModern === 'function' && Editor.isSimpleModern()));
+		return typeof Omnibox !== 'undefined' && this.isFeatureEnabled('omnibox');
 	};
 
 	/**

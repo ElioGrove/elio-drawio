@@ -138,7 +138,7 @@ GitHubClient.prototype.authenticate = function(success, error)
 	{
 		if (req.getStatus() >= 200 && req.getStatus() <= 299)
 		{
-			this.authenticateStep2(req.getText(), success, error);
+			this.authenticateStep2(this.getStateOf(req), success, error);
 		}
 		else if (error != null)
 		{
@@ -151,7 +151,13 @@ GitHubClient.prototype.authenticateStep2 = function(state, success, error)
 {
 	if (window.onGitHubCallback == null)
 	{
+		// The auth server takes every state once, so another try needs a new one
 		var auth = mxUtils.bind(this, function()
+		{
+			this.authenticate(success, error);
+		});
+
+		var signIn = mxUtils.bind(this, function()
 		{
 			var acceptAuthResponse = true;
 			
@@ -163,26 +169,40 @@ GitHubClient.prototype.authenticateStep2 = function(state, success, error)
 				
 				req.send(mxUtils.bind(this, function(req)
 				{
-					if (req.getStatus() >= 200 && req.getStatus() <= 299)
+					var status = req.getStatus();
+
+					if (status >= 200 && status <= 299)
 					{
 						try
 						{
 							_token = JSON.parse(req.getText()).access_token;
-							this.setUser(null);
-							success();
+
+							if (_token != null)
+							{
+								this.setUser(null);
+								success();
+							}
+							else
+							{
+								// GitHub answers an invalid refresh token with status 200 and an error
+								status = 401;
+							}
 						}
 						catch (e)
 						{
 							error({message: mxResources.get('authFailed'), retry: auth});
 						}
 					}
-					else 
+
+					if (!(status >= 200 && status <= 299))
 					{
 						this.clearPersistentToken();
 						this.setUser(null);
 						_token = null;
 
-						if (req.getStatus() == 401) // (Unauthorized) [e.g, invalid refresh token]
+						// (Unauthorized) [e.g, invalid refresh token], which is not
+						// repeated if the token was not cleared
+						if (status == 401 && this.getPersistentToken(true) == null)
 						{
 							auth();
 						}
@@ -195,12 +215,15 @@ GitHubClient.prototype.authenticateStep2 = function(state, success, error)
 			}
 			else
 			{
-				this.ui.showAuthDialog(this, true, mxUtils.bind(this, function(remember, authSuccess)
+				this.ui.showAuthDialog(this, true, this.createAuthorizeFn(state, 'ghauth', null, function()
+				{
+					return acceptAuthResponse;
+				}, mxUtils.bind(this, function(state, remember, authSuccess)
 				{
 					var win = window.open(this.baseHostUrl + '/login/oauth/authorize?client_id=' +
-						this.clientId +  
+						this.clientId + this.getPkceParams(state) +
 						'&state=' + encodeURIComponent('cId=' + this.clientId + //To identify which app/domain is used
-							'&domain=' + window.location.host + '&token=' + state + '&relay=1'), 'ghauth');
+							'&domain=' + window.location.host + '&token=' + state + '&relay=1' + this.getPkceState(state)), 'ghauth');
 					
 					if (win != null)
 					{
@@ -211,17 +234,18 @@ GitHubClient.prototype.authenticateStep2 = function(state, success, error)
 								window.onGitHubCallback = null;
 								acceptAuthResponse = false;
 								
+								// Closes the dialog, also after a failed sign-in
+								if (authSuccess != null)
+								{
+									authSuccess();
+								}
+								
 								if (newAuthInfo == null)
 								{
 									error({message: mxResources.get('accessDenied'), retry: auth});
 								}
 								else
 								{
-									if (authSuccess != null)
-									{
-										authSuccess();
-									}
-									
 									_token = newAuthInfo.access_token;
 									this.setUser(null);
 									
@@ -231,11 +255,11 @@ GitHubClient.prototype.authenticateStep2 = function(state, success, error)
 									}
 									
 									success();
-									
-									if (authWindow != null)
-									{
-										authWindow.close();
-									}
+								}
+								
+								if (authWindow != null)
+								{
+									authWindow.close();
 								}
 							}
 							else if (authWindow != null)
@@ -246,9 +270,17 @@ GitHubClient.prototype.authenticateStep2 = function(state, success, error)
 					}
 					else
 					{
+						window.onGitHubCallback = null;
+						acceptAuthResponse = false;
+						
+						if (authSuccess != null)
+						{
+							authSuccess();
+						}
+						
 						error({message: mxResources.get('serviceUnavailableOrBlocked'), retry: auth});
 					}
-				}), mxUtils.bind(this, function()
+				})), mxUtils.bind(this, function()
 				{
 					if (acceptAuthResponse)
 					{
@@ -260,7 +292,7 @@ GitHubClient.prototype.authenticateStep2 = function(state, success, error)
 			}
 		});
 		
-		auth();
+		signIn();
 	}
 	else
 	{
@@ -629,11 +661,14 @@ GitHubClient.prototype.insertLibrary = function(filename, data, success, error, 
 
 /**
  * Passes a new file with the given filename and data in the folder with the
- * given ID to success. Asks the user before replacing an existing file.
- * Libraries are committed immediately while other files are written when
- * they are saved.
+ * given ID to success. Asks the user before replacing an existing file
+ * unless overwrite is its SHA (the user has confirmed to replace this
+ * version, see App.checkNewFile and checkExists). Libraries are committed
+ * immediately while other files are written when they are saved. A check
+ * of the name that fails goes to error. If active is given and returns
+ * false when the check answers, nothing is asked (see checkExists).
  */
-GitHubClient.prototype.insertFile = function(filename, data, success, error, asLibrary, folderId, base64Encoded)
+GitHubClient.prototype.insertFile = function(filename, data, success, error, asLibrary, folderId, base64Encoded, overwrite, active)
 {
 	asLibrary = (asLibrary != null) ? asLibrary : false;
 
@@ -688,30 +723,52 @@ GitHubClient.prototype.insertFile = function(filename, data, success, error, asL
 		{
 			error();
 		}
-	}))
+	}), overwrite, error, active)
 };
 
 /**
- * 
+ * Asks for the commit message of the given file and passes it to success.
+ * Cancel and a dismissal of the dialog (eg. Escape) call cancel, so the
+ * caller can go back to what the user has entered (see App.fileCreated).
  */
 GitHubClient.prototype.showCommitDialog = function(filename, isNew, success, cancel)
 {
 	// Pauses spinner while commit message dialog is shown
 	var resume = this.ui.spinner.pause();
+	var answered = false;
 	
 	var dlg = new FilenameDialog(this.ui, mxResources.get((isNew) ? 'addedFile' : 'updateFile',
 		[filename]), mxResources.get('ok'), mxUtils.bind(this, function(message)
 	{
+		answered = true;
+
 		resume(function()
 		{
 			success(message);
 		});
 	}), mxResources.get('commitMessage'), null, null, null, null, mxUtils.bind(this, function()
 	{
+		answered = true;
 		cancel();
 	}));
 
-	this.ui.showDialog(dlg.container, 400, 80, true, false);
+	// Escape runs no button: cancel after the close (the buttons close the
+	// dialog before they run)
+	this.ui.showDialog(dlg.container, 400, 80, true, false, function()
+	{
+		window.setTimeout(function()
+		{
+			if (!answered)
+			{
+				answered = true;
+
+				if (cancel != null)
+				{
+					cancel();
+				}
+			}
+		}, 0);
+	});
 	dlg.init();
 };
 
@@ -761,11 +818,17 @@ GitHubClient.prototype.writeFile = function(org, repo, ref, path, message, data,
 
 /**
  * Passes true and the SHA to fn if the user confirms replacing the existing
- * file with the given path, or true if the file does not exist. If
- * askReplace is false, an error is shown for existing files and false is
- * passed to fn.
+ * file with the given path (or without asking if overwrite is its SHA, the
+ * version that the user has confirmed to replace before), or true if the
+ * file does not exist. Cancel and a dismissal of the question (eg. Escape)
+ * pass false. If askReplace is false, an error is shown for existing files
+ * and false is passed to fn. If error is given, a check that fails for
+ * another reason than a file that is not found goes to error (else true is
+ * passed to fn). If active is given and returns false when the answer
+ * comes (eg. the dialog that asked was closed), nothing is asked and false
+ * is passed to fn.
  */
-GitHubClient.prototype.checkExists = function(path, askReplace, fn)
+GitHubClient.prototype.checkExists = function(path, askReplace, fn, overwrite, error, active)
 {
 	var tokens = path.split('/');
 	var org = tokens[0];
@@ -775,11 +838,20 @@ GitHubClient.prototype.checkExists = function(path, askReplace, fn)
 	
 	this.getSha(org, repo, path, ref, mxUtils.bind(this, function(sha)
 	{
-		if (askReplace)
+		if (active != null && !active())
+		{
+			this.ui.spinner.stop();
+			fn(false);
+		}
+		else if (askReplace && overwrite != null && sha == overwrite)
+		{
+			fn(true, sha);
+		}
+		else if (askReplace)
 		{
 			var resume = this.ui.spinner.pause();
 			
-			this.ui.confirm(mxResources.get('replaceIt', [path]), function()
+			this.ui.confirmOrCancel(mxResources.get('replaceIt', [path]), function()
 			{
 				resume();
 				fn(true, sha);
@@ -800,7 +872,19 @@ GitHubClient.prototype.checkExists = function(path, askReplace, fn)
 		}
 	}), mxUtils.bind(this, function(err)
 	{
-		fn(true);
+		if (active != null && !active())
+		{
+			this.ui.spinner.stop();
+			fn(false);
+		}
+		else if (error != null && (err == null || err.code != 404))
+		{
+			error(err);
+		}
+		else
+		{
+			fn(true);
+		}
 	}), true);
 };
 

@@ -3,22 +3,26 @@
  * Copyright (c) 2026, draw.io AG
  */
 /**
- * The new Lightbox (concept report 14.2, mockups 60 to 62): three floating
+ * The new Lightbox (concept report 14.2, mockups 60 to 62): floating
  * bars in the tokens of Simple Modern instead of the black toolbar of the
  * chromeless view, light or dark following the system (never black).
  *
- * - Top left: the logo of the app, the title and the page menu.
+ * - Top left: Back (toolbar-config), hidden without it (no logo, the title
+ *   only names the bar).
+ * - The title is not shown: a heading that only screen readers see names
+ *   the diagram before it (titleNode, also on phones and without Back).
  * - Top right: the language of the diagram (only if a page has translated
- *   labels, label_<code>), Layers, Tags (tags URL parameter), Export (or
- *   Print), the buttons of lightboxToolbarActions, Refresh, Edit and Close.
- * - Bottom centre: previous and next page, zoom, Fit, Full screen and Open
- *   in New Window (fullscreenBtn of toolbar-config in a frame). It hides
- *   after 3 s without movement and comes back on movement, focus or touch
- *   (toolbar-nohide=1 keeps it).
- * - Phones (narrower than 600): a top bar with Close, the title and the
- *   page, Export and More (with the other items of the top right bar);
- *   pages, Fit and the language at the bottom.
- * - Keys: left and right change pages, + and - zoom, F fits, Escape closes
+ *   labels, label_<code>), Layers, Tags (tags URL parameter), the buttons of
+ *   lightboxToolbarActions, Refresh, Edit and Close; hidden without them.
+ * - Bottom centre: the page menu (only with more than one page), zoom,
+ *   Fit (toggles with actual size, see toggleFit), Full screen, Open in New
+ *   Window (fullscreenBtn of toolbar-config in a frame) and Export (or
+ *   Print). It hides after 3 s without movement and comes back on
+ *   movement, focus or touch (toolbar-nohide=1 keeps it).
+ * - Phones (narrower than 600): Back and Close top left, More (with the
+ *   other items of the top right bar) top right; the page menu, Fit, the
+ *   language and Export (or Print) at the bottom.
+ * - Keys: left and right change pages, + and - zoom, F as Fit, Escape closes
  *   a menu or the lightbox (not the Escape that closes a dialog). Tab goes
  *   through the top bars, the diagram and the bottom bar.
  *
@@ -134,6 +138,8 @@ LightboxModern.icons = (function()
 	var icon = LightboxModern.createSvgIcon;
 
 	return {
+		// 1:1, the next click of Fit zooms to 100 % (see updateFitButtons)
+		actualSize: icon('<path d="M6 9l2.5-2v10M15.5 9L18 7v10M12 10h.01M12 14h.01"/>'),
 		back: icon('<path d="M19 12H5M11 6l-6 6 6 6"/>'),
 		check: icon('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
 		chevronDown: icon('<path d="M6 9.5l6 6 6-6"/>'),
@@ -144,8 +150,9 @@ LightboxModern.icons = (function()
 		download: icon('<path d="M12 4v11M7 10l5 5 5-5M5 19.5h14"/>'),
 		edit: icon('<path d="M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10z"/>'),
 		exitFullscreen: icon('<path d="M20 10h-6V4M4 14h6v6M14 10l6-6M10 14l-6 6"/>'),
-		external: icon('<path d="M14 4h6v6M20 4l-8.5 8.5"/><path d="M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11' +
-			'A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/>'),
+		// Open in New Window: a window with an arrow (openApp is Open in draw.io)
+		external: icon('<rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/>' +
+			'<path d="M3.5 8.5h17M10.5 16l4-4M11 12h3.5v3.5"/>'),
 		fit: icon('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>'),
 		fullscreen: icon('<path d="M14 4h6v6M10 20H4v-6M20 4l-6 6M4 20l6-6"/>'),
 		globe: icon('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.5 5.4 3.5 ' +
@@ -158,10 +165,15 @@ LightboxModern.icons = (function()
 		more: Editor.createSvgDataUri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">' +
 			'<circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>'),
 		open: icon('<path d="M13.5 3.5H6.5v17h11V7.5z"/><path d="M13.5 3.5v4h4M12 17.5l3.5-3.5M15.5 17.5V14H12"/>'),
+		// Open in draw.io, the icon of the MCP viewer
+		openApp: icon('<path d="M14 4h6v6"/><path d="M10 14L20 4"/>' +
+			'<path d="M19 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h6"/>'),
 		pages: icon('<path d="M8.5 6.5V3.5h7l3.5 3.5v10.5h-3"/><path d="M5 7h7.5l3.5 3.5v10h-11z"/>'),
 		plus: icon('<path d="M12 5v14M5 12h14"/>'),
 		print: icon('<path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="7" rx="1.5"/>' +
 			'<path d="M7 14h10v6H7z"/>'),
+		share: icon('<path d="M12 14.5v-11M8.5 7 12 3.5 15.5 7"/><path d="M9 10H7a1.5 1.5 0 0 0-1.5 1.5V19' +
+			'A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5v-7.5A1.5 1.5 0 0 0 17 10h-2"/>'),
 		refresh: icon('<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4h-4"/>'),
 		tags: icon('<path d="M3.5 5v6.6l9 9 8-8-9-9H5A1.5 1.5 0 0 0 3.5 5z"/><circle cx="8" cy="8" r="1.5"/>')
 	};
@@ -370,7 +382,6 @@ LightboxModern.getCss = function()
 		'	--sm-on-accent: light-dark(#FFFFFF, #0B1630);',
 		'	--sm-thumb: light-dark(#FFFFFF, #0B1630);',
 		'	--sm-knob: #FFFFFF;',
-		'	--sm-logo: #F08705;',
 		'	--sm-focus-color: light-dark(rgba(31, 95, 219, 0.35), rgba(106, 155, 255, 0.45));',
 		'	--sm-focus: 0 0 0 3px var(--sm-focus-color);',
 		'	--sm-hairline: light-dark(transparent, rgba(255, 255, 255, 0.06));',
@@ -389,8 +400,6 @@ LightboxModern.getCss = function()
 		'	--sm-fs-hint: 12px;',
 		'	--sm-fs-control: 13px;',
 		'	--sm-fs-body: 14px;',
-		'	--sm-fs-title: 16px;',
-		'	--sm-r-xs: 4px;',
 		'	--sm-r-s: 6px;',
 		'	--sm-r-m: 8px;',
 		'	--sm-r-l: 12px;',
@@ -501,7 +510,7 @@ LightboxModern.getCss = function()
 		'/* Dark mode of the editor removes all shadows (html body.geEditor.geDarkMode',
 		'   *), the focus rings come back */',
 		'html body.geEditor.geDarkMode :is(.geSmLightbox .geSmIconBtn, .geSmLightbox .geSmSeg>button,',
-		'	.geSmLightbox .geSmLbTextBtn, .geSmLightbox .geSmLbTitleBtn, .geSmLightbox .geSmLbItem,',
+		'	.geSmLightbox .geSmLbTextBtn, .geSmLightbox .geSmLbItem,',
 		'	.geSmLightbox .geSmLbFormat, .geSmLightbox input.geSmLbSwitch[role="switch"],',
 		'	.geSmLightbox .geSmLbPrimary):focus-visible {',
 		'	box-shadow: var(--sm-focus) !important;',
@@ -602,6 +611,18 @@ LightboxModern.getCss = function()
 		'	}',
 		'}',
 		'',
+		'/* The title of the diagram for screen readers, not shown (see init) */',
+		'.geSmLbTitle {',
+		'	position: absolute;',
+		'	width: 1px;',
+		'	height: 1px;',
+		'	margin: 0;',
+		'	padding: 0;',
+		'	overflow: hidden;',
+		'	clip-path: inset(50%);',
+		'	white-space: nowrap;',
+		'}',
+		'',
 		'/* The bars (report 14.2, mockups 60-62) */',
 		'.geSmLightbox {',
 		'	position: fixed;',
@@ -615,6 +636,11 @@ LightboxModern.getCss = function()
 		'',
 		'.geSmLightbox.geSmLbPhone .geSmLbDesk,',
 		'.geSmLightbox:not(.geSmLbPhone) .geSmLbMobile {',
+		'	display: none;',
+		'}',
+		'',
+		'/* Explore has its own bars where the bars of the lightbox are */',
+		'.geSmLightbox.geSmLbExploring {',
 		'	display: none;',
 		'}',
 		'',
@@ -658,31 +684,6 @@ LightboxModern.getCss = function()
 		'.geSmLightbox .geSmLbBottom.geSmLbIdle {',
 		'	opacity: 0;',
 		'	pointer-events: none;',
-		'}',
-		'',
-		'.geSmLightbox .geSmLbLogo {',
-		'	box-sizing: border-box;',
-		'	flex: 0 0 auto;',
-		'	width: 28px;',
-		'	height: 28px;',
-		'	margin: 0 4px;',
-		'	border-radius: var(--sm-r-xs);',
-		'	background-color: var(--sm-logo);',
-		'	object-fit: contain;',
-		'}',
-		'',
-		'.geSmLightbox .geSmLbTitle {',
-		'	flex: 0 1 auto;',
-		'	min-width: 0;',
-		'	max-width: 320px;',
-		'	padding: 0 8px;',
-		'	overflow: hidden;',
-		'	color: var(--sm-text);',
-		'	font-size: var(--sm-fs-title);',
-		'	line-height: 24px;',
-		'	font-weight: 650;',
-		'	white-space: nowrap;',
-		'	text-overflow: ellipsis;',
 		'}',
 		'',
 		'.geSmLightbox .geSmLbSep {',
@@ -746,18 +747,7 @@ LightboxModern.getCss = function()
 		'	font-weight: 600;',
 		'}',
 		'',
-		'.geSmLightbox .geSmLbTextBtn.geSmLbEditBtn {',
-		'	height: var(--sm-ctl);',
-		'	margin: 0 4px;',
-		'	padding: 0 11px;',
-		'	border: 1px solid var(--sm-border-strong);',
-		'	color: var(--sm-text);',
-		'	font-size: var(--sm-fs-body);',
-		'	font-weight: 550;',
-		'}',
-		'',
 		'.geSmLightbox .geSmLbTextBtn:focus-visible,',
-		'.geSmLightbox .geSmLbTitleBtn:focus-visible,',
 		'.geSmLightbox .geSmLbItem:focus-visible,',
 		'.geSmLightbox .geSmLbFormat:focus-visible,',
 		'.geSmLightbox input.geSmLbSwitch[role="switch"]:focus-visible,',
@@ -784,60 +774,48 @@ LightboxModern.getCss = function()
 		'	height: 20px;',
 		'}',
 		'',
-		'/* Phones: a top bar of 56 with Close, the title and the page, Export and',
-		'   More; the bottom bar at thumb height */',
+		'/* The page menu of the bottom bar: the name is shortened before the',
+		'   number of the page */',
+		'.geSmLightbox .geSmLbPageBtn {',
+		'	max-width: 360px;',
+		'}',
+		'',
+		'.geSmLightbox .geSmLbPageCount {',
+		'	flex: 0 0 auto;',
+		'	margin-left: -8px;',
+		'	white-space: pre;',
+		'}',
+		'',
+		'/* Phones: Back and Close top left, More top right, the bottom bar at',
+		'   thumb height; the page menu with the number of the page only */',
 		'.geSmLightbox .geSmLbPhoneTop {',
-		'	left: 0;',
-		'	right: 0;',
-		'	top: 0;',
-		'	max-width: none;',
-		'	height: 56px;',
-		'	padding: 0 8px;',
-		'	border: none;',
-		'	border-radius: 0;',
-		'	box-shadow: inset 0 -1px 0 var(--sm-border);',
+		'	left: 12px;',
+		'	top: 12px;',
+		'	max-width: calc(50% - 18px);',
+		'}',
+		'',
+		'.geSmLightbox .geSmLbPhoneTopRight {',
+		'	right: 12px;',
+		'	top: 12px;',
+		'	max-width: calc(50% - 18px);',
 		'}',
 		'',
 		'.geSmLightbox .geSmLbMobile .geSmLbBottom {',
 		'	bottom: 24px;',
 		'}',
 		'',
-		'.geSmLightbox .geSmLbTitleBtn {',
-		'	display: flex;',
-		'	flex-direction: column;',
-		'	align-items: flex-start;',
-		'	justify-content: center;',
-		'	flex: 1 1 auto;',
-		'	box-sizing: border-box;',
+		'.geSmLightbox .geSmLbMobile .geSmLbPageBtn>.geSmIcon:first-child,',
+		'.geSmLightbox .geSmLbMobile .geSmLbPageBtn .geSmLbBtnText,',
+		'.geSmLightbox .geSmLbMobile .geSmLbPageDot {',
+		'	display: none;',
+		'}',
+		'',
+		'/* The number shrinks only where it cannot fit (see updatePhoneBar) */',
+		'.geSmLightbox .geSmLbMobile .geSmLbPageCount {',
+		'	flex: 0 1 auto;',
 		'	min-width: 0;',
-		'	height: 48px;',
-		'	margin: 0;',
-		'	padding: 0 8px;',
-		'	border: none;',
-		'	border-radius: var(--sm-r-m);',
-		'	background: transparent;',
-		'	color: var(--sm-text);',
-		'	font-family: var(--sm-font);',
-		'	text-align: left;',
-		'	cursor: pointer;',
-		'}',
-		'',
-		'.geSmLightbox .geSmLbTitleBtn[disabled] {',
-		'	cursor: default;',
-		'}',
-		'',
-		'.geSmLightbox .geSmLbTitleBtn .geSmLbTitle {',
-		'	max-width: 100%;',
-		'	padding: 0;',
-		'}',
-		'',
-		'.geSmLightbox .geSmLbSubtitle {',
-		'	max-width: 100%;',
+		'	margin-left: 0;',
 		'	overflow: hidden;',
-		'	color: var(--sm-text-2);',
-		'	font-size: var(--sm-fs-hint);',
-		'	line-height: 16px;',
-		'	white-space: nowrap;',
 		'	text-overflow: ellipsis;',
 		'}',
 		'',
@@ -897,8 +875,6 @@ LightboxModern.getCss = function()
 		'	font-size: var(--sm-fs-caption);',
 		'	line-height: 16px;',
 		'	font-weight: 650;',
-		'	letter-spacing: 0.06em;',
-		'	text-transform: uppercase;',
 		'}',
 		'',
 		'.geSmLightbox .geSmLbItem {',
@@ -928,6 +904,20 @@ LightboxModern.getCss = function()
 		'',
 		'.geSmLightbox .geSmLbItem:hover {',
 		'	background: var(--sm-accent-soft);',
+		'}',
+		'',
+		'/* An entry of Share that cannot be used here: greyed, the reason is its hint */',
+		'.geSmLightbox .geSmLbItem[aria-disabled="true"] {',
+		'	cursor: default;',
+		'}',
+		'',
+		'.geSmLightbox .geSmLbItem[aria-disabled="true"]:hover {',
+		'	background: transparent;',
+		'}',
+		'',
+		'.geSmLightbox .geSmLbItem[aria-disabled="true"] > .geSmIcon,',
+		'.geSmLightbox .geSmLbItem[aria-disabled="true"] .geSmLbItemText > span:first-child {',
+		'	opacity: 0.45;',
 		'}',
 		'',
 		'.geSmLightbox .geSmLbItem .geSmIcon {',
@@ -1242,6 +1232,66 @@ EditorUi.prototype.isModernLightboxExportEnabled = function()
 };
 
 /**
+ * The new lightbox opens the Export dialog of the app (Share › Export...)
+ * and Print with the preview of its sheets (see PreviewDialog.js).
+ */
+EditorUi.prototype.isChromelessPreviewEnabled = function()
+{
+	return this.modernLightbox != null;
+};
+
+/**
+ * Export in the Export dialog of the new lightbox downloads the file: the
+ * lightbox has nowhere to save but the device, so the Save dialog of the
+ * editor (name and place) would only ask again what the Export dialog just
+ * did. Embeds that take the export (proto=json) and save=remote keep the
+ * path of the editor.
+ */
+(function()
+{
+	var lightboxModernSaveData = EditorUi.prototype.saveData;
+
+	EditorUi.prototype.saveData = function(filename, format, data, mime, base64Encoded, defaultMode)
+	{
+		if (this.modernLightbox != null && urlParams['embed'] != '1' &&
+			this.isLocalFileSave())
+		{
+			this.doSaveLocalFile(data, filename, mime, base64Encoded, format);
+		}
+		else
+		{
+			lightboxModernSaveData.apply(this, arguments);
+		}
+	};
+})();
+
+/**
+ * The PDF of the Export dialog prints where it is made in the browser
+ * (isPrintPdfExport): in the new lightbox it follows Print (noPrint=1, see
+ * LightboxModern.isPrintEnabled), as the PDF of the Export panel does.
+ */
+(function()
+{
+	var lightboxModernGetExportFormats = EditorUi.prototype.getExportFormats;
+
+	EditorUi.prototype.getExportFormats = function()
+	{
+		var formats = lightboxModernGetExportFormats.apply(this, arguments);
+
+		if (this.modernLightbox != null && !this.modernLightbox.isPrintEnabled() &&
+			this.isPrintPdfExport())
+		{
+			formats = formats.filter(function(f)
+			{
+				return f.id != 'pdf';
+			});
+		}
+
+		return formats;
+	};
+})();
+
+/**
  * Creates the bars and installs the listeners.
  */
 LightboxModern.prototype.init = function()
@@ -1274,7 +1324,27 @@ LightboxModern.prototype.init = function()
 	this.root.appendChild(this.desk);
 	this.root.appendChild(this.mobile);
 	ui.container.appendChild(this.root);
+
+	// The title for screen readers, which is not shown: a heading before
+	// the diagram (the first child of the container, so it is read first),
+	// as the bars show no title and the top left bar is hidden without Back
+	// (see update)
+	this.titleNode = document.createElement('h1');
+	this.titleNode.className = 'geSmLbTitle';
+	ui.container.insertBefore(this.titleNode, ui.container.firstChild);
+
+	// EditorUi.destroy removes the bars (chromelessToolbar), not the
+	// heading beside them in the container (the body), which stays
+	ui.destroyFunctions.push(mxUtils.bind(this, function()
+	{
+		if (this.titleNode.parentNode != null)
+		{
+			this.titleNode.parentNode.removeChild(this.titleNode);
+		}
+	}));
+
 	this.installTabOrder();
+	this.installExploreListener();
 
 	var update = mxUtils.bind(this, function()
 	{
@@ -1410,7 +1480,7 @@ LightboxModern.prototype.getTabRegions = function(regions)
 	var index = mxUtils.indexOf(result, this.graph.container);
 	index = (index >= 0) ? index : result.length;
 	result.splice(index + 1, 0, this.bottom, this.phoneBottom);
-	result.splice(index, 0, this.topLeft, this.topRight, this.phoneTop);
+	result.splice(index, 0, this.topLeft, this.topRight, this.phoneTop, this.phoneTopRight);
 
 	return result;
 };
@@ -1603,38 +1673,14 @@ LightboxModern.prototype.createDesktopBars = function()
 	this.desk = document.createElement('div');
 	this.desk.className = 'geSmLbDesk';
 
-	// Top left: Back, the logo, the title and the page menu
+	// Top left: Back only, hidden without it (no logo since 24 November
+	// 2026; the title is the name of the bar only)
 	var left = this.createBar('geSmLbTopLeft', mxResources.get('diagram'));
 	this.topLeft = left;
 	this.addBackButton(left);
-
-	if (Editor.logoImage != null)
-	{
-		// Editor.logoImage is set by code, not by diagrams or URL parameters
-		var logo = document.createElement('img');
-		logo.className = 'geSmLbLogo';
-		logo.setAttribute('src', Editor.logoImage);
-		logo.setAttribute('alt', '');
-		logo.setAttribute('aria-hidden', 'true');
-		left.appendChild(logo);
-	}
-
-	this.title = document.createElement('span');
-	this.title.className = 'geSmLbTitle';
-	left.appendChild(this.title);
-
-	this.pageSep = this.createSeparator();
-	left.appendChild(this.pageSep);
-
-	this.pageBtn = this.addChevron(this.createButton(LightboxModern.icons.pages, mxResources.get('pages'),
-		mxUtils.bind(this, function()
-	{
-		this.togglePopover(this.pageBtn, mxUtils.bind(this, this.createPageMenu));
-	}), '', 'geSmLbAccent'));
-	left.appendChild(this.pageBtn);
 	this.desk.appendChild(left);
 
-	// Top right: language, layers, tags, Export, Edit, Close
+	// Top right: language, layers, tags, Close
 	var right = this.createBar('geSmLbTopRight', mxResources.get('toolbar'));
 	this.topRight = right;
 
@@ -1663,43 +1709,12 @@ LightboxModern.prototype.createDesktopBars = function()
 	this.tagsBtn.setAttribute('aria-expanded', 'false');
 	right.appendChild(this.tagsBtn);
 
-	if (ui.isModernLightboxExportEnabled())
-	{
-		this.exportBtn = this.addChevron(this.createButton(LightboxModern.icons.download,
-			mxResources.get('export'), mxUtils.bind(this, function()
-		{
-			this.togglePopover(this.exportBtn, mxUtils.bind(this, this.createExportPanel), 'dialog');
-		}), mxResources.get('export')), 'dialog');
-		right.appendChild(this.exportBtn);
-	}
-	else if (this.isPrintEnabled())
-	{
-		right.appendChild(this.createButton(LightboxModern.icons.print, mxResources.get('print'),
-			mxUtils.bind(this, function()
-		{
-			this.print();
-		})));
-	}
-
 	this.addCustomButtons(right);
-	var hasEnd = this.isEditEnabled() || this.isCloseEnabled() || this.toolbarConfig.refreshBtn != null;
-
-	if (hasEnd)
-	{
-		right.appendChild(this.createSeparator());
-	}
-
+	right.appendChild(this.createSeparator());
 	this.addRefreshButton(right);
 
-	if (this.isEditEnabled())
-	{
-		right.appendChild(this.createButton(LightboxModern.icons.edit, mxResources.get('edit'),
-			mxUtils.bind(this, function()
-		{
-			this.edit();
-		}), mxResources.get('edit'), 'geSmLbEditBtn'));
-	}
-
+	// Edit is Open in draw.io of the bottom bar since 18 December 2026 (the
+	// buttons of Explore take the top right while it is open)
 	if (this.isCloseEnabled())
 	{
 		right.appendChild(this.createButton(LightboxModern.icons.close, mxResources.get('close') +
@@ -1711,12 +1726,13 @@ LightboxModern.prototype.createDesktopBars = function()
 
 	this.desk.appendChild(right);
 
-	// Bottom centre: pages, zoom, Fit and Full screen
+	// Bottom centre: the page menu, zoom, Fit, Full screen, Print, Open in
+	// draw.io and Share
 	var bottom = this.createBar('geSmLbBottom', mxResources.get('pages') + ', ' + mxResources.get('zoom'));
 	this.bottom = bottom;
-	this.addPageButtons(bottom, 'desk');
-	this.bottomPageSep = this.createSeparator();
-	bottom.appendChild(this.bottomPageSep);
+	this.pageBtn = this.createPageButton();
+	bottom.appendChild(this.pageBtn);
+	bottom.appendChild(this.createSeparator());
 
 	bottom.appendChild(this.createButton(LightboxModern.icons.minus, mxResources.get('zoomOut'),
 		mxUtils.bind(this, function()
@@ -1737,11 +1753,13 @@ LightboxModern.prototype.createDesktopBars = function()
 
 	bottom.appendChild(this.createSeparator());
 
-	bottom.appendChild(this.createButton(LightboxModern.icons.fit, mxResources.get('fit') + ' (F)',
+	// Fit or Actual Size, whichever the next click does (see toggleFit)
+	this.fitBtn = this.createButton(LightboxModern.icons.fit, mxResources.get('fit') + ' (F)',
 		mxUtils.bind(this, function()
 	{
-		this.fit();
-	})));
+		this.toggleFit();
+	}));
+	bottom.appendChild(this.fitBtn);
 
 	if (this.isFullscreenEnabled())
 	{
@@ -1762,6 +1780,7 @@ LightboxModern.prototype.createDesktopBars = function()
 		})));
 	}
 
+	this.addOutputButtons(bottom, false);
 	this.desk.appendChild(bottom);
 };
 
@@ -1770,11 +1789,10 @@ LightboxModern.prototype.createDesktopBars = function()
  */
 LightboxModern.prototype.createPhoneBars = function()
 {
-	var ui = this.ui;
 	this.mobile = document.createElement('div');
 	this.mobile.className = 'geSmLbMobile';
 
-	// Top: Close, the title and the page, Export and More
+	// Top left: Back and Close (hidden without them)
 	var top = this.createBar('geSmLbPhoneTop', mxResources.get('diagram'));
 	this.phoneTop = top;
 	this.addBackButton(top);
@@ -1788,40 +1806,11 @@ LightboxModern.prototype.createPhoneBars = function()
 		})));
 	}
 
-	this.phoneTitleBtn = document.createElement('button');
-	this.phoneTitleBtn.setAttribute('type', 'button');
-	this.phoneTitleBtn.className = 'geSmLbTitleBtn';
-	this.phoneTitleBtn.setAttribute('aria-haspopup', 'menu');
-	this.phoneTitleBtn.setAttribute('aria-expanded', 'false');
-	this.phoneTitle = document.createElement('span');
-	this.phoneTitle.className = 'geSmLbTitle';
-	this.phoneTitleBtn.appendChild(this.phoneTitle);
-	this.phoneSubtitle = document.createElement('span');
-	this.phoneSubtitle.className = 'geSmLbSubtitle';
-	this.phoneTitleBtn.appendChild(this.phoneSubtitle);
-	top.appendChild(this.phoneTitleBtn);
+	this.mobile.appendChild(top);
 
-	mxEvent.addListener(this.phoneTitleBtn, 'click', mxUtils.bind(this, function(evt)
-	{
-		if (this.hasPages())
-		{
-			this.togglePopover(this.phoneTitleBtn, mxUtils.bind(this, this.createPageMenu));
-		}
-
-		mxEvent.consume(evt);
-	}));
-
-	if (ui.isModernLightboxExportEnabled())
-	{
-		this.phoneExportBtn = this.createButton(LightboxModern.icons.download, mxResources.get('export'),
-			mxUtils.bind(this, function()
-		{
-			this.togglePopover(this.phoneExportBtn, mxUtils.bind(this, this.createExportPanel), 'dialog');
-		}));
-		this.phoneExportBtn.setAttribute('aria-haspopup', 'dialog');
-		this.phoneExportBtn.setAttribute('aria-expanded', 'false');
-		top.appendChild(this.phoneExportBtn);
-	}
+	// Top right: More
+	var right = this.createBar('geSmLbPhoneTopRight', mxResources.get('toolbar'));
+	this.phoneTopRight = right;
 
 	this.moreBtn = this.createButton(LightboxModern.icons.more, mxResources.get('moreOptions'),
 		mxUtils.bind(this, function()
@@ -1830,21 +1819,23 @@ LightboxModern.prototype.createPhoneBars = function()
 	}));
 	this.moreBtn.setAttribute('aria-haspopup', 'menu');
 	this.moreBtn.setAttribute('aria-expanded', 'false');
-	top.appendChild(this.moreBtn);
-	this.mobile.appendChild(top);
+	right.appendChild(this.moreBtn);
+	this.mobile.appendChild(right);
 
-	// Bottom: pages, Fit and the language at thumb height
+	// Bottom: the page menu, Fit, the language, Open in draw.io and Share at
+	// thumb height (Print is in More)
 	var bottom = this.createBar('geSmLbBottom', mxResources.get('pages'));
 	this.phoneBottom = bottom;
-	this.addPageButtons(bottom, 'mobile');
-	this.phonePageSep = this.createSeparator();
-	bottom.appendChild(this.phonePageSep);
+	this.phonePageBtn = this.createPageButton();
+	bottom.appendChild(this.phonePageBtn);
+	bottom.appendChild(this.createSeparator());
 
-	bottom.appendChild(this.createButton(LightboxModern.icons.fit, mxResources.get('fit'),
+	this.phoneFitBtn = this.createButton(LightboxModern.icons.fit, mxResources.get('fit'),
 		mxUtils.bind(this, function()
 	{
-		this.fit();
-	})));
+		this.toggleFit();
+	}));
+	bottom.appendChild(this.phoneFitBtn);
 
 	this.phoneLangBtn = this.createButton(LightboxModern.icons.globe, mxResources.get('diagramLanguage'),
 		mxUtils.bind(this, function()
@@ -1854,35 +1845,126 @@ LightboxModern.prototype.createPhoneBars = function()
 	this.phoneLangBtn.setAttribute('aria-haspopup', 'menu');
 	this.phoneLangBtn.setAttribute('aria-expanded', 'false');
 	bottom.appendChild(this.phoneLangBtn);
+	this.addOutputButtons(bottom, true);
 	this.mobile.appendChild(bottom);
 };
 
 /**
- * Adds the buttons for the previous and the next page and the page number.
+ * Creates the button of the page menu ("Name · 1 of 3") of a bottom bar,
+ * shown only with more than one page (see update). The name is shortened
+ * before the number of the page; phones show the number only (the accessible
+ * name has both, see update).
  */
-LightboxModern.prototype.addPageButtons = function(bar, key)
+LightboxModern.prototype.createPageButton = function()
 {
-	var prev = this.createButton(LightboxModern.icons.chevronLeft, mxResources.get('previousPage'),
+	var btn = this.addChevron(this.createButton(LightboxModern.icons.pages, mxResources.get('pages'),
 		mxUtils.bind(this, function()
 	{
-		this.ui.actions.get('previousPage').funct();
-	}));
+		this.togglePopover(btn, mxUtils.bind(this, this.createPageMenu));
+	}), '', 'geSmLbAccent geSmLbPageBtn'));
 
-	var info = document.createElement('span');
-	info.className = 'geSmLbValue';
+	var count = document.createElement('span');
+	count.className = 'geSmLbPageCount';
+	var dot = document.createElement('span');
+	dot.className = 'geSmLbPageDot';
+	mxUtils.write(dot, ' · ');
+	count.appendChild(dot);
+	btn.countNode = document.createElement('span');
+	count.appendChild(btn.countNode);
+	btn.insertBefore(count, btn.textNode.nextSibling);
 
-	var next = this.createButton(LightboxModern.icons.chevronRight, mxResources.get('nextPage'),
+	return btn;
+};
+
+/**
+ * Adds Print (desktop only, phones have it in More), Open in draw.io and
+ * Share to the given bottom bar after a separator, as the bar of the MCP
+ * viewer (Open in draw.io and Share last). Open in draw.io is an icon with
+ * its name as the tooltip and accessible name; Share has its label on the
+ * desktop and is an icon on phones.
+ */
+LightboxModern.prototype.addOutputButtons = function(bar, phone)
+{
+	var buttons = [];
+
+	if (!phone && this.isPrintEnabled())
+	{
+		this.printBtn = this.createButton(LightboxModern.icons.print, mxResources.get('print'),
+			mxUtils.bind(this, function()
+		{
+			this.print();
+		}));
+		buttons.push(this.printBtn);
+	}
+
+	if (this.isEditEnabled())
+	{
+		var openBtn = this.createButton(this.getEditIcon(), this.getEditTitle(),
+			mxUtils.bind(this, function()
+		{
+			this.edit();
+		}), null, 'geSmLbOpenAppBtn');
+		buttons.push(openBtn);
+
+		if (phone)
+		{
+			this.phoneOpenAppBtn = openBtn;
+		}
+		else
+		{
+			this.openAppBtn = openBtn;
+		}
+	}
+
+	// Share is always shown, its entries are made when it opens (Copy link
+	// is always there, greyed where it cannot be used)
+	var shareBtn = this.createButton(LightboxModern.icons.share, mxResources.get('share'),
 		mxUtils.bind(this, function()
 	{
-		this.ui.actions.get('nextPage').funct();
-	}));
+		this.togglePopover(shareBtn, mxUtils.bind(this, function()
+		{
+			return this.createShareMenu(shareBtn);
+		}));
+	}), (phone) ? null : mxResources.get('share'), 'geSmLbShareBtn');
+	shareBtn.setAttribute('aria-haspopup', 'menu');
+	shareBtn.setAttribute('aria-expanded', 'false');
+	buttons.push(shareBtn);
 
-	bar.appendChild(prev);
-	bar.appendChild(info);
-	bar.appendChild(next);
+	if (phone)
+	{
+		this.phoneShareBtn = shareBtn;
+	}
+	else
+	{
+		this.shareBtn = shareBtn;
+	}
 
-	this.pageControls = this.pageControls || [];
-	this.pageControls.push({prev: prev, info: info, next: next, key: key});
+	bar.appendChild(this.createSeparator());
+
+	for (var i = 0; i < buttons.length; i++)
+	{
+		bar.appendChild(buttons[i]);
+	}
+};
+
+/**
+ * Returns the name of the Edit button: Open in draw.io where it opens a copy
+ * in the editor (editButtonLink _blank, the edit URL parameter), else Edit
+ * (a link or function of the host, whose target is not known).
+ */
+LightboxModern.prototype.getEditTitle = function()
+{
+	return (this.ui.editor.editButtonFunc == null && this.ui.editor.editButtonLink == '_blank') ?
+		mxResources.get('openInApp', ['draw.io'], 'Open in {1}') : mxResources.get('edit');
+};
+
+/**
+ * Returns the icon of the Edit button (see getEditTitle).
+ */
+LightboxModern.prototype.getEditIcon = function()
+{
+	return (this.ui.editor.editButtonFunc == null && this.ui.editor.editButtonLink == '_blank') ?
+		LightboxModern.icons.openApp : LightboxModern.icons.edit;
 };
 
 /**
@@ -1987,8 +2069,8 @@ LightboxModern.prototype.addCustomButtons = function(bar)
 };
 
 /**
- * Updates the title, the page controls, the language, the layers and the
- * zoom.
+ * Updates the name of the diagram, the page menus, the language, the layers
+ * and the zoom.
  */
 LightboxModern.prototype.update = function()
 {
@@ -2001,79 +2083,54 @@ LightboxModern.prototype.update = function()
 	var langName = this.getLanguageName(this.getLanguage());
 	var hasLanguages = this.languages.length > 0 || this.getLanguage() != null;
 
-	if (this.title.textContent != title)
+	// The title is not shown: the heading for screen readers has it (as
+	// text) and it names the top left bar (of Back)
+	var titleText = (title != null) ? String(title) : '';
+
+	if (this.titleNode.textContent != titleText)
 	{
-		this.title.textContent = '';
-		mxUtils.write(this.title, title);
-		this.title.setAttribute('title', title);
-		this.phoneTitle.textContent = '';
-		mxUtils.write(this.phoneTitle, title);
+		this.titleNode.textContent = '';
+		mxUtils.write(this.titleNode, titleText);
+	}
+
+	if (this.topLeft.getAttribute('aria-label') != title)
+	{
 		this.topLeft.setAttribute('aria-label', title);
 	}
 
-	// Page menu: "Name · 1 of 3"
-	this.pageBtn.style.display = (pages) ? '' : 'none';
-	this.pageSep.style.display = (pages) ? '' : 'none';
+	// Page menus: "Name · 1 of 3" (the arrow keys change pages)
+	var pageBtns = [this.pageBtn, this.phonePageBtn];
 
-	if (pages)
+	for (var i = 0; i < pageBtns.length; i++)
 	{
-		this.setButtonLabel(this.pageBtn, pageName + ' · ' +
-			mxResources.get('nOfM', [index + 1, count]));
-		this.pageBtn.setAttribute('title', mxResources.get('pages') + ': ' +
-			mxResources.get('pageOfPages', [index + 1, count]));
-	}
-
-	var sub = [];
-
-	if (pages)
-	{
-		sub.push(mxResources.get('pageOfPages', [index + 1, count]));
-	}
-
-	if (hasLanguages)
-	{
-		sub.push(langName);
-	}
-
-	this.phoneSubtitle.textContent = '';
-	mxUtils.write(this.phoneSubtitle, sub.join(' · '));
-	this.phoneSubtitle.style.display = (sub.length > 0) ? '' : 'none';
-	this.phoneTitleBtn.setAttribute('aria-label', title + ((sub.length > 0) ?
-		', ' + sub.join(', ') : ''));
-	this.phoneTitleBtn.setAttribute('title', (pages) ? mxResources.get('pages') : title);
-
-	if (pages)
-	{
-		this.phoneTitleBtn.removeAttribute('disabled');
-	}
-	else
-	{
-		this.phoneTitleBtn.setAttribute('disabled', 'disabled');
-	}
-
-	// Previous and next page
-	for (var i = 0; i < this.pageControls.length; i++)
-	{
-		var c = this.pageControls[i];
-		c.prev.style.display = (pages) ? '' : 'none';
-		c.next.style.display = (pages) ? '' : 'none';
-		c.info.style.display = (pages) ? '' : 'none';
+		var btn = pageBtns[i];
+		btn.style.display = (pages) ? '' : 'none';
 
 		if (pages)
 		{
-			c.info.textContent = '';
-			mxUtils.write(c.info, (index + 1) + ' / ' + count);
-			c.info.setAttribute('title', mxResources.get('pageOfPages', [index + 1, count]) +
-				': ' + pageName);
-			c.prev.setAttribute('title', mxResources.get('previousPage') + ': ' +
-				ui.pages[mxUtils.mod(index - 1, count)].getName() + ' (←)');
-			c.next.setAttribute('title', mxResources.get('nextPage') + ': ' +
-				ui.pages[mxUtils.mod(index + 1, count)].getName() + ' (→)');
+			this.setButtonLabel(btn, pageName);
+			var nOfM = mxResources.get('nOfM', [index + 1, count]);
+
+			if (btn.countNode.textContent != nOfM)
+			{
+				btn.countNode.textContent = '';
+				mxUtils.write(btn.countNode, nOfM);
+			}
+
+			btn.setAttribute('title', mxResources.get('pages') + ': ' +
+				mxResources.get('pageOfPages', [index + 1, count]) + ' (← →)');
+
+			// Phones hide the name of the page, so the accessible name is set:
+			// "Pages" and the whole text of the button. It also names the page
+			// menu (showPopover), as the tooltip would with its arrows.
+			var btnName = mxResources.get('pages') + ': ' + btn.textContent;
+
+			if (btn.getAttribute('aria-label') != btnName)
+			{
+				btn.setAttribute('aria-label', btnName);
+			}
 		}
 	}
-
-	this.bottomPageSep.style.display = (pages) ? '' : 'none';
-	this.phonePageSep.style.display = (pages) ? '' : 'none';
 
 	// Language
 	this.langBtn.style.display = (hasLanguages) ? '' : 'none';
@@ -2087,6 +2144,15 @@ LightboxModern.prototype.update = function()
 	this.layersBtn.style.display = (this.isLayersEnabled()) ? '' : 'none';
 	this.tagsBtn.style.display = (this.isTagsEnabled()) ? '' : 'none';
 
+	// Separators and bars without visible buttons
+	var barList = [this.topLeft, this.topRight, this.bottom, this.phoneTop,
+		this.phoneTopRight, this.phoneBottom];
+
+	for (var i = 0; i < barList.length; i++)
+	{
+		this.updateBar(barList[i]);
+	}
+
 	// Zoom
 	var zoom = Math.round(this.graph.view.scale * 100) + '%';
 
@@ -2096,8 +2162,51 @@ LightboxModern.prototype.update = function()
 		mxUtils.write(this.zoomValue, zoom);
 	}
 
+	this.updateFitButtons();
+
 	this.updateCanvas();
 	this.updateLayout();
+};
+
+/**
+ * Shows a separator of the given bar only between visible buttons and hides
+ * the bar if it has none.
+ */
+LightboxModern.prototype.updateBar = function(bar)
+{
+	var children = bar.children;
+	var pending = null;
+	var before = false;
+	var visible = 0;
+
+	for (var i = 0; i < children.length; i++)
+	{
+		var child = children[i];
+
+		if (child.classList.contains('geSmLbSep'))
+		{
+			child.style.display = 'none';
+
+			if (before)
+			{
+				pending = child;
+				before = false;
+			}
+		}
+		else if (child.style.display != 'none')
+		{
+			if (pending != null)
+			{
+				pending.style.display = '';
+				pending = null;
+			}
+
+			before = true;
+			visible++;
+		}
+	}
+
+	bar.style.display = (visible > 0) ? '' : 'none';
 };
 
 /**
@@ -2138,6 +2247,43 @@ LightboxModern.prototype.updateLayout = function()
 	{
 		this.hidePopover();
 		this.root.classList.toggle('geSmLbPhone', phone);
+	}
+
+	this.updatePhoneBar(phone);
+};
+
+/**
+ * Moves Open in draw.io of the bottom bar of phones into More where the
+ * number of the page does not fit its button next to it (320 wide with many
+ * pages, the language and a long text such as "12 von 20"), and back where
+ * it fits. It measures the number with the button in the bar (a layout),
+ * only where the width, the number or the language button changed and the
+ * bar is shown (not while Explore hides the lightbox, see updateExploring).
+ * Where the number does not fit without the button either, it ends in an
+ * ellipsis (geSmLbPageCount) instead of overlapping the buttons next to it.
+ */
+LightboxModern.prototype.updatePhoneBar = function(phone)
+{
+	var btn = this.phoneOpenAppBtn;
+
+	if (btn != null && this.phonePageBtn != null)
+	{
+		var count = this.phonePageBtn.countNode.parentNode;
+		var shown = phone && this.phonePageBtn.style.display != 'none';
+		var key = (shown) ? [window.innerWidth, count.textContent,
+			this.phoneLangBtn.style.display].join('|') : null;
+
+		// The key first: offsetParent and the widths take a layout
+		if (key != this.phoneBarKey && (!shown || this.phoneBottom.offsetParent != null))
+		{
+			this.phoneBarKey = key;
+			btn.style.display = '';
+
+			// scrollWidth and clientWidth are whole pixels
+			this.openAppInMore = shown && count.scrollWidth > count.clientWidth;
+			btn.style.display = (this.openAppInMore) ? 'none' : '';
+			this.updateBar(this.phoneBottom);
+		}
 	}
 };
 
@@ -2410,8 +2556,9 @@ LightboxModern.prototype.showPopover = function(anchor, content, role)
 };
 
 /**
- * Places the popover 8 below its anchor, aligned with its left side or, if
- * it does not fit, its right side. Phones show it as a bottom sheet (CSS).
+ * Places the popover 8 below its anchor, or 8 above it for the buttons of
+ * the bottom bar, aligned with its left side or, if it does not fit, its
+ * right side. Phones show it as a bottom sheet (CSS).
  */
 LightboxModern.prototype.positionPopover = function()
 {
@@ -2419,6 +2566,9 @@ LightboxModern.prototype.positionPopover = function()
 
 	if (pop != null)
 	{
+		pop.style.maxHeight = '';
+		pop.style.bottom = '';
+
 		if (this.root.classList.contains('geSmLbPhone'))
 		{
 			pop.style.left = '';
@@ -2437,7 +2587,19 @@ LightboxModern.prototype.positionPopover = function()
 			}
 
 			pop.style.left = Math.max(8, Math.round(x)) + 'px';
-			pop.style.top = Math.round(r.bottom + 8) + 'px';
+
+			// Above the bottom bar, attached by its bottom edge, so that it
+			// grows upwards (the Export panel changes its height)
+			if (mxUtils.isAncestorNode(this.bottom, this.popoverAnchor))
+			{
+				pop.style.top = 'auto';
+				pop.style.bottom = Math.round(this.root.getBoundingClientRect().bottom - r.top + 8) + 'px';
+				pop.style.maxHeight = Math.max(0, Math.round(r.top - 16)) + 'px';
+			}
+			else
+			{
+				pop.style.top = Math.round(r.bottom + 8) + 'px';
+			}
 		}
 	}
 };
@@ -2621,7 +2783,11 @@ LightboxModern.prototype.createPageMenu = function()
 		{
 			div.appendChild(this.createItem(page.getName(), mxUtils.bind(this, function()
 			{
-				this.hidePopover(true);
+				// Focuses the diagram, where the arrow keys change pages (on the
+				// button they move the focus), before the item is removed (for the
+				// focus ring) and without scrolling the page around a frame
+				this.graph.container.focus({preventScroll: true});
+				this.hidePopover();
 
 				if (page != ui.currentPage)
 				{
@@ -2812,11 +2978,15 @@ LightboxModern.prototype.createMoreMenu = function()
 		}));
 	}
 
-	if (this.isCopyLinkEnabled())
+	// Copy link is in Share, Edit is Open in draw.io of the bottom bar
+	// (see addOutputButtons) or here where the bar has no room for it (see
+	// updatePhoneBar); Print is here on phones only, desktops have it in the
+	// bottom bar
+	if (this.openAppInMore)
 	{
-		add(mxResources.get('copyLinkToThisPage'), LightboxModern.icons.link, mxUtils.bind(this, function()
+		add(this.getEditTitle(), this.getEditIcon(), mxUtils.bind(this, function()
 		{
-			this.copyLink();
+			this.edit();
 		}));
 	}
 
@@ -2846,15 +3016,207 @@ LightboxModern.prototype.createMoreMenu = function()
 		}));
 	}
 
-	if (this.isEditEnabled())
+	return div;
+};
+
+/**
+ * Returns the entries of the Share menu, as the Share menu of the MCP viewer:
+ * Copy link, Copy as image and Export... under the caption Share, each with
+ * an icon and a hint of what it does (no Explore and no caption Present since
+ * 20 December 2026, the driver: "explore im lightbox share menu entfernen").
+ * An entry that cannot be used here stays in the menu, greyed, with the
+ * reason as its hint (disabled). Copy as image and Export... are shown where
+ * image export is (isModernLightboxExportEnabled), Export... also not where
+ * the export is hidden (isExportEntryEnabled). Each entry is {caption} or
+ * {label, icon, hint, disabled, fn}, where fn gets the Share button that
+ * opened the menu.
+ */
+LightboxModern.prototype.getShareEntries = function()
+{
+	var ui = this.ui;
+	var entries = [{caption: mxResources.get('share')}];
+	var text = navigator.clipboard != null && typeof navigator.clipboard.writeText === 'function';
+
+	entries.push({label: mxResources.get('copyLinkToThisPage'), icon: LightboxModern.icons.link,
+		hint: mxResources.get((!this.isPageLinkEnabled()) ? 'noPageLinkHint' :
+			((!text) ? 'noClipboardHint' : 'copyLinkHint')),
+		disabled: !this.isCopyLinkEnabled(), fn: mxUtils.bind(this, function(btn)
 	{
-		add(mxResources.get('edit'), LightboxModern.icons.edit, mxUtils.bind(this, function()
+		this.copyLink(btn);
+	})});
+
+	if (ui.isModernLightboxExportEnabled())
+	{
+		var image = navigator.clipboard != null && typeof window.ClipboardItem === 'function';
+
+		entries.push({label: mxResources.get('copyAsImage'), icon: LightboxModern.icons.copy,
+			hint: mxResources.get((image) ? 'copyImageHint' : 'noClipboardHint'),
+			disabled: !image, fn: mxUtils.bind(this, function(btn)
 		{
-			this.edit();
-		}));
+			this.copyImage(btn);
+		})});
+
+		if (this.isExportEntryEnabled())
+		{
+			entries.push({label: mxResources.get('export') + '...', icon: LightboxModern.icons.download,
+				hint: mxResources.get('exportFormatsHint'), fn: mxUtils.bind(this, function(btn)
+			{
+				this.showExportDialog(btn);
+			})});
+		}
+	}
+
+	return entries;
+};
+
+/**
+ * Creates the Share menu of the given Share button (see getShareEntries):
+ * the entries in groups named by their captions. A click on an entry closes
+ * the menu and gives the focus back to Share, then runs the entry. A
+ * disabled entry keeps the menu open and the focus (aria-disabled, so the
+ * arrow keys still reach it and its reason is read) and does nothing.
+ */
+LightboxModern.prototype.createShareMenu = function(btn)
+{
+	var div = document.createElement('div');
+	var entries = this.getShareEntries();
+	var group = div;
+
+	for (var i = 0; i < entries.length; i++)
+	{
+		(mxUtils.bind(this, function(entry)
+		{
+			if (entry.caption != null)
+			{
+				var caption = this.createCaption(entry.caption);
+				caption.setAttribute('id', 'geSmLbCaption' + (++LightboxModern.controlCounter));
+				group = document.createElement('div');
+				group.setAttribute('role', 'group');
+				group.setAttribute('aria-labelledby', caption.getAttribute('id'));
+				group.appendChild(caption);
+				div.appendChild(group);
+			}
+			else
+			{
+				var item = this.createItem(entry.label, mxUtils.bind(this, function()
+				{
+					if (!entry.disabled)
+					{
+						this.hidePopover(true);
+						entry.fn(btn);
+					}
+				}), entry.icon, null, entry.hint);
+
+				if (entry.disabled)
+				{
+					item.setAttribute('aria-disabled', 'true');
+				}
+
+				group.appendChild(item);
+			}
+		}))(entries[i]);
 	}
 
 	return div;
+};
+
+/**
+ * Returns true if Share has Export...: not where the configuration hides
+ * Export as (hideMenuItems exportAs, as the menus of the editor do), nor where
+ * Export as is disabled (restricted files, restrictExport, see
+ * EditorUi.updateUi), nor where the Export dialog of the app
+ * (getExportFormats of EditorUi) or the Export panel (getExportFormats of the
+ * lightbox) would have no format.
+ */
+LightboxModern.prototype.isExportEntryEnabled = function()
+{
+	var ui = this.ui;
+	var hidden = (ui.menus != null) ? ui.menus.hiddenMenuItems : null;
+	var exportAs = (ui.menus != null) ? ui.menus.get('exportAs') : null;
+	var dialog = typeof ui.isExportDialogEnabled === 'function' && ui.isExportDialogEnabled();
+
+	return (hidden == null || !hidden['exportAs']) &&
+		(exportAs == null || exportAs.isEnabled()) &&
+		((dialog) ? ui.getExportFormats() : this.getExportFormats()).length > 0;
+};
+
+/**
+ * Opens the Export dialog of the app (the dialog of File › Export... in the
+ * editor, with Print to PDF) or, where it is off (the row exportDialog of
+ * Editor.featureDefaults), the Export panel at the given button. Does nothing
+ * where Share has no Export... (isExportEntryEnabled, which may have changed
+ * since the menu opened).
+ */
+LightboxModern.prototype.showExportDialog = function(anchor)
+{
+	var ui = this.ui;
+
+	if (!this.isExportEntryEnabled())
+	{
+		return;
+	}
+
+	if (typeof ui.isExportDialogEnabled === 'function' && ui.isExportDialogEnabled())
+	{
+		this.hidePopover(true);
+		ui.installExportDialogActions();
+		ui.showExportFormatDialog();
+	}
+	else
+	{
+		// Named Export, the entry of Share it opens from
+		this.showPopover(anchor, this.createExportPanel(), 'dialog');
+		this.popover.setAttribute('aria-label', mxResources.get('export'));
+	}
+};
+
+/**
+ * Hides the bars while Explore is open, which has its bars in their places
+ * (Back, the title, the select of the shape and Close at the top, the zoom
+ * at the bottom right; see updateExploring).
+ */
+LightboxModern.prototype.installExploreListener = function()
+{
+	if (typeof ForceExplorer !== 'undefined' && ForceExplorer.events != null)
+	{
+		var listener = mxUtils.bind(this, function()
+		{
+			this.updateExploring();
+		});
+
+		ForceExplorer.events.addListener('change', listener);
+
+		this.ui.destroyFunctions.push(function()
+		{
+			ForceExplorer.events.removeListener(listener);
+		});
+	}
+};
+
+/**
+ * Hides the bars and the popover while Explore is open (from the action of a
+ * link, see Graph.handleCustomLink; Share has no Explore) and shows them when
+ * it closes.
+ */
+LightboxModern.prototype.updateExploring = function()
+{
+	var exploring = ForceExplorer.active != null;
+
+	if (exploring != this.root.classList.contains('geSmLbExploring'))
+	{
+		if (exploring)
+		{
+			this.hidePopover();
+		}
+
+		this.root.classList.toggle('geSmLbExploring', exploring);
+
+		if (!exploring)
+		{
+			// The window may have changed while the bars were hidden
+			this.updateLayout();
+		}
+	}
 };
 
 /**
@@ -2888,37 +3250,52 @@ LightboxModern.prototype.addCustomItems = function(div)
 };
 
 /**
- * Returns the formats of the Export menu: PNG, SVG and JPEG are made in the
- * browser, PDF prints (the print dialog of the browser saves a PDF).
+ * Returns the formats of the Export panel: PNG, SVG and JPEG are made in the
+ * browser, PDF prints (the print dialog of the browser saves a PDF). A format
+ * whose item of Export as the configuration hides (hideMenuItems exportPng,
+ * exportSvg, exportPdf, exportJpg) is not there, as in the Export dialog.
  */
 LightboxModern.prototype.getExportFormats = function()
 {
-	var formats = [{id: 'png', label: mxResources.get('formatPng')},
-		{id: 'svg', label: mxResources.get('formatSvg')}];
+	var hidden = (this.ui.menus != null) ? this.ui.menus.hiddenMenuItems : null;
+	var formats = [{id: 'png', action: 'exportPng', label: mxResources.get('formatPng')},
+		{id: 'svg', action: 'exportSvg', label: mxResources.get('formatSvg')}];
 
 	if (this.isPrintEnabled())
 	{
-		formats.push({id: 'pdf', label: mxResources.get('formatPdf'),
+		formats.push({id: 'pdf', action: 'exportPdf', label: mxResources.get('formatPdf'),
 			title: mxResources.get('printToPdf')});
 	}
 
-	formats.push({id: 'jpeg', label: mxResources.get('formatJpg')});
+	formats.push({id: 'jpeg', action: 'exportJpg', label: mxResources.get('formatJpg')});
 
-	return formats;
+	return (hidden == null) ? formats : formats.filter(function(f)
+	{
+		return !hidden[f.action];
+	});
 };
 
 /**
- * Creates the Export menu: the format, the size, the look and the
- * background, Download, then Copy image, Copy link, Print and Open a copy.
+ * Creates the Export panel of Share › Export... where the export dialog of
+ * the app is off (the row exportDialog of Editor.featureDefaults, see
+ * showExportDialog): the format, the size, the look and the background and
+ * Download (Copy as image and Copy link are in Share, Print in the bottom
+ * bar or More).
  */
 LightboxModern.prototype.createExportPanel = function()
 {
-	var ui = this.ui;
 	var state = this.exportState;
 	var div = document.createElement('div');
 	div.appendChild(this.createCaption(mxResources.get('download')));
 
 	var formats = this.getExportFormats();
+
+	// The chosen format is one of the panel (the configuration may hide it)
+	if (formats.length > 0 && formats.filter(function(f) { return f.id == state.format; }).length == 0)
+	{
+		state.format = formats[0].id;
+	}
+
 	var formatGroup = document.createElement('div');
 	formatGroup.className = 'geSmLbFormats';
 	formatGroup.setAttribute('role', 'radiogroup');
@@ -2973,11 +3350,6 @@ LightboxModern.prototype.createExportPanel = function()
 		download.textNode.textContent = '';
 		mxUtils.write(download.textNode, (f == 'pdf') ? mxResources.get('printToPdf') + '...' :
 			mxResources.get('downloadFormat', [this.getFormatLabel(f)]));
-
-		if (copyImage != null)
-		{
-			copyImage.style.display = (f != 'pdf') ? '' : 'none';
-		}
 	});
 
 	for (var i = 0; i < formats.length; i++)
@@ -3072,49 +3444,6 @@ LightboxModern.prototype.createExportPanel = function()
 		this.download();
 		mxEvent.consume(evt);
 	}));
-
-	var divider = document.createElement('div');
-	divider.className = 'geSmLbDivider';
-	divider.setAttribute('role', 'separator');
-	div.appendChild(divider);
-
-	var copyImage = null;
-
-	if (navigator.clipboard != null && typeof window.ClipboardItem === 'function')
-	{
-		copyImage = this.createItem(mxResources.get('copyAsImage'), mxUtils.bind(this, function()
-		{
-			this.copyImage(copyImage);
-		}), LightboxModern.icons.copy, null, null, null, 'button');
-		div.appendChild(copyImage);
-	}
-
-	if (this.isCopyLinkEnabled())
-	{
-		var copyLink = this.createItem(mxResources.get('copyLinkToThisPage'), mxUtils.bind(this, function()
-		{
-			this.copyLink(copyLink);
-		}), LightboxModern.icons.link, null, null, null, 'button');
-		div.appendChild(copyLink);
-	}
-
-	if (this.isPrintEnabled())
-	{
-		div.appendChild(this.createItem(mxResources.get('print') + '...', mxUtils.bind(this, function()
-		{
-			this.print();
-		}), LightboxModern.icons.print, null, null, 'Ctrl+P', 'button'));
-	}
-
-	if (this.isEditEnabled())
-	{
-		div.appendChild(this.createItem(mxResources.get('openCopyIn', [ui.appName || 'draw.io']),
-			mxUtils.bind(this, function()
-		{
-			this.hidePopover();
-			this.openCopy();
-		}), LightboxModern.icons.open, null, null, null, 'button'));
-	}
 
 	update();
 
@@ -3238,15 +3567,36 @@ LightboxModern.prototype.download = function()
 };
 
 /**
- * Shows the given text in an item for a moment (eg. Copied to clipboard).
+ * Shows the given text in an item or a text button (Share) for a moment (eg.
+ * Copied to clipboard) and announces it. An icon button (Share on phones)
+ * shows a check mark instead.
  */
 LightboxModern.prototype.flashItem = function(item, text)
 {
 	if (item != null && item.parentNode != null)
 	{
-		var label = item.querySelector('.geSmLbItemText>span');
+		var label = item.querySelector('.geSmLbItemText>span') || item.textNode;
+		var icon = (label == null) ? item.querySelector('.geSmIcon') : null;
 
-		if (label != null)
+		if (icon != null)
+		{
+			// The icon before the first of overlapping flashes
+			if (item.flashIcon == null)
+			{
+				item.flashIcon = icon.style.getPropertyValue('--sm-ic');
+			}
+
+			window.clearTimeout(item.flashThread);
+			icon.style.setProperty('--sm-ic', 'url(\'' + LightboxModern.icons.check + '\')');
+
+			item.flashThread = window.setTimeout(function()
+			{
+				icon.style.setProperty('--sm-ic', item.flashIcon);
+				item.flashIcon = null;
+				item.flashThread = null;
+			}, 1500);
+		}
+		else if (label != null)
 		{
 			// The label before the first of overlapping flashes
 			if (item.flashLabel == null)
@@ -3439,13 +3789,21 @@ LightboxModern.prototype.edit = function()
 };
 
 /**
- * Opens a copy of the diagram in a new editor window.
+ * Opens a copy of the diagram in a new editor window (a new tab) on the page
+ * shown with the effect pop (not with reduced motion, see App.popInCells):
+ * the copy that keeps the diagram in the session of its tab until the first
+ * change (keepHash of Editor.editAsNew), so that a refresh before shows the
+ * diagram with the pop again (driver, 20 December 2026). The diagram is not in
+ * a URL, which the history of the browser keeps (Claude Code Review of the
+ * release PR #2529: the #create= link of 20 December 2026 held it), except
+ * where the window cannot receive it by postMessage (a web app of the home
+ * screen of iOS, see Editor.editAsNew).
  */
 LightboxModern.prototype.openCopy = function()
 {
 	var ui = this.ui;
 	var pageId = (ui.currentPage != null) ? ui.currentPage.getId() : null;
-	ui.editor.editAsNew(ui.getEditBlankXml(), null, null, pageId);
+	ui.editor.editAsNew(ui.getEditBlankXml(), null, null, pageId, 'pop', true);
 };
 
 /**
@@ -3469,12 +3827,54 @@ LightboxModern.prototype.openInNewWindow = function()
 
 /**
  * Fits the diagram into the window (the fit of smartFit in the lightbox,
- * without its toggle to 100 %).
+ * without its toggle to 100 %, see toggleFit).
  */
 LightboxModern.prototype.fit = function()
 {
 	this.ui.lightboxFit();
 	this.ui.chromelessResize(false);
+};
+
+/**
+ * Fit and F: toggles between actual size and the fit of the window with a
+ * transition, as the Fit button of presentation mode and smartFit in the
+ * lightbox: fits at 100 %, else zooms to 100 % (Graph.toggleActualSize).
+ */
+LightboxModern.prototype.toggleFit = function()
+{
+	var ui = this.ui;
+
+	this.graph.toggleActualSize(function()
+	{
+		ui.lightboxFit();
+	}, null, function()
+	{
+		ui.chromelessResize(false);
+	});
+};
+
+/**
+ * Shows on the Fit buttons what their next click does: Fit at 100 %, else
+ * Actual Size (see toggleFit), also after a zoom by other means.
+ */
+LightboxModern.prototype.updateFitButtons = function()
+{
+	var fit = this.graph.isActualSize();
+	var icon = 'url(\'' + ((fit) ? LightboxModern.icons.fit : LightboxModern.icons.actualSize) + '\')';
+	var title = mxResources.get((fit) ? 'fit' : 'actualSize');
+	var btns = [[this.fitBtn, title + ' (F)'], [this.phoneFitBtn, title]];
+
+	for (var i = 0; i < btns.length; i++)
+	{
+		var btn = btns[i][0];
+
+		if (btn != null && btn.getAttribute('title') != btns[i][1])
+		{
+			btn.setAttribute('title', btns[i][1]);
+			btn.setAttribute('aria-label', btns[i][1]);
+			btn.firstChild.style.setProperty('--sm-ic', icon);
+		}
+	}
 };
 
 /**
@@ -3641,8 +4041,8 @@ LightboxModern.prototype.installListeners = function()
 };
 
 /**
- * Keys of the lightbox: left and right change pages, + and - zoom, F fits,
- * Escape closes a popover or the lightbox. Not in fields, dialogs (also not
+ * Keys of the lightbox: left and right change pages, + and - zoom, F as Fit
+ * (toggleFit), Escape closes a popover or the lightbox. Not in fields, dialogs (also not
  * the Escape that closed a dialog) or with modifiers.
  */
 LightboxModern.prototype.keyDown = function(evt)
@@ -3691,7 +4091,11 @@ LightboxModern.prototype.keyDown = function(evt)
 	}
 	else if (evt.key == 'f' || evt.key == 'F')
 	{
-		this.fit();
+		// A held F toggles once, not at the rate of the key repeat
+		if (!evt.repeat)
+		{
+			this.toggleFit();
+		}
 	}
 	else if (evt.key == 'Escape' && this.isCloseEnabled())
 	{

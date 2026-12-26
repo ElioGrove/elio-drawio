@@ -15,10 +15,11 @@
  *   always show it.
  * - The tokens of the toolbar option keep their order and meaning: pages
  *   (previous, the page with a menu of the pages, next), zoom (zoom out,
- *   zoom in, Fit), layers, tags, lightbox (open in Lightbox) and the keys of
- *   toolbar-buttons; new tokens are language (the labels of the diagram in
- *   another language, label_<code>), export (PNG, SVG and JPEG made in the
- *   browser) and edit. Unknown tokens are ignored as before.
+ *   zoom in, Fit, which toggles with actual size, see toggleFit), layers,
+ *   tags, lightbox (open in Lightbox) and the keys of toolbar-buttons; new
+ *   tokens are language (the labels of the diagram in another language,
+ *   label_<code>), export (PNG, SVG and JPEG made in the browser) and edit.
+ *   Unknown tokens are ignored as before.
  * - Phones (narrower than 600) and diagrams narrower than the bar get the
  *   compact bar: pages, Fit and open in Lightbox (everything else is in the
  *   Lightbox), on phones at the bottom.
@@ -37,7 +38,8 @@
  * layer names, tags, titles and language names are written as text
  * (mxUtils.write), languages come only from attribute names that match
  * languagePattern, Edit opens links through Graph.openLink (sanitized) or
- * the editor with the diagram (Editor.editAsNew), and the images of
+ * the editor with the diagram (Editor.editAsNew with keepHash, by
+ * postMessage to the origin of the editor, not in a URL), and the images of
  * toolbar-buttons come from the configuration of the page, as before.
  */
 var ViewerModern = function(viewer)
@@ -114,11 +116,16 @@ ViewerModern.exportFormats = ['png', 'svg', 'jpeg'];
 ViewerModern.languagePattern = /^label_([a-z]{2,3}(?:[-_][a-zA-Z0-9]+)*)$/;
 
 /**
- * Most attributes of a cell that are searched for languages, as
- * LightboxModern.maxLanguageAttributes (the scan of a crafted cell with
- * 20,000 attributes took 1.6 s on each change of the model).
+ * Most translations (label_<code> attributes of a language, isLanguageCode)
+ * of a cell whose values are read for languages, as
+ * LightboxModern.maxLanguageAttributes (more than the 184 languages of
+ * ISO 639-1). Other attributes do not count: the names of all attributes
+ * are read with getAttributeNames, which takes linear time (reading the
+ * attributes by index takes longer the more were read in Chrome: a crafted
+ * cell with 20,000 attributes took 1.6 s on each change of the model), but
+ * getAttribute searches all attributes of the cell for the name.
  */
-ViewerModern.maxLanguageAttributes = 1000;
+ViewerModern.maxLanguageAttributes = 200;
 
 /**
  * Returns true if the given code is a language of languagePattern whose
@@ -166,6 +173,8 @@ ViewerModern.icons = {
 	minus: ViewerModern.createSvgIcon('<path d="M5 12h14"/>'),
 	plus: ViewerModern.createSvgIcon('<path d="M12 5v14M5 12h14"/>'),
 	fit: ViewerModern.createSvgIcon('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>'),
+	// 1:1, the next click of Fit zooms to 100 % (see updateFitButton)
+	actualSize: ViewerModern.createSvgIcon('<path d="M6 9l2.5-2v10M15.5 9L18 7v10M12 10h.01M12 14h.01"/>'),
 	layers: ViewerModern.createSvgIcon('<path d="M12 3.5l8.5 4.5-8.5 4.5L3.5 8z"/>' +
 		'<path d="M3.5 12l8.5 4.5 8.5-4.5M3.5 16l8.5 4.5 8.5-4.5"/>'),
 	tags: ViewerModern.createSvgIcon('<path d="M4 4.5h7.5l8.5 8.5-7 7-9-9z"/><circle cx="8.5" cy="9" r="1.5"/>'),
@@ -409,9 +418,10 @@ GraphViewer.prototype.invalidateDiagramLanguages = function(edit)
  * label_<code> attributes and the number of labels of each, and the number
  * of labels. Codes that differ only in case are one language, with the code
  * of most labels (the labels are read in that case). Nothing is stored in
- * the file. Reads at most ViewerModern.maxLanguageAttributes attributes of
- * each cell, and once for each page and change of the labels (the result is
- * kept until invalidateDiagramLanguages clears it).
+ * the file. Reads the names of the attributes of each cell once and the
+ * values of at most ViewerModern.maxLanguageAttributes translations of it,
+ * as the new Lightbox, and once for each page and change of the labels (the
+ * result is kept until invalidateDiagramLanguages clears it).
  */
 GraphViewer.prototype.getDiagramLanguages = function()
 {
@@ -455,17 +465,23 @@ GraphViewer.prototype.getDiagramLanguages = function()
 						total++;
 					}
 
-					var attrs = value.attributes;
-					var count = Math.min(attrs.length, ViewerModern.maxLanguageAttributes);
+					// Only translations count against the limit, not other attributes
+					var names = (typeof value.getAttributeNames === 'function') ?
+						value.getAttributeNames() : [];
+					var read = 0;
 
-					for (var i = 0; i < count; i++)
+					for (var i = 0; i < names.length && read < ViewerModern.maxLanguageAttributes; i++)
 					{
-						var attr = attrs[i];
-						var m = ViewerModern.languagePattern.exec(attr.nodeName);
+						var m = ViewerModern.languagePattern.exec(names[i]);
 
-						if (m != null && attr.nodeValue != '' && ViewerModern.isLanguageCode(m[1]))
+						if (m != null && ViewerModern.isLanguageCode(m[1]))
 						{
-							counts[m[1]] = (counts[m[1]] || 0) + 1;
+							read++;
+
+							if (value.getAttribute(names[i]) != '')
+							{
+								counts[m[1]] = (counts[m[1]] || 0) + 1;
+							}
 						}
 					}
 				}
@@ -1177,7 +1193,7 @@ ViewerModern.prototype.createControls = function()
 			var group = this.createGroup(token);
 
 			this.prevBtn = this.addControl(group, this.createButton(ViewerModern.icons.chevronLeft,
-				ViewerModern.res('previousPage', null, 'Previous Page'), function()
+				ViewerModern.res('previousPage', null, 'Previous page'), function()
 			{
 				viewer.selectPage(viewer.currentPage - 1);
 			}), false, hasPages).elt;
@@ -1191,7 +1207,7 @@ ViewerModern.prototype.createControls = function()
 			this.pageBtn.setAttribute('aria-expanded', 'false');
 
 			this.nextBtn = this.addControl(group, this.createButton(ViewerModern.icons.chevronRight,
-				ViewerModern.res('nextPage', null, 'Next Page'), function()
+				ViewerModern.res('nextPage', null, 'Next page'), function()
 			{
 				viewer.selectPage(viewer.currentPage + 1);
 			}), false, hasPages).elt;
@@ -1201,25 +1217,23 @@ ViewerModern.prototype.createControls = function()
 			var group = this.createGroup(token);
 
 			this.addControl(group, this.createButton(ViewerModern.icons.minus,
-				ViewerModern.res('zoomOut', null, 'Zoom Out'), function()
+				ViewerModern.res('zoomOut', null, 'Zoom out'), function()
 			{
 				graph.zoomOut();
 			}), true, always);
 
 			this.addControl(group, this.createButton(ViewerModern.icons.plus,
-				ViewerModern.res('zoomIn', null, 'Zoom In'), function()
+				ViewerModern.res('zoomIn', null, 'Zoom in'), function()
 			{
 				graph.zoomIn();
 			}), true, always);
 
-			// Restores the view of the diagram as the default toolbar
+			// Fit or Actual Size, whichever the next click does (see toggleFit)
 			this.fitBtn = this.addControl(group, this.createButton(ViewerModern.icons.fit,
-				ViewerModern.res('fit', null, 'Fit'), function()
+				ViewerModern.res('fit', null, 'Fit'), mxUtils.bind(this, function()
 			{
-				graph.view.scaleAndTranslate(graph.initialViewState.scale,
-					graph.initialViewState.translate.x,
-					graph.initialViewState.translate.y);
-			}), false, always).elt;
+				this.toggleFit();
+			})), false, always).elt;
 		}
 		else if (token == 'layers')
 		{
@@ -1240,7 +1254,7 @@ ViewerModern.prototype.createControls = function()
 		else if (token == 'language')
 		{
 			this.languageBtn = this.addMenuButton(this.createGroup(token), ViewerModern.icons.globe,
-				ViewerModern.res('diagramLanguage', null, 'Diagram Language'), this.createLanguageMenu,
+				ViewerModern.res('diagramLanguage', null, 'Diagram language'), this.createLanguageMenu,
 				mxUtils.bind(this, function()
 			{
 				return viewer.getTranslationsMode() != 'off' && (this.languages.length > 0 ||
@@ -1414,8 +1428,14 @@ ViewerModern.prototype.edit = function()
 		var index = viewer.getShownPage();
 		var pageId = (index >= 0 && viewer.diagrams.length > 1) ?
 			viewer.diagrams[index].getAttribute('id') : null;
+		// The copy that the editor keeps in the session of its tab until the
+		// first change, so that it shows the diagram with the pop effect (see
+		// App.popInCells) and a refresh shows it with the pop again. The
+		// diagram is not in a URL, which the history of the browser keeps
+		// (Claude Code Review of the release PR #2529), except in a web app
+		// of the home screen of iOS (see Editor.editAsNew)
 		viewer.editor.editAsNew(viewer.xml, (config.title != null) ?
-			String(config.title) : null, null, pageId);
+			String(config.title) : null, null, pageId, 'pop', true);
 	}
 };
 
@@ -1657,9 +1677,9 @@ ViewerModern.prototype.update = function()
 				'Page {1} of {2}') + ': ' + this.getPageName(index);
 			this.pageBtn.setAttribute('title', label);
 			this.pageBtn.setAttribute('aria-label', label);
-			this.prevBtn.setAttribute('title', ViewerModern.res('previousPage', null, 'Previous Page') +
+			this.prevBtn.setAttribute('title', ViewerModern.res('previousPage', null, 'Previous page') +
 				': ' + this.getPageName(mxUtils.mod(index - 1, count)));
-			this.nextBtn.setAttribute('title', ViewerModern.res('nextPage', null, 'Next Page') +
+			this.nextBtn.setAttribute('title', ViewerModern.res('nextPage', null, 'Next page') +
 				': ' + this.getPageName(mxUtils.mod(index + 1, count)));
 		}
 	}
@@ -1676,7 +1696,48 @@ ViewerModern.prototype.update = function()
 		}
 	}
 
+	this.updateFitButton();
 	this.updateSeparators(this.compact);
+};
+
+/**
+ * Fit: toggles between actual size and the view of the diagram (the fit of
+ * the viewer, which Fit of the default toolbar restores) with a transition,
+ * as the Fit button of presentation mode: restores the view at 100 %, else
+ * zooms to 100 % (Graph.toggleActualSize).
+ */
+ViewerModern.prototype.toggleFit = function()
+{
+	var graph = this.graph;
+
+	graph.toggleActualSize(function()
+	{
+		graph.view.scaleAndTranslate(graph.initialViewState.scale,
+			graph.initialViewState.translate.x,
+			graph.initialViewState.translate.y);
+	});
+};
+
+/**
+ * Shows on Fit what its next click does: Fit at 100 %, else Actual Size
+ * (see toggleFit), also after a zoom by other means.
+ */
+ViewerModern.prototype.updateFitButton = function()
+{
+	if (this.fitBtn != null)
+	{
+		var fit = this.graph.isActualSize();
+		var title = (fit) ? ViewerModern.res('fit', null, 'Fit') :
+			ViewerModern.res('actualSize', null, 'Actual size');
+
+		if (this.fitBtn.getAttribute('title') != title)
+		{
+			this.fitBtn.setAttribute('title', title);
+			this.fitBtn.setAttribute('aria-label', title);
+			this.fitBtn.firstChild.style.setProperty('--sm-ic', 'url(\'' +
+				((fit) ? ViewerModern.icons.fit : ViewerModern.icons.actualSize) + '\')');
+		}
+	}
 };
 
 /**
@@ -1906,6 +1967,15 @@ ViewerModern.prototype.installListeners = function()
 	{
 		this.hidePopover();
 	}));
+
+	// Fit says what its next click does after every zoom
+	var updateFit = mxUtils.bind(this, function()
+	{
+		this.updateFitButton();
+	});
+
+	graph.view.addListener(mxEvent.SCALE, updateFit);
+	graph.view.addListener(mxEvent.SCALE_AND_TRANSLATE, updateFit);
 
 	// Layers and tags of the page, eg. after a change of the page
 	graph.getModel().addListener(mxEvent.CHANGE, mxUtils.bind(this, function(sender, evt)

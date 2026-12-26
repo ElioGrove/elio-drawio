@@ -94,6 +94,9 @@ EditorUi.initMinimalTheme = function()
 				ui.formatElt.classList.add('geFormatContainer');
 				var format = ui.createFormat(ui.formatElt);
 				format.init();
+
+				// Refreshed where the element is shown again (PanelHost.js)
+				ui.formatEltFormat = format;
 				ui.formatElt.style.border = 'none';
 				ui.formatElt.style.width = '240px';
 				ui.formatElt.style.borderLeftWidth = '1px';
@@ -137,6 +140,7 @@ EditorUi.initMinimalTheme = function()
 				ui.sidebarWindow.window.addListener(mxEvent.SHOW, mxUtils.bind(this, function()
 				{
 					ui.sidebarWindow.window.fit();
+					updateUsedShapes(ui);
 				}));
 	
 				ui.sidebarWindow.window.minimumSize = new mxRectangle(0, 0, 90, 90);
@@ -184,7 +188,21 @@ EditorUi.initMinimalTheme = function()
 			else
 			{
 				ui.diagramContainer.parentNode.appendChild(ui.sidebarElt);
+				updateUsedShapes(ui);
 			}
+		}
+	};
+
+	/**
+	 * Fills the library In This Diagram (UsedShapes.js) when the shapes are
+	 * shown, if it changed while they were hidden, as the theme has no split
+	 * of the editor whose changes update it.
+	 */
+	function updateUsedShapes(ui)
+	{
+		if (ui.usedShapesDirty && typeof ui.updateUsedShapes === 'function')
+		{
+			ui.updateUsedShapes();
 		}
 	};
 	
@@ -262,6 +280,20 @@ EditorUi.initMinimalTheme = function()
     // Overridden to toggle window instead
     EditorUi.prototype.toggleFormatPanel = function(visible)
     {
+        // A panel in the place of the Format window (Generate in the free
+        // column, see PanelHost.js) closes, which shows the window again if
+        // the panel hid it; the toggle shows the window if it was closed
+        if (visible == null && typeof this.isSidePanelInColumn === 'function' &&
+            this.isSidePanelInColumn())
+        {
+            this.hideSidePanel();
+
+            if (this.isFormatPanelVisible())
+            {
+                return;
+            }
+        }
+
         if (this.formatWindow != null)
         {
         	this.formatWindow.window.setVisible((visible != null) ?
@@ -430,6 +462,13 @@ EditorUi.initMinimalTheme = function()
 		}
 		
 		this.sidebar = this.createSidebar(this.sidebarContainer);
+
+		// The library In This Diagram goes into the sidebar of the theme,
+		// which replaces the one of the editor (UsedShapes.js)
+		if (typeof this.syncUsedShapes === 'function')
+		{
+			this.syncUsedShapes();
+		}
 		
 		if (urlParams['sidebar'] != '0' && (iw >= 1000 || urlParams['clibs'] != null || urlParams['libs'] != null ||
 			urlParams['search-shapes'] != null))
@@ -628,6 +667,17 @@ EditorUi.initMinimalTheme = function()
 		{
 			updateTabContainer.apply(this, arguments);
 			ui.tabContainer.appendChild(zoomElt);
+
+			// The zoom takes room from the tabs: the arrows and the tab of
+			// the current page entirely in view follow it (see Pages.js),
+			// and the tab that the focus went back to stays in view
+			ui.checkTabScrollerOverflow();
+
+			if (ui.currentPage != null)
+			{
+				ui.scrollToPage(ui.currentPage, true);
+				ui.scrollFocusedTabIntoView();
+			}
 		};
 
 		var insertImage = Editor.addBoxImage;

@@ -1012,6 +1012,10 @@ mxVertexHandler.prototype.rotateVertex = function(me)
 		this.currentAlpha = this.roundAngle(this.currentAlpha);
 	}
 
+	// The angle above starts at the handle, so it is negative past the point
+	// below the center or counterclockwise: the same turn between 0 and 360
+	// for the hint and the stored rotation
+	this.currentAlpha = mxUtils.normalizeAngle(this.currentAlpha);
 	this.selectionBorder.rotation = this.currentAlpha;
 	this.selectionBorder.redraw();
 					
@@ -1215,6 +1219,11 @@ mxVertexHandler.prototype.updateLivePreview = function(me)
 	this.state.width = this.bounds.width;
 	this.state.height = this.bounds.height;
 	
+	// The view places relative children at a point of the unscaled size, so
+	// they are drawn where the resize puts them (restored by setState below)
+	this.state.unscaledWidth = this.roundLength(this.bounds.width / scale);
+	this.state.unscaledHeight = this.roundLength(this.bounds.height / scale);
+
 	// Redraws cell and handles
 	var off = this.state.absoluteOffset;
 	off = new mxPoint(off.x, off.y);
@@ -1343,8 +1352,29 @@ mxVertexHandler.prototype.mouseUp = function(sender, me)
 			{
 				if (this.currentAlpha != null)
 				{
-					var delta = this.currentAlpha - (this.state.style[mxConstants.STYLE_ROTATION] || 0);
-					
+					// Against the same turn between 0 and 360 as currentAlpha, so that
+					// a negative angle of a file of before turned back to where it
+					// started (eg. 330 for -30) changes nothing. A rotation that is
+					// not a finite angle (eg. Infinity or 1e308 of a crafted file,
+					// drawn without a turn) counts as 0, as in rotateCell
+					var current = parseFloat(this.state.style[mxConstants.STYLE_ROTATION]);
+					var delta = this.currentAlpha - mxUtils.normalizeAngle(
+						(isFinite(mxUtils.toRadians(current))) ? current : 0);
+
+					// The children are turned by the shorter way (-30, not 330,
+					// for 30 degrees counterclockwise) as before currentAlpha was
+					// kept between 0 and 360: the sine and cosine of 330 differ
+					// from those of -30 in the last digits, which moved a child
+					// at x=30.5 to 30 instead of 31. Exact for |delta| < 360.
+					if (delta > 180)
+					{
+						delta -= 360;
+					}
+					else if (delta <= -180)
+					{
+						delta += 360;
+					}
+
 					if (delta != 0)
 					{
 						this.rotateCell(this.state.cell, delta);
@@ -1440,8 +1470,10 @@ mxVertexHandler.prototype.rotateCell = function(cell, angle, parent)
 		{
 			if (!model.isEdge(cell))
 			{
-				var style = this.graph.getCurrentCellStyle(cell);
-				var total = (style[mxConstants.STYLE_ROTATION] || 0) + angle;
+				// From 0 for a rotation that is not a finite angle (eg.
+				// Infinity or 1e308 of a crafted file, drawn without a turn)
+				var current = parseFloat(this.graph.getCurrentCellStyle(cell)[mxConstants.STYLE_ROTATION]);
+				var total = mxUtils.normalizeAngle(((isFinite(mxUtils.toRadians(current))) ? current : 0) + angle);
 				this.graph.setCellStyles(mxConstants.STYLE_ROTATION, total, [cell]);
 			}
 			

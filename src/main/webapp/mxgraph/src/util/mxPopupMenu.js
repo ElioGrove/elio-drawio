@@ -93,6 +93,7 @@ mxPopupMenu.prototype.itemCount = 0;
  * Variable: autoExpand
  * 
  * Specifies if submenus should be expanded on mouseover. Default is false.
+ * <isAutoExpand> can override this per row and event.
  */
 mxPopupMenu.prototype.autoExpand = false;
 
@@ -176,6 +177,22 @@ mxPopupMenu.prototype.isEnabled = function()
 mxPopupMenu.prototype.setEnabled = function(enabled)
 {
 	this.enabled = enabled;
+};
+
+/**
+ * Function: isAutoExpand
+ * 
+ * Returns true if the submenu of the given row is shown when the mouse
+ * moves over it. This implementation returns <autoExpand>.
+ * 
+ * Parameters:
+ * 
+ * evt - Mouse event of the move.
+ * row - Item with the submenu, returned by <addItem>.
+ */
+mxPopupMenu.prototype.isAutoExpand = function(evt, row)
+{
+	return this.autoExpand;
 };
 
 /**
@@ -371,7 +388,7 @@ mxPopupMenu.prototype.addItem = function(title, image, funct, parent, iconCls, e
 						this.hideSubmenu(parent);
 					}
 					
-					if (this.autoExpand && tr.div != null)
+					if (tr.div != null && this.isAutoExpand(evt, tr))
 					{
 						this.showSubmenu(parent, tr);
 						parent.activeRow = tr;
@@ -447,7 +464,7 @@ mxPopupMenu.prototype.addItem = function(title, image, funct, parent, iconCls, e
 };
 
 /**
- * Adds a checkmark to the given menuitem.
+ * Adds a checkmark to the given menuitem and returns its image.
  */
 mxPopupMenu.prototype.addCheckmark = function(item, icon)
 {
@@ -456,6 +473,8 @@ mxPopupMenu.prototype.addCheckmark = function(item, icon)
 	var img = this.addImage(item.firstChild.nextSibling, icon);
 	img.style.marginTop = '-2px';
 	img.style.left = '6px';
+
+	return img;
 };
 
 /**
@@ -1104,7 +1123,19 @@ mxPopupMenu.prototype.keyDown = function(evt, row)
 			if (row.activate != null)
 			{
 				var focus = (this.actionFocus != null) ? this.actionFocus : this.returnFocus;
-				row.activate(evt);
+
+				// The control that gets the focus after the action, eg. for a dialog
+				// that the action shows (see mxPopupMenu.activationFocus)
+				mxPopupMenu.activationFocus = focus;
+
+				try
+				{
+					row.activate(evt);
+				}
+				finally
+				{
+					mxPopupMenu.activationFocus = null;
+				}
 
 				// Restores the focus unless the action moved it, eg. into a dialog
 				if (document.activeElement == null || document.activeElement == document.body)
@@ -1155,6 +1186,15 @@ mxPopupMenu.prototype.keyDown = function(evt, row)
 
 	return handled;
 };
+
+/**
+ * Variable: activationFocus
+ *
+ * The element that gets the focus after the item that is activated with the
+ * keyboard runs its function (actionFocus or returnFocus of its menu), only
+ * while it runs, eg. so that a dialog that it shows returns the focus there.
+ */
+mxPopupMenu.activationFocus = null;
 
 /**
  * Function: restoreFocus

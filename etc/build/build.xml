@@ -126,7 +126,7 @@ OUTPUT FILES (in src/main/webapp/js/):
 	  - js/orgchart.min.js      : Org chart layout library
 	============================================================================
 	-->
-	<target name="extensions">
+	<target name="extensions" depends="release-check">
 		<delete file="${war.dir}/js/extensions.min.js"/>
 
 		<jscomp warning="${jscomp.warning}" compilationLevel="simple" debug="false" forceRecompile="true" output="${war.dir}/js/extensions.min.js">
@@ -207,6 +207,50 @@ OUTPUT FILES (in src/main/webapp/js/):
     	</concat>
 		<delete file="${basedir}/.tmpelk.js"/>
 		<delete file="${basedir}/.tmplibavoid.js"/>
+
+		<!-- The release check in front of extensions.min.js (release-check.js):
+		     a start with a cached app.min.js of another release still runs it,
+		     as it waits for it, and asks the network again for the older of the
+		     two files. The header is a line of its own, so the line numbers of
+		     stack traces are one more than in the compiled file. The VSDX export of build.xml
+		     and the bundles that include this one (atlas.min.js, the desktop
+		     bundle) come after it, with app.min.js of the same release. -->
+		<!-- Without a line break at the end, which would end the string of the
+		     release in the header (this target runs first, so this is the
+		     value of the property for the whole build) -->
+		<loadfile property="version" srcFile="../../VERSION">
+			<filterchain>
+				<striplinebreaks/>
+			</filterchain>
+		</loadfile>
+		<move file="${war.dir}/js/extensions.min.js" tofile="${basedir}/.tmpextensions.js" overwrite="true"/>
+		<concat destfile="${war.dir}/js/extensions.min.js" fixlastline="yes" append="no">
+			<header>;${release.check}('${version}');</header>
+			<filelist dir="${basedir}" files=".tmpextensions.js"/>
+		</concat>
+		<delete file="${basedir}/.tmpextensions.js"/>
+	</target>
+
+	<!--
+	============================================================================
+	TARGET: release-check
+	============================================================================
+	Loads etc/build/release-check.js without its comments, indents and line
+	breaks into the property release.check, which the extensions and app
+	targets write in front of extensions.min.js and fusion.min.js.
+	============================================================================
+	-->
+	<target name="release-check">
+		<loadfile property="release.check" srcFile="${basedir}/release-check.js">
+			<filterchain>
+				<stripjavacomments/>
+				<tokenfilter>
+					<trim/>
+					<ignoreblank/>
+				</tokenfilter>
+				<striplinebreaks/>
+			</filterchain>
+		</loadfile>
 	</target>
 
 	<!--
@@ -216,7 +260,8 @@ OUTPUT FILES (in src/main/webapp/js/):
 	Main compilation target - builds all core application JavaScript.
 	
 	PROCESS:
-	  1. Creates runtime config (proxy URLs, base paths)
+	  1. Compiles the prelude of the viewer bundles (URLs and paths of the files
+	     the viewer loads, js/diagramly/ViewerPrelude.js)
 	  2. Generates Graph-Stylesheet.js from styles/default.xml
 	  3. Generates Graph-Resources.js from resources/dia.txt
 	  4. Compiles grapheditor components (Editor, Sidebar, Graph, etc.)
@@ -243,20 +288,6 @@ OUTPUT FILES (in src/main/webapp/js/):
 	============================================================================
 	-->
 	<target name="app" depends="merge, extensions">
-		<!-- Step 1: Create runtime configuration -->
-		<delete file="${basedir}/.tmp0.js"/>
-		<echo file="${basedir}/.tmp0.js">
-			window.PROXY_URL = window.PROXY_URL || 'https://viewer.diagrams.net/proxy';
-			window.STYLE_PATH = window.STYLE_PATH || 'https://viewer.diagrams.net/styles';
-			window.SHAPES_PATH = window.SHAPES_PATH || 'https://viewer.diagrams.net/shapes';
-			window.STENCIL_PATH = window.STENCIL_PATH || 'https://viewer.diagrams.net/stencils';
-			window.DRAW_MATH_URL = window.DRAW_MATH_URL || 'https://viewer.diagrams.net/math4/es5';
-			window.GRAPH_IMAGE_PATH  = window.GRAPH_IMAGE_PATH || 'https://viewer.diagrams.net/img';
-			window.mxImageBasePath = window.mxImageBasePath || 'https://viewer.diagrams.net/mxgraph/images';
-			window.mxBasePath = window.mxBasePath || 'https://viewer.diagrams.net/mxgraph/';
-			window.mxLoadStylesheets = window.mxLoadStylesheets || false;
-		</echo>
-
 		<!-- Step 2: Generate Graph-Stylesheet.js from default.xml -->
 		<delete file="${basedir}/.tmp1.js"/>
 		<copy file="${war.dir}/styles/default.xml" tofile="${basedir}/.tmp1.xml" overwrite="true"/>
@@ -293,6 +324,7 @@ OUTPUT FILES (in src/main/webapp/js/):
 				<file name="Sidebar.js" />
 				<file name="Graph.js" />
 				<file name="InlineToolbar.js" />
+				<file name="InlineToolbarLook.js" />
 				<file name="Format.js" />
 				<file name="Shapes.js" />
 				<file name="Actions.js" />
@@ -335,6 +367,7 @@ OUTPUT FILES (in src/main/webapp/js/):
 				<file name="Sidebar-CiscoSafe.js" />
 				<file name="Sidebar-Citrix.js" />
 				<file name="Sidebar-Citrix2.js" />
+				<file name="Sidebar-Cloudflare.js" />
 				<file name="Sidebar-Cumulus.js" />
 				<file name="Sidebar-DFD.js" />
 				<file name="Sidebar-Dynamics365.js" />
@@ -397,10 +430,11 @@ OUTPUT FILES (in src/main/webapp/js/):
 			</sources>
 		</jscomp>
 
-		<!-- Minify config snippet -->
+		<!-- Step 1: The prelude of the viewer bundles, before mxClient.js and Init.js
+			read the URLs and paths it sets (see js/diagramly/ViewerPrelude.js) -->
 		<jscomp warning="${jscomp.warning}" compilationLevel="simple" forceRecompile="true" debug="false" output="${basedir}/.tmp0.min.js">
-			<sources dir="${basedir}">
-				<file name=".tmp0.js"/>
+			<sources dir="${war.dir}/js/diagramly">
+				<file name="ViewerPrelude.js"/>
 			</sources>
 		</jscomp>
 		
@@ -545,7 +579,34 @@ OUTPUT FILES (in src/main/webapp/js/):
 				<file name="App.js" />
 				<file name="Menus.js" />
 				<file name="LayoutPicker.js" />
+				<file name="UsedShapes.js" />
+				<file name="PanelHost.js" />
+				<file name="TouchSupport.js" />
+				<file name="PreviewDialog.js" />
+				<file name="TemplateBrowser.js" />
+				<file name="StartScreen.js" />
+				<file name="EditStyle.js" />
+				<file name="CodeField.js" />
+				<file name="CodeDialogs.js" />
+				<file name="EmbedLayout.js" />
+				<file name="MessageTemplate.js" />
+				<file name="AuthLayout.js" />
+				<file name="FormTemplate.js" />
+				<file name="DataSourcesLayout.js" />
+				<file name="LayoutForms.js" />
+				<file name="LayoutCode.js" />
+				<file name="CodeExamples.js" />
+				<file name="ShortcutsSheet.js" />
+				<file name="DraftLayout.js" />
+				<file name="StorageBrowser.js" />
+				<file name="TextOutlineLayout.js" />
+				<file name="LibraryLayout.js" />
+				<file name="SettingsLayouts.js" />
+				<file name="PropertiesLayout.js" />
+				<file name="RulesLayout.js" />
 				<file name="Pages.js" />
+				<file name="PageOverview.js" />
+				<file name="UndoToast.js" />
 				<file name="Trees.js" />
 				<file name="ForceExplorer.js" />
 				<file name="SpringHandle.js" />
@@ -656,7 +717,34 @@ OUTPUT FILES (in src/main/webapp/js/):
 				<file name="App.js" />
 				<file name="Menus.js" />
 				<file name="LayoutPicker.js" />
+				<file name="UsedShapes.js" />
+				<file name="PanelHost.js" />
+				<file name="TouchSupport.js" />
+				<file name="PreviewDialog.js" />
+				<file name="TemplateBrowser.js" />
+				<file name="StartScreen.js" />
+				<file name="EditStyle.js" />
+				<file name="CodeField.js" />
+				<file name="CodeDialogs.js" />
+				<file name="EmbedLayout.js" />
+				<file name="MessageTemplate.js" />
+				<file name="AuthLayout.js" />
+				<file name="FormTemplate.js" />
+				<file name="DataSourcesLayout.js" />
+				<file name="LayoutForms.js" />
+				<file name="LayoutCode.js" />
+				<file name="CodeExamples.js" />
+				<file name="ShortcutsSheet.js" />
+				<file name="DraftLayout.js" />
+				<file name="StorageBrowser.js" />
+				<file name="TextOutlineLayout.js" />
+				<file name="LibraryLayout.js" />
+				<file name="SettingsLayouts.js" />
+				<file name="PropertiesLayout.js" />
+				<file name="RulesLayout.js" />
 				<file name="Pages.js" />
+				<file name="PageOverview.js" />
+				<file name="UndoToast.js" />
 				<file name="Trees.js" />
 				<file name="ForceExplorer.js" />
 				<file name="SpringHandle.js" />
@@ -742,19 +830,37 @@ OUTPUT FILES (in src/main/webapp/js/):
 				<file name="SimpleMarkup.js" />
 				<file name="SimplePages.js" />
 				<file name="SimpleMenus.js" />
-				<file name="SimpleWording.js" />
 				<file name="SimpleHelp.js" />
 				<file name="SimpleGenerate.js" />
 				<file name="SimpleShapeLibraries.js" />
 				<file name="SimpleUsedShapes.js" />
-				<file name="SimpleInlineToolbar.js" />
 				<file name="SimpleTidy.js" />
+				<file name="SimpleTables.js" />
 			</sources>
 		</jscomp>
 
 		<!-- The release of the scripts, which must equal EditorUi.VERSION of
 		     app.min.js (SimpleUi.scriptsVersion, SimpleUi.isScriptsVersion) -->
 		<replace if:set="fusion.sources" file="${war.dir}/js/fusion.min.js" token="@DRAWIO-VERSION@" value="${version}"/>
+
+		<!-- The scripts run only with app.min.js of their release: the release
+		     check (release-check.js) is the condition of a block around them, so
+		     that with a cached app.min.js of another release none of them runs
+		     (they stopped half way with "StorageBrowser is not defined" after
+		     they had replaced methods of the old app), the app falls back as for
+		     a failed load (SimpleUi.scriptsLoaded stays false) and the older of
+		     the two files is asked for again. The sources have no declarations
+		     that a block would change (no function, let, const or class at the
+		     top and no "use strict", see the test fusion-bundle-release). The header
+		     is a line of its own, so the line numbers of stack traces are one
+		     more than in the compiled file. -->
+		<move if:set="fusion.sources" file="${war.dir}/js/fusion.min.js" tofile="${basedir}/.tmpfusion.js" overwrite="true"/>
+		<concat if:set="fusion.sources" destfile="${war.dir}/js/fusion.min.js" fixlastline="yes" append="no">
+			<header>if(${release.check}('${version}')){</header>
+			<filelist dir="${basedir}" files=".tmpfusion.js"/>
+			<footer>}&#10;</footer>
+		</concat>
+		<delete if:set="fusion.sources" file="${basedir}/.tmpfusion.js"/>
 
 		<!-- styles/fusion.min.css: styles/fusion.css without its comments, blank
 		     lines and indents, which the sessions of the theme load outside
@@ -766,6 +872,13 @@ OUTPUT FILES (in src/main/webapp/js/):
 		<replaceregexp if:set="fusion.sources" file="${war.dir}/styles/fusion.min.css" match="^[ \t]+" flags="gm" replace=""/>
 		<replaceregexp if:set="fusion.sources" file="${war.dir}/styles/fusion.min.css" match="[ \t]+$" flags="gm" replace=""/>
 		<replaceregexp if:set="fusion.sources" file="${war.dir}/styles/fusion.min.css" match="(\r?\n)\s*\n" flags="g" replace="\1"/>
+
+		<!-- The release of the stylesheet, which must equal EditorUi.VERSION of
+		     app.min.js (the custom property fusion-css-version of the rule
+		     .geSmCssVersion, SimpleUi.isCssVersion), so that a page never runs
+		     the scripts of one release with the stylesheet of another; no two
+		     hyphens in a row in a comment, which XML forbids -->
+		<replace if:set="fusion.sources" file="${war.dir}/styles/fusion.min.css" token="@DRAWIO-VERSION@" value="${version}"/>
 
 		<!-- Final cleanup -->
 		<delete file="${basedir}/Graph-Stylesheet.js"/>
@@ -879,32 +992,6 @@ OUTPUT FILES (in src/main/webapp/js/):
 		<delete file="${war.dir}/js/atlas.min.js"/>
 	</target>
 
-	<!-- ======================================================================
-	     JAVA COMPILATION & WAR PACKAGING
-	     ====================================================================== -->
-
-	<path id="javac.class.path">
-		<fileset dir="${war.dir}/WEB-INF/lib" />
-	</path>
-
-	<!--
-	============================================================================
-	TARGET: javac
-	============================================================================
-	Compiles Java servlet classes.
-	
-	OUTPUTS:
-	  - Compiled .class files in ${javac.dir}
-	============================================================================
-	-->
-	<target name="javac" description="Java compilation">
-		<mkdir dir="${javac.dir}"/>
-		<javac includeantruntime="false" srcdir="${src.dir}" destdir="${javac.dir}">
-			<classpath refid="javac.class.path" />
-		</javac>
-		<copy todir="${javac.dir}" file="${src.dir}/log4j.properties" />
-	</target>
-
 	<!--
 	============================================================================
 	TARGET: clean
@@ -913,25 +1000,9 @@ OUTPUT FILES (in src/main/webapp/js/):
 	============================================================================
 	-->
 	<target name="clean" description="Cleans build directories">
-		<delete dir="${javac.dir}"/>
 		<delete dir="${build.dir}"/>
 		<delete file="${basedir}/base.min.js"/>
 		<delete file="${basedir}/base-viewer.min.js"/>
-	</target>
-	
-	<!--
-	============================================================================
-	TARGET: war (depends on app, javac)
-	============================================================================
-	Creates a deployable WAR file.
-	
-	OUTPUTS:
-	  - ${build.dir}/${war.name} : WAR archive
-	============================================================================
-	-->
-	<target name="war" depends="app, javac" description="Create the stand-alone war file">
-		<zip destfile="${build.dir}/${war.name}" basedir="${war.dir}" >
-		</zip>
 	</target>
 
 </project>

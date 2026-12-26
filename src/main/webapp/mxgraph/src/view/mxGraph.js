@@ -1668,11 +1668,15 @@ mxGraph.prototype.init = function(container)
 	// Updates the size of the container for the current graph
 	this.sizeDidChange();
 	
-	// Hides tooltips and resets tooltip timer if mouse leaves container
+	// Hides tooltips and resets tooltip timer if mouse leaves container,
+	// except if it moves onto the tooltip or onto a node inside of it (eg.
+	// a link). Markup of the tooltip that is placed outside of its box (eg.
+	// with position:fixed) does not keep it.
 	mxEvent.addListener(container, 'mouseleave', mxUtils.bind(this, function(evt)
 	{
 		if (this.tooltipHandler != null && this.tooltipHandler.div != null &&
-			this.tooltipHandler.div != evt.relatedTarget)
+			(!mxUtils.isAncestorNode(this.tooltipHandler.div, evt.relatedTarget) ||
+			!this.tooltipHandler.isInTooltip(mxEvent.getClientX(evt), mxEvent.getClientY(evt))))
 		{
 			this.tooltipHandler.hide();
 		}
@@ -3467,16 +3471,50 @@ mxGraph.prototype.getCellStyle = function(cell, resolve)
 };
 
 /**
+ * Variable: maxColorDepth
+ *
+ * Maximum depth of the functions and blocks in the colors of cell styles.
+ * Browsers stop responding when they compute deeply nested CSS values (Chrome
+ * at about 20,000 levels), so deeper colors are removed from the style (see
+ * <postProcessCellStyle>). Default is 100.
+ */
+mxGraph.prototype.maxColorDepth = 100;
+
+/**
+ * Variable: colorStyleKeyRegex
+ *
+ * Matches the keys of cell styles whose values are colors, which end in color,
+ * background, border, fill, stroke or gradient, also with a number, eg.
+ * fillColor, fillColor2, imageBackground, imageBorder, checkedFill,
+ * fieldStroke or barGradient.
+ */
+mxGraph.prototype.colorStyleKeyRegex = /(color|background|border|fill|stroke|gradient)\d*$/i;
+
+/**
  * Function: postProcessCellStyle
  * 
  * Tries to resolve the value for the image style in the image bundles and
  * turns short data URIs as defined in mxImageBundle to data URIs as
- * defined in RFC 2397 of the IETF.
+ * defined in RFC 2397 of the IETF. Removes colors that are nested deeper
+ * than <maxColorDepth>.
  */
 mxGraph.prototype.postProcessCellStyle = function(cell, style)
 {
 	if (style != null)
 	{
+		for (var name in style)
+		{
+			var value = style[name];
+
+			// Values up to the maximum length cannot be nested deeper
+			if (typeof value === 'string' && value.length > this.maxColorDepth &&
+				this.colorStyleKeyRegex.test(name) &&
+				mxUtils.isNestedDeeper(value, this.maxColorDepth))
+			{
+				delete style[name];
+			}
+		}
+
 		var key = style[mxConstants.STYLE_IMAGE];
 		var image = this.getImageFromBundles(key);
 
@@ -7542,12 +7580,16 @@ mxGraph.prototype.getConnectionPoint = function(vertex, constraint, round)
 		// General shape rotation
 		var r2 = vertex.style[mxConstants.STYLE_ROTATION] || 0;
 		
-		if (r2 != 0 && point != null)
+		// A rotation that is not a finite angle (eg. abc or Infinity of a
+		// crafted file, drawn without a turn) counts as none (see
+		// mxGraphView.getFloatingTerminalPoint)
+		var rad = mxUtils.toRadians(r2);
+
+		if (r2 != 0 && point != null && isFinite(rad))
 		{
-	        var rad = mxUtils.toRadians(r2);
 	        var cos = Math.cos(rad);
 	        var sin = Math.sin(rad);
-			
+
 	        point = mxUtils.getRotatedPoint(point, cos, sin, cx);
 		}
 	}

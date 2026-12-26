@@ -330,18 +330,24 @@ EditorUi.prototype.addPageSetupOptions = function(parent, styleLabel, styleConte
 
 		var label = document.createElement('span');
 		label.className = 'geDialogFormLabel';
-		mxUtils.write(label, mxResources.get('altText', null, 'Alt Text') + ':');
+		mxUtils.write(label, mxResources.get('altText', null, 'Alt text') + ':');
 		row.appendChild(styleLabel(label));
 
 		var initialAlt = page.getAlt() || '';
 		var input = document.createElement('textarea');
 		input.setAttribute('rows', '2');
-		input.setAttribute('aria-label', mxResources.get('altText', null, 'Alt Text'));
+		input.setAttribute('aria-label', mxResources.get('altText', null, 'Alt text'));
 		input.style.fontFamily = 'inherit';
 		input.style.resize = 'vertical';
 		input.value = initialAlt;
 		row.appendChild(styleContent(input));
 		parent.appendChild(row);
+
+		// Its info button with the link to the docs (PreviewDialog.js)
+		if (this.addPageAltInfo != null)
+		{
+			this.addPageAltInfo(label, input);
+		}
 
 		// Applies the text alternative if it was changed in the dialog, so that
 		// a change of a collaborator is kept (whitespace only removes it)
@@ -509,27 +515,33 @@ SelectPage.prototype.execute = function()
 		var page = this.ui.currentPage;
 		var editor = this.ui.editor;
 		var graph = editor.graph;
-		
-		if (page.isDiagramModified())
-		{
-			page.setDiagramModified(false);
 
-			// Updates cached diagram data
-			EditorUi.removeChildNodes(page.node);
-			page.node.appendChild(editor.getGraphXml(true));
+		// The current page is null after setFileData threw for data that is
+		// not a diagram (eg. a failed load in embed mode) and a merge made
+		// the pages again: there is no state of a page to save
+		if (page != null)
+		{
+			if (page.isDiagramModified())
+			{
+				page.setDiagramModified(false);
+
+				// Updates cached diagram data
+				EditorUi.removeChildNodes(page.node);
+				page.node.appendChild(editor.getGraphXml(true));
+			}
+
+			page.viewState = graph.getViewState();
+			page.root = graph.model.root;
+
+			if (page.model != null)
+			{
+				// Updates internal structures of offpage model
+				page.model.rootChanged(page.root);
+			}
 		}
 
-		page.viewState = graph.getViewState();
-		page.root = graph.model.root;
-		
-		if (page.model != null)
-		{
-			// Updates internal structures of offpage model
-			page.model.rootChanged(page.root);
-		}
-		
 		// Removes the previous cells and clears selection
-		graph.view.clear(page.root, true);
+		graph.view.clear((page != null) ? page.root : graph.model.root, true);
 		graph.clearSelection();
 			
 		// Switches the current page
@@ -966,7 +978,11 @@ ReplaceDiagram.prototype.execute = function()
 EditorUi.prototype.tabContainerVisible = true;
 
 /**
- * Returns the index of the selected page.
+ * Shows or hides the tabs of the pages (View > Page Tabs, … › Pages › Page
+ * tabs in Fusion, stored in the settings if remember is true) and fires
+ * tabContainerVisibleChanged, which the toolbars follow (the Pages button of
+ * Simple in SimpleClassic.js, the squares of the top bar of Fusion in
+ * SimpleModern.js).
  */
 EditorUi.prototype.setTabContainerVisible = function(visible, remember)
 {
@@ -978,10 +994,12 @@ EditorUi.prototype.setTabContainerVisible = function(visible, remember)
 	
 	this.tabContainerVisible = visible;
 	this.updateTabContainer();
+	this.fireEvent(new mxEventObject('tabContainerVisibleChanged'));
 };
 
 /**
- * Returns the index of the selected page.
+ * Returns true if the tabs of the pages are visible (Page Tabs), in every
+ * theme, Fusion too since 17 December 2026.
  */
 EditorUi.prototype.isTabContainerVisible = function()
 {
@@ -1233,7 +1251,7 @@ EditorUi.prototype.createPageGraph = function(page, index)
 		temp.pageScale = state.pageScale;
 		temp.mathEnabled = state.mathEnabled;
 		temp.shadowVisible = state.shadowVisible;
-		temp.background = state.background;
+		temp.background = Graph.parseBackground(state.background);
 		temp.backgroundImage = img;
 		temp.gridSize = Graph.parseGridSize(state.gridSize);
 		temp.hiddenTags = state.hiddenTags || [];
@@ -1241,6 +1259,10 @@ EditorUi.prototype.createPageGraph = function(page, index)
 			state.backgroundGradientDirection);
 		temp.setMeasureScale(state.measureScale);
 		temp.setAdaptiveColors(state.adaptiveColors);
+
+		// The fonts of the file in the page (getCustomFonts), which are
+		// only read here and not added to the document (see addExtFont)
+		temp.extFonts = state.extFonts;
 	}
 
 	// Resolves the other placeholders like in the current page
@@ -1523,7 +1545,7 @@ EditorUi.prototype.initPages = function()
 
 		var resizeHandler = mxUtils.bind(this, function()
 		{
-			this.checkTabScrollerOverflow();
+			this.tabContainerResized();
 		});
 
 		mxEvent.addListener(window, 'resize', resizeHandler);
@@ -1541,9 +1563,12 @@ EditorUi.prototype.initPages = function()
 };
 
 /**
- * Adds the listener for automatically saving the diagram for local changes.
+ * Scrolls the page tabs so that the tab of the given page is entirely in
+ * view, with as little scrolling as possible, or the tab of the current page
+ * if no page is given, in the middle of the tabs, if the page is not the one
+ * of the last call or force is true. Smooth animates the scroll.
  */
-EditorUi.prototype.scrollToPage = function(page, force)
+EditorUi.prototype.scrollToPage = function(page, force, smooth)
 {
 	var index = (page != null) ? this.getPageIndex(page) :
 		this.getSelectedPageIndex();
@@ -1558,11 +1583,119 @@ EditorUi.prototype.scrollToPage = function(page, force)
 	if (tab != null && this.tabScroller != null &&
 		(scrollPage != this.lastScrollPage || force))
 	{
-		tab.scrollIntoView({block: 'nearest', inline: (page != null) ?
-			'nearest' : 'center'});
+		// The active tab is wider (bold, menu button) before it is measured
 		tab.classList.add('geActivePage');
+		this.scrollTabIntoView(tab, page == null, smooth);
 		this.lastScrollPage = scrollPage;
 		this.btKnownTabScroll = this.tabScroller.scrollLeft;
+	}
+};
+
+/**
+ * Scrolls the page tabs so that the given tab is entirely inside their
+ * visible part, between the scroll arrows and the other controls of the
+ * bar, in its middle if center is true and the tabs allow it. Only the
+ * scroller of the tabs moves: scrollIntoView also scrolled the bar, which
+ * clips its overflow. Fractions of pixels are rounded outwards, so no part
+ * of a pixel of the tab is cut off. Hidden tabs are ignored.
+ */
+EditorUi.prototype.scrollTabIntoView = function(tab, center, smooth)
+{
+	var scroller = this.tabScroller;
+
+	if (tab != null && scroller != null && tab.parentNode == scroller)
+	{
+		var tb = tab.getBoundingClientRect();
+		var sb = scroller.getBoundingClientRect();
+		var left = sb.left + scroller.clientLeft;
+		var right = left + scroller.clientWidth;
+		var dx = 0;
+
+		if (tb.width == 0 || scroller.clientWidth == 0)
+		{
+			return;
+		}
+		else if (center && tb.width <= scroller.clientWidth)
+		{
+			dx = Math.round((tb.left + tb.right - left - right) / 2);
+		}
+		else if (tb.left < left || tb.width > scroller.clientWidth)
+		{
+			dx = Math.floor(tb.left - left);
+		}
+		else if (tb.right > right)
+		{
+			dx = Math.ceil(tb.right - right);
+		}
+
+		if (dx != 0)
+		{
+			if (smooth && typeof scroller.scrollTo === 'function')
+			{
+				scroller.scrollTo({left: scroller.scrollLeft + dx, behavior: 'smooth'});
+			}
+			else
+			{
+				scroller.scrollLeft += dx;
+			}
+		}
+	}
+};
+
+/**
+ * Scrolls the tab that has the focus or holds the control with the focus
+ * (its name, its menu button) entirely into view, with as little scrolling
+ * as possible, after the tab of the current page was scrolled into view:
+ * both tabs are in view where they fit in the visible part of the tabs, and
+ * where they do not, the focus stays visible, as the next key goes to it
+ * (the scroller of the tabs clipped a focused tab far from the current page
+ * and its ring; Codex's review of #1626).
+ */
+EditorUi.prototype.scrollFocusedTabIntoView = function()
+{
+	var scroller = this.tabScroller;
+	var elt = document.activeElement;
+
+	if (scroller != null && elt != null && elt != scroller &&
+		mxUtils.isAncestorNode(scroller, elt))
+	{
+		while (elt.parentNode != scroller)
+		{
+			elt = elt.parentNode;
+		}
+
+		this.scrollTabIntoView(elt);
+	}
+};
+
+/**
+ * Updates the scroll arrows after the size of the page tabs changed (the
+ * window, the bar) and scrolls the tab of the current page entirely into
+ * view, and then the tab with the focus (scrollFocusedTabIntoView). While a
+ * field in a tab has the focus (a page renamed in its tab in Fusion, which
+ * may not be the current page) the scroll waits for the end of the field
+ * (tabScrollPending, see startSimplePageRename); other fields of the bar
+ * (the zoom of Minimal) do not stop it.
+ */
+EditorUi.prototype.tabContainerResized = function()
+{
+	this.checkTabScrollerOverflow();
+	var active = document.activeElement;
+
+	if (this.tabScroller != null && active != null && active.nodeName == 'INPUT' &&
+		mxUtils.isAncestorNode(this.tabScroller, active))
+	{
+		this.tabScrollPending = true;
+	}
+	else
+	{
+		this.tabScrollPending = false;
+
+		if (this.tabContainer != null && this.currentPage != null)
+		{
+			this.scrollToPage(this.currentPage, true);
+			this.scrollFocusedTabIntoView();
+		}
 	}
 };
 
@@ -1639,7 +1772,7 @@ Graph.prototype.createViewState = function(node)
 			fold != '0' : Graph.prototype.defaultFoldingEnabled; })(),
 		shadowVisible: node.getAttribute('shadow') == '1',
 		pageVisible: (this.isLightboxView()) ? false : ((pv != null) ? (pv != '0') : this.defaultPageVisible),
-		background: (bg != null && bg.length > 0) ? bg : null,
+		background: Graph.parseBackground(bg),
 		backgroundGradient: gradient.color,
 		backgroundGradientDirection: gradient.direction,
 		backgroundImage: bgImg,
@@ -1818,7 +1951,7 @@ Graph.prototype.setViewState = function(state, removeOldExtFonts)
 		this.setShadowVisible(state.shadowVisible, false);
 		this.scrollbars = state.scrollbars;
 		this.pageVisible = !this.isViewer() && (urlParams['pv'] != null ? urlParams['pv'] != '0' : state.pageVisible);
-		this.background = state.background;
+		this.background = Graph.parseBackground(state.background);
 		this.setBackgroundGradient(state.backgroundGradient,
 			state.backgroundGradientDirection);
 		this.pageScale = state.pageScale;
@@ -2581,7 +2714,9 @@ EditorUi.prototype.initDiagramNode = function(page, node)
 };
 
 /**
- * Duplicates the given page.
+ * Duplicates the given pages. Null entries, which stand for pages whose data
+ * cannot be decoded in the shadow pages of a file (see getPagesForNode), are
+ * skipped, as in diffPages and getHashValueForPages.
  */
 EditorUi.prototype.clonePages = function(pages, lazy)
 {
@@ -2590,6 +2725,11 @@ EditorUi.prototype.clonePages = function(pages, lazy)
 	
 	for (var i = 0; i < pages.length; i++)
 	{
+		if (pages[i] == null)
+		{
+			continue;
+		}
+
 		try
 		{
 			result.push(this.clonePage(pages[i], lazy));
@@ -2656,18 +2796,56 @@ EditorUi.prototype.clonePage = function(page, lazy)
 };
 
 /**
- * Renames the given page using a dialog.
+ * Returns the given name as a field of one line shows it: an input drops
+ * the line breaks of its value (a name with &#10; in the file), so a name
+ * confirmed in a dialog without an edit is compared with this text, never
+ * with the name itself, which renamed the page or the group and added an
+ * edit (Claude's review of #1680, see startSimpleRename).
  */
-EditorUi.prototype.renamePage = function(page)
+EditorUi.getNameFieldText = function(name)
+{
+	return (name != null) ? String(name).replace(/[\r\n]/g, '') : '';
+};
+
+/**
+ * Returns true if the given text confirmed in the dialog of Rename is a new
+ * name for the given name, where shown is the text that the dialog showed
+ * when it opened: a text other than the name, but the name without its line
+ * breaks (getNameFieldText) confirmed without an edit, ie. while the dialog
+ * showed the name. That text typed in place of another one (a new name typed
+ * in a tab that goes on in the dialog) is new, so the name loses its line
+ * breaks (Codex's review of #1689).
+ */
+EditorUi.isNewFieldName = function(text, name, shown)
+{
+	return text != null && text.length > 0 && text != name &&
+		!(text == EditorUi.getNameFieldText(name) &&
+		EditorUi.getNameFieldText(shown) == text);
+};
+
+/**
+ * Renames the given page using a dialog. Value is the text of its field
+ * (default the name of the page), eg. the text typed in a field in place
+ * that goes on in the dialog (SimplePages.js). The dialog renames with the
+ * checks of the field in place: a new name of a page that is still in the
+ * file, which can be read-only now or have lost the page to a remote change
+ * while the dialog showed (Codex's review of #1656). The name is new if it
+ * is not the name as the field shows it (getNameFieldText) confirmed while
+ * the dialog showed it (isNewFieldName): the text typed in a field in place
+ * is a new name, and so is the name without its line breaks typed over it.
+ */
+EditorUi.prototype.renamePage = function(page, value)
 {
 	var graph = this.editor.graph;
 
 	if (graph.isEnabled())
 	{
-		var dlg = new FilenameDialog(this, page.getName(), mxResources.get('rename'),
+		var shown = (value != null) ? value : page.getName();
+		var dlg = new FilenameDialog(this, shown, mxResources.get('rename'),
 			mxUtils.bind(this, function(name)
 		{
-			if (name != null && name.length > 0)
+			if (EditorUi.isNewFieldName(name, page.getName(), shown) &&
+				graph.isEnabled() && mxUtils.indexOf(this.pages, page) >= 0)
 			{
 				this.editor.graph.model.execute(new RenamePage(this, page, name));
 			}
@@ -2904,9 +3082,10 @@ EditorUi.prototype.isPageGroupCollapsed = function(group)
 /**
  * Collapses or expands the given page group in the tabs. The collapsed
  * groups are view state like the scroll position of a page: they are saved
- * with the file, but collapsing a group does not modify the file.
+ * with the file, but collapsing a group does not modify the file. The tabs
+ * are not updated if noUpdate is true.
  */
-EditorUi.prototype.setPageGroupCollapsed = function(group, collapsed)
+EditorUi.prototype.setPageGroupCollapsed = function(group, collapsed, noUpdate)
 {
 	if (this.fileNode != null && collapsed != this.isPageGroupCollapsed(group))
 	{
@@ -2932,7 +3111,112 @@ EditorUi.prototype.setPageGroupCollapsed = function(group, collapsed)
 			this.fileNode.removeAttribute('collapsedPageGroups');
 		}
 
-		this.updateTabContainer();
+		if (!noUpdate)
+		{
+			this.updateTabContainer();
+		}
+	}
+};
+
+/**
+ * Returns the page to select when the group of the current page, the
+ * consecutive pages of the given group around the page at the given index
+ * (see getPageGroupRun), is collapsed, like the tab groups of Chrome: the
+ * next page after the group that the tabs show (in no group or in an
+ * expanded group), else the one before it, else the next or the previous
+ * page in another group, which is then shown expanded as the group of the
+ * current page. Returns null if all pages are in the group.
+ */
+EditorUi.prototype.getPageOutsideGroup = function(group, index)
+{
+	var run = this.getPageGroupRun(group, index);
+	var result = null;
+
+	if (run != null)
+	{
+		var lookup = this.getCollapsedPageGroups();
+		var pages = this.pages;
+
+		// The pages of the group in other runs are hidden with it
+		var outside = function(i)
+		{
+			return pages[i] != null && pages[i].getGroup() != group;
+		};
+
+		var shown = function(i)
+		{
+			var other = (pages[i] != null) ? pages[i].getGroup() : null;
+
+			return outside(i) && (other == null || lookup[other] !== true);
+		};
+
+		var find = function(accept)
+		{
+			for (var i = run.end + 1; i < pages.length; i++)
+			{
+				if (accept(i))
+				{
+					return pages[i];
+				}
+			}
+
+			for (var i = run.start - 1; i >= 0; i--)
+			{
+				if (accept(i))
+				{
+					return pages[i];
+				}
+			}
+
+			return null;
+		};
+
+		result = find(shown) || find(outside);
+	}
+
+	return result;
+};
+
+/**
+ * Returns true if the given page group, which starts with the page at the
+ * given index, can be collapsed or expanded: the group of the current page
+ * only if another page can be selected (see getPageOutsideGroup).
+ */
+EditorUi.prototype.isPageGroupCollapsible = function(group, index)
+{
+	return !this.isCurrentPageGroup(group, index) ||
+		this.getPageOutsideGroup(group, index) != null;
+};
+
+/**
+ * Collapses the given page group, which starts with the page at the given
+ * index, if collapsed is true, else expands it. The group of the current
+ * page is shown expanded, so collapsing it selects the page that
+ * getPageOutsideGroup returns, like the tab groups of Chrome (Kym, 15
+ * December 2026: "Collapsing page groups is not working", as a click on the
+ * group of the current page did nothing), and does nothing if all pages are
+ * in the group.
+ */
+EditorUi.prototype.collapsePageGroup = function(group, index, collapsed)
+{
+	if (collapsed && this.isCurrentPageGroup(group, index))
+	{
+		var page = this.getPageOutsideGroup(group, index);
+
+		if (page != null)
+		{
+			// Selecting the page updates the tabs. The page switch is an undo
+			// step like a click on a tab, so that Undo returns to the page in
+			// the collapsed group, which is then shown expanded as the group of
+			// the current page, before it changes the cells of that page
+			// (Claude's review of #2289). Collapsing stays view state.
+			this.setPageGroupCollapsed(group, true, true);
+			this.selectPage(page);
+		}
+	}
+	else
+	{
+		this.setPageGroupCollapsed(group, collapsed);
 	}
 };
 
@@ -3043,16 +3327,21 @@ EditorUi.prototype.changePageGroup = function(group, name)
 };
 
 /**
- * Renames the given page group using a dialog.
+ * Renames the given page group using a dialog. Value is the text of its
+ * field (default the name of the group, see renamePage). A group that a
+ * remote change removed has no pages to rename (changePageGroup). The name
+ * is new as in renamePage (isNewFieldName).
  */
-EditorUi.prototype.renamePageGroup = function(group)
+EditorUi.prototype.renamePageGroup = function(group, value)
 {
 	if (this.editor.graph.isEnabled())
 	{
-		var dlg = new FilenameDialog(this, group, mxResources.get('rename'),
+		var shown = (value != null) ? value : group;
+		var dlg = new FilenameDialog(this, shown, mxResources.get('rename'),
 			mxUtils.bind(this, function(name)
 		{
-			if (name != null && name.length > 0 && name != group)
+			if (EditorUi.isNewFieldName(name, group, shown) &&
+				this.editor.graph.isEnabled())
 			{
 				this.changePageGroup(group, name);
 			}
@@ -3171,6 +3460,61 @@ EditorUi.prototype.createTabContainer = function()
 };
 
 /**
+ * Returns true if the wheel scrolls the page tabs: the helper tabWheel (see
+ * isHelperEnabled).
+ */
+EditorUi.prototype.isTabWheelEnabled = function()
+{
+	return this.isHelperEnabled('tabWheel');
+};
+
+/**
+ * The wheel scrolls the page tabs while they overflow (the vertical wheel of
+ * a mouse as the horizontal one, and horizontal swipes of a trackpad), not
+ * with Ctrl or Cmd, which zoom, and only while isTabWheelEnabled returns
+ * true. The wheel is consumed while the tabs overflow, also at either end,
+ * where horizontal swipes would navigate back or forward in the browser and
+ * the wheel would pan the diagram without scrollbars. Only with
+ * Editor.passiveScroll a vertical wheel that does not move the tabs (at either
+ * end) goes on to the editor, which forwards it to the page of the embed.
+ * Installed once per scroller of the tabs (updateTabContainer creates a new
+ * one). Touch swipes scroll the scroller natively.
+ */
+EditorUi.prototype.installTabWheel = function()
+{
+	var scroller = this.tabScroller;
+
+	if (scroller != null && !scroller.tabWheel)
+	{
+		scroller.tabWheel = true;
+
+		mxEvent.addListener(scroller, 'wheel', mxUtils.bind(this, function(evt)
+		{
+			var vertical = Math.abs(evt.deltaY) > Math.abs(evt.deltaX);
+			var delta = (vertical) ? evt.deltaY : evt.deltaX;
+
+			if (!evt.ctrlKey && !evt.metaKey && delta != 0 &&
+				scroller.scrollWidth > scroller.clientWidth &&
+				this.isTabWheelEnabled())
+			{
+				var last = scroller.scrollLeft;
+
+				// Lines (Firefox) as 16 px, pages as the width of the tabs
+				scroller.scrollLeft += delta * ((evt.deltaMode == 1) ? 16 :
+					((evt.deltaMode == 2) ? scroller.clientWidth : 1));
+
+				// Horizontal swipes are always consumed (history navigation)
+				if (!vertical || !Editor.passiveScroll ||
+					scroller.scrollLeft != last)
+				{
+					mxEvent.consume(evt);
+				}
+			}
+		}));
+	}
+};
+
+/**
  * Returns true if the given string contains an mxfile.
  */
 EditorUi.prototype.updateTabContainer = function()
@@ -3192,9 +3536,12 @@ EditorUi.prototype.updateTabContainer = function()
 		var pageTabs = [];
 
 		// Keeps the focus on the same control, eg. on the tab of a page that
-		// was selected with the keyboard (see focusTabContainerControl)
+		// was selected with the keyboard (see focusTabContainerControl), but
+		// not while a press on another tab is handled, as its release takes
+		// the focus from the tabs (isTabFocusPressedAway)
 		var focusKey = (mxUtils.isAncestorNode(this.tabContainer,
-			document.activeElement)) ? document.activeElement.tabKey : null;
+			document.activeElement) && !this.isTabFocusPressedAway()) ?
+			document.activeElement.tabKey : null;
 
 		for (var i = 0; i < this.pages.length; i++)
 		{
@@ -3304,7 +3651,11 @@ EditorUi.prototype.updateTabContainer = function()
 			this.tabContainer.appendChild(insertTab);
 		}
 	
-		if (Editor.currentTheme != 'simple')
+		// The menu of the pages after the insert tab, also in the previous look of
+		// Simple, where it replaces the Pages button of the toolbar while the tabs
+		// are shown (SimpleClassic.js); Fusion has no menu tab (Pages of the right
+		// panel, SimplePages.js)
+		if (Editor.currentTheme != 'simple' || Editor.isSimpleClassic()) // SIMPLE-CLASSIC
 		{
 			this.pageMenuTab = this.createPageMenuTab();
 			this.pageMenuTab.tabKey = 'pages';
@@ -3342,6 +3693,7 @@ EditorUi.prototype.updateTabContainer = function()
 
 		this.tabScroller = wrapper;
 		this.pageTabs = pageTabs;
+		this.installTabWheel();
 
 		mxEvent.addListener(this.tabScroller, 'scroll', mxUtils.bind(this, function(evt)
 		{
@@ -3465,10 +3817,13 @@ EditorUi.prototype.updateTabContainer = function()
 		this.btKnownTabScroll = this.tabScroller.scrollLeft;
 		this.checkTabScrollerOverflow();
 
+		// The tab of the current page entirely in view between the arrows,
+		// which the check may have shown. Overrides that add controls to the
+		// bar after this (the zoom of Minimal) call
+		// scrollToPage again once they are in place.
 		if (activeTab != null)
 		{
-			activeTab.scrollIntoView({behavior: 'smooth',
-				block: 'nearest', inline: 'nearest'});
+			this.scrollToPage(this.currentPage, true, true);
 		}
 
 		this.focusTabContainerControl(focusKey);
@@ -3867,6 +4222,29 @@ EditorUi.prototype.focusTabContainerControl = function(key)
 };
 
 /**
+ * Returns the focus to the control of the page tabs that a dialog or a
+ * window was opened from if the tabs were created again since, eg. after
+ * Rename of the menu of a tab (see focusTabContainerControl).
+ */
+(function()
+{
+	var editorUiRestoreFocus = EditorUi.prototype.restoreFocus;
+
+	EditorUi.prototype.restoreFocus = function(elt)
+	{
+		if (elt != null && elt.tabKey != null && this.tabContainer != null &&
+			!mxUtils.isAncestorNode(document.body, elt))
+		{
+			this.focusTabContainerControl(elt.tabKey);
+
+			return true;
+		}
+
+		return editorUiRestoreFocus.apply(this, arguments);
+	};
+})();
+
+/**
  * Shows the given menu for the given event at the mouse or, for a keystroke
  * or a click with the keyboard (see Editor.clickWithKeyboard), at the given
  * control with the focus on its first item. Escape closes the menu and gives
@@ -4104,7 +4482,8 @@ EditorUi.prototype.createRightScrollTab = function()
 };
 
 /**
- * Returns true if the given string contains an mxfile.
+ * Returns the menu tab of the page tabs: the page overview where it is on
+ * (PageOverview.js, isPageOverviewEnabled), else the menu Pages.
  */
 EditorUi.prototype.createPageMenuTab = function()
 {
@@ -4112,6 +4491,14 @@ EditorUi.prototype.createPageMenuTab = function()
 		Editor.menuImage, mxUtils.bind(this, function(evt)
 	{
 		this.editor.graph.popupMenuHandler.hideMenu();
+
+		if (typeof this.isPageOverviewEnabled === 'function' && this.isPageOverviewEnabled())
+		{
+			this.togglePageOverview(evt.currentTarget);
+			mxEvent.consume(evt);
+
+			return;
+		}
 
 		var menu = new mxPopupMenu(mxUtils.bind(this, function(menu, parent)
 		{
@@ -4203,18 +4590,21 @@ EditorUi.prototype.isCurrentPageGroup = function(group, index)
  * Returns a new tab for the given page group, which starts with the page at
  * the given index. A click on the tab collapses or expands the group and its
  * button or a right click shows the menu of the group (see
- * createPageGroupMenu). The group of the current page is always expanded, so
- * that the tab of the current page is with the other pages of the group, and
- * the tabs of the other groups are inactive (see updateTabContainer).
+ * createPageGroupMenu). The group of the current page is shown expanded, so
+ * that the tab of the current page is with the other pages of the group,
+ * and collapsing it selects a page outside of it (see collapsePageGroup).
+ * The tabs of the other groups are inactive (see updateTabContainer).
  */
 EditorUi.prototype.createTabForPageGroup = function(group, index)
 {
 	var run = this.getPageGroupRun(group, index);
 	var current = this.isCurrentPageGroup(group, index);
 	var collapsed = !current && this.isPageGroupCollapsed(group);
+	var enabled = !current || this.getPageOutsideGroup(group, index) != null;
 	var tab = this.createTab();
 	tab.className = 'geTab gePageGroupTab' + ((current) ?
-		' gePageGroupCurrent' : ' gePageGroupInactive');
+		' gePageGroupCurrent' : ' gePageGroupInactive') +
+		((enabled) ? '' : ' gePageGroupDisabled');
 	tab.setAttribute('title', group + ' (' + (run.end - run.start + 1) + ')');
 	tab.pageGroupCurrent = current;
 	tab.pageGroupCollapsed = collapsed;
@@ -4234,7 +4624,7 @@ EditorUi.prototype.createTabForPageGroup = function(group, index)
 	label.setAttribute('tabindex', '0');
 	label.setAttribute('aria-expanded', (collapsed) ? 'false' : 'true');
 
-	if (current)
+	if (!enabled)
 	{
 		label.setAttribute('aria-disabled', 'true');
 	}
@@ -4283,9 +4673,9 @@ EditorUi.prototype.createTabForPageGroup = function(group, index)
 		{
 			showMenu(evt);
 		}
-		else if (!current)
+		else if (enabled)
 		{
-			this.setPageGroupCollapsed(group, !collapsed);
+			this.collapsePageGroup(group, index, !collapsed);
 		}
 
 		mxEvent.consume(evt);
@@ -4321,15 +4711,16 @@ EditorUi.prototype.createPageGroupMenu = function(group, index)
 {
 	return mxUtils.bind(this, function(menu, parent)
 	{
-		// The group of the current page cannot be collapsed
+		// The group of the current page is shown expanded and cannot be
+		// collapsed if it has all pages (see collapsePageGroup)
 		var current = this.isCurrentPageGroup(group, index);
 		var collapsed = !current && this.isPageGroupCollapsed(group);
 
 		menu.addItem(mxResources.get((collapsed) ? 'expand' : 'collapse'), null,
 			mxUtils.bind(this, function()
 		{
-			this.setPageGroupCollapsed(group, !collapsed);
-		}), parent, null, !current);
+			this.collapsePageGroup(group, index, !collapsed);
+		}), parent, null, this.isPageGroupCollapsible(group, index));
 
 		if (this.editor.graph.isEnabled())
 		{
@@ -4418,6 +4809,41 @@ EditorUi.prototype.addTabMouseFocusListeners = function(tab)
 	}, true);
 
 	tab.addEventListener('dragend', restoreFocus, true);
+};
+
+/**
+ * Returns true while a press of the mouse, a pen or a finger on a tab that
+ * does not hold the control with the focus is handled: its release takes the
+ * focus from the tabs (addTabMouseFocusListeners). The tabs that the press
+ * builds again (a click on the tab of another page selects the page) do not
+ * give the focus back to the control that had it, as the focus scrolled its
+ * tab into view, and the clicked tab out of view where both did not fit
+ * (Claude's review of #1640).
+ */
+EditorUi.prototype.isTabFocusPressedAway = function()
+{
+	var evt = window.event;
+	var active = document.activeElement;
+	var target = (evt != null && evt.isTrusted &&
+		/^(pointerdown|mousedown|touchstart)$/.test(evt.type)) ? evt.target : null;
+
+	if (target != null && active != null && this.tabContainer != null &&
+		mxUtils.isAncestorNode(this.tabContainer, target) &&
+		mxUtils.isAncestorNode(this.tabContainer, active))
+	{
+		// The tab or the control of the bar that holds the focus
+		var tab = active;
+
+		while (tab != null && tab.parentNode != this.tabContainer &&
+			tab.parentNode != this.tabScroller)
+		{
+			tab = tab.parentNode;
+		}
+
+		return tab == null || !mxUtils.isAncestorNode(tab, target);
+	}
+
+	return false;
 };
 
 /**
@@ -4604,7 +5030,26 @@ EditorUi.prototype.createPageMenu = function(page, label)
 				this.menus.addSubmenu('pageGroup', menu, parent, mxResources.get('group'));
 			}
 
-			this.menus.addMenuItems(menu, ['removePage', 'renamePage'], parent);
+			this.menus.addMenuItems(menu, ['renamePage'], parent);
+			this.addRemovePageMenuItem(menu, parent);
 		}
 	});
+};
+
+/**
+ * Adds Remove Page as the last item of a menu of the page, after a
+ * separator and in the color of destructive actions, so that it is not
+ * clicked instead of Rename Page, which it was next to (it removes the
+ * page at once, without a dialog; jgraph/drawio#5856).
+ */
+EditorUi.prototype.addRemovePageMenuItem = function(menu, parent)
+{
+	var action = this.actions.get('removePage');
+
+	if (action != null && action.visible && (menu.showDisabled || action.isEnabled()) &&
+		(this.menus.hiddenMenuItems == null || !this.menus.hiddenMenuItems['removePage']))
+	{
+		menu.addSeparator(parent);
+		this.menus.setDangerItem(this.menus.addMenuItem(menu, 'removePage', parent));
+	}
 };

@@ -77,10 +77,17 @@ Menus.prototype.init = function()
 			if (typeof LibavoidRouting !== 'undefined')
 			{
 				Format.processMenuIcon(this.edgeStyleChange(menu, '', [mxConstants.STYLE_EDGE, mxConstants.STYLE_CURVED, mxConstants.STYLE_NOEDGESTYLE, 'libavoidRouting'],
-					['orthogonalEdgeStyle', null, null, '1'], null, parent, true, Format.libavoidImage.src, function(graph, edges)
+					['orthogonalEdgeStyle', null, null, '1'], null, parent, true, Format.libavoidImage.src, mxUtils.bind(this, function(graph, edges)
 					{
+						// In lanes (Separate parallel connectors, every theme) in the
+						// same step, the new connectors too where the pick set their
+						// style (nothing selected: the dropdown of the toolbar of
+						// Classic, or the sticky default style)
+						this.editorUi.addAutoRouteLanes(edges);
+						this.editorUi.addAutoRouteLanesToCurrentStyle(edges.length == 0);
+
 						LibavoidRouting.autoReroute(graph, edges);
-					})).setAttribute('title', mxResources.get('libavoidAutoRoute'));
+					}))).setAttribute('title', mxResources.get('libavoidAutoRoute'));
 			}
 
 			Format.processMenuIcon(this.edgeStyleChange(menu, '', [mxConstants.STYLE_EDGE, mxConstants.STYLE_ELBOW, mxConstants.STYLE_CURVED, mxConstants.STYLE_NOEDGESTYLE, 'libavoidRouting'],
@@ -359,19 +366,37 @@ Menus.prototype.init = function()
 	{
 		var ss = this.editorUi.getSelectionState();
 		var enabled = ss.vertices.length > 1;
-		menu.addItem(mxResources.get('leftAlign'), null, function() { graph.alignCells(mxConstants.ALIGN_LEFT); }, parent, null, enabled);
-		menu.addItem(mxResources.get('center'), null, function() { graph.alignCells(mxConstants.ALIGN_CENTER); }, parent, null, enabled);
-		menu.addItem(mxResources.get('rightAlign'), null, function() { graph.alignCells(mxConstants.ALIGN_RIGHT); }, parent, null, enabled);
+
+		// Disabled items say why (see getDisabledReason). The items are the
+		// actions Align Left, ... under the words of this menu (setItemAction)
+		var addAlign = mxUtils.bind(this, function(key, align, action)
+		{
+			var item = menu.addItem(mxResources.get(key), null, function() { graph.alignCells(align); }, parent, null, enabled);
+			this.setItemAction(item, action, key);
+
+			if (!enabled && item != null)
+			{
+				this.editorUi.updateDisabledReason(item, 'alignCellsLeft',
+					item.getAttribute('title'), false, true);
+			}
+		});
+
+		addAlign('leftAlign', mxConstants.ALIGN_LEFT, 'alignCellsLeft');
+		addAlign('center', mxConstants.ALIGN_CENTER, 'alignCellsCenter');
+		addAlign('rightAlign', mxConstants.ALIGN_RIGHT, 'alignCellsRight');
 		menu.addSeparator(parent);
-		menu.addItem(mxResources.get('topAlign'), null, function() { graph.alignCells(mxConstants.ALIGN_TOP); }, parent, null, enabled);
-		menu.addItem(mxResources.get('middle'), null, function() { graph.alignCells(mxConstants.ALIGN_MIDDLE); }, parent, null, enabled);
-		menu.addItem(mxResources.get('bottomAlign'), null, function() { graph.alignCells(mxConstants.ALIGN_BOTTOM); }, parent, null, enabled);
+		addAlign('topAlign', mxConstants.ALIGN_TOP, 'alignCellsTop');
+		addAlign('middle', mxConstants.ALIGN_MIDDLE, 'alignCellsMiddle');
+		addAlign('bottomAlign', mxConstants.ALIGN_BOTTOM, 'alignCellsBottom');
 		this.addMenuItems(menu, ['-', 'snapToGrid'], parent);
 	})));
 	this.put('distribute', new Menu(mxUtils.bind(this, function(menu, parent)
 	{
-		menu.addItem(mxResources.get('horizontal'), null, function() { graph.distributeCells(true); }, parent);
-		menu.addItem(mxResources.get('vertical'), null, function() { graph.distributeCells(false); }, parent);
+		// The actions Distribute Horizontally and Vertically (setItemAction)
+		this.setItemAction(menu.addItem(mxResources.get('horizontal'), null,
+			function() { graph.distributeCells(true); }, parent), 'distributeHorizontal', 'horizontal');
+		this.setItemAction(menu.addItem(mxResources.get('vertical'), null,
+			function() { graph.distributeCells(false); }, parent), 'distributeVertical', 'vertical');
 		menu.addSeparator(parent);
 		this.addSubmenu('distributeSpacing', menu, parent, mxResources.get('spacing'));
 	})));
@@ -397,6 +422,7 @@ Menus.prototype.init = function()
 		this.addSubmenu('navigation', menu, parent);
 		this.addSubmenu('insert', menu, parent);
 		this.addSubmenu('layout', menu, parent);
+		this.addArrangeLayoutItems(menu, parent);
 		this.addMenuItems(menu, ['-'], parent);
 
 		var groupItem = this.addMenuItem(menu, 'group', parent);
@@ -418,6 +444,8 @@ Menus.prototype.init = function()
 			}
 		}
 
+		// No ties: they are in the inline toolbar of connectors, the context
+		// menu and the Tie mode of Freehand (Kym and the driver, 7 December 2026)
 		this.addMenuItems(menu, ['ungroup', 'removeFromGroup', '-', 'clearWaypoints', 'autosize'], parent);
 	}))).isEnabled = isGraphEnabled;
 	this.put('insert', new Menu(mxUtils.bind(this, function(menu, parent)
@@ -500,6 +528,25 @@ Menus.prototype.get = function(name)
 };
 
 /**
+ * The resource keys of the titles of the menus whose title is not the
+ * resource of their name: Extras is Settings in every theme (one name per
+ * command, Kym and the driver, 17 December 2026, docs/fusion-glossary.md).
+ */
+Menus.prototype.menuTitles = {extras: 'settings'};
+
+/**
+ * Returns the title of the menu with the given name (the menubar, the
+ * submenus without a label and the paths of the omnibox). The name of a menu
+ * in menuTitles is in no resource file, so it has a resource only if a
+ * configuration gives it a text, which is the title then.
+ */
+Menus.prototype.getMenuTitle = function(name)
+{
+	return (this.menuTitles != null && Object.prototype.hasOwnProperty.call(this.menuTitles, name)) ?
+		mxResources.get(name, null, mxResources.get(this.menuTitles[name])) : mxResources.get(name);
+};
+
+/**
  * Adds the given submenu.
  */
 Menus.prototype.addSubmenu = function(name, menu, parent, label)
@@ -518,9 +565,16 @@ Menus.prototype.addSubmenu = function(name, menu, parent, label)
 	
 		if (menu.showDisabled || enabled)
 		{
-			submenu = menu.addItem(label || mxResources.get(name),
+			submenu = menu.addItem(label || this.getMenuTitle(name),
 				null, null, parent, null, enabled);
 			this.addMenu(name, menu, submenu);
+
+			// Disabled submenus say why (see getDisabledReason)
+			if (!enabled && submenu != null)
+			{
+				this.editorUi.updateDisabledReason(submenu, name,
+					submenu.getAttribute('title'), false, true);
+			}
 		}
 	}
 
@@ -614,6 +668,21 @@ Menus.prototype.addInsertTableCellItem = function(menu, parent)
 	var showCols = isTable;
 	var showRows = isTable;
 
+	// The items for rows and columns change nothing while the graph is
+	// disabled (eg. a locked diagram), also in a menu shown before the lock or
+	// from a stale Table button after a patch that locks the file
+	// (jgraph/drawio#5865)
+	var addItem = function(label, image, funct)
+	{
+		return menu.addItem(label, image, function()
+		{
+			if (graph.isEnabled())
+			{
+				funct.apply(this, arguments);
+			}
+		});
+	};
+
 	if (isStack)
 	{
 		var style = (graph.isStack(cell)) ? style :
@@ -627,6 +696,14 @@ Menus.prototype.addInsertTableCellItem = function(menu, parent)
 	{
 		this.addInsertTableItem(menu, mxUtils.bind(this, function(evt, rows, cols, title, container)
 		{
+			// Inserts nothing where Insert is disabled (updateActionStates): a
+			// menu shown before the graph was disabled (eg. a locked diagram) or
+			// a stale Table button over a locked layer (jgraph/drawio#5865)
+			if (!graph.isEnabled() || graph.isCellLocked(graph.getDefaultParent()))
+			{
+				return;
+			}
+
 			var table = (container || mxEvent.isControlDown(evt) || mxEvent.isMetaDown(evt)) ?
 				graph.createCrossFunctionalSwimlane(rows, cols, null, null,
 					(title || mxEvent.isShiftDown(evt)) ? 'Cross-Functional Flowchart' : null) :
@@ -659,7 +736,7 @@ Menus.prototype.addInsertTableCellItem = function(menu, parent)
 	{
 		if (showCols)
 		{
-			var elt = menu.addItem(mxResources.get('insertColumnBefore'), Editor.addColumnLeftImage, mxUtils.bind(this, function()
+			var elt = addItem(mxResources.get('insertColumnBefore'), Editor.addColumnLeftImage, mxUtils.bind(this, function()
 			{
 				try
 				{
@@ -679,7 +756,7 @@ Menus.prototype.addInsertTableCellItem = function(menu, parent)
 			}));
 			elt.setAttribute('title', mxResources.get('insertColumnBefore'));
 			
-			elt = menu.addItem(mxResources.get('insertColumnAfter'), Editor.addColumnRightImage, mxUtils.bind(this, function()
+			elt = addItem(mxResources.get('insertColumnAfter'), Editor.addColumnRightImage, mxUtils.bind(this, function()
 			{	
 				try
 				{
@@ -699,7 +776,7 @@ Menus.prototype.addInsertTableCellItem = function(menu, parent)
 			}));
 			elt.setAttribute('title', mxResources.get('insertColumnAfter'));
 
-			elt = menu.addItem(mxResources.get('deleteColumn'), Editor.removeColumnImage, mxUtils.bind(this, function()
+			elt = addItem(mxResources.get('deleteColumn'), Editor.removeColumnImage, mxUtils.bind(this, function()
 			{
 				if (cell != null)
 				{
@@ -725,7 +802,7 @@ Menus.prototype.addInsertTableCellItem = function(menu, parent)
 		
 		if (showRows)
 		{
-			elt = menu.addItem(mxResources.get('insertRowBefore'), Editor.addRowAboveImage, mxUtils.bind(this, function()
+			elt = addItem(mxResources.get('insertRowBefore'), Editor.addRowAboveImage, mxUtils.bind(this, function()
 			{
 				try
 				{
@@ -745,7 +822,7 @@ Menus.prototype.addInsertTableCellItem = function(menu, parent)
 			}));
 			elt.setAttribute('title', mxResources.get('insertRowBefore'));
 
-			elt = menu.addItem(mxResources.get('insertRowAfter'), Editor.addRowBelowImage, mxUtils.bind(this, function()
+			elt = addItem(mxResources.get('insertRowAfter'), Editor.addRowBelowImage, mxUtils.bind(this, function()
 			{
 				try
 				{
@@ -765,7 +842,7 @@ Menus.prototype.addInsertTableCellItem = function(menu, parent)
 			}));
 			elt.setAttribute('title', mxResources.get('insertRowAfter'));
 
-			elt = menu.addItem(mxResources.get('deleteRow'), Editor.removeRowImage, mxUtils.bind(this, function()
+			elt = addItem(mxResources.get('deleteRow'), Editor.removeRowImage, mxUtils.bind(this, function()
 			{
 				try
 				{
@@ -944,15 +1021,41 @@ Menus.prototype.addInsertTableItem = function(menu, insertFn, parent, showOption
 	titleLbl.setAttribute('for', 'geTitleOption');
 	titleLbl.style.verticalAlign = 'middle';
 
-	mxEvent.addGestureListeners(titleLbl, null, null, mxUtils.bind(this, function(e)
+	// The options and their labels are controls in the row of the picker: a
+	// release on them does not reach the row, which would close the menu. The
+	// press and the release of a finger or a pen stop there without preventing
+	// their default: the row consumed the press, and a touchstart or touchend
+	// whose default is prevented cancels the click of the tap (iOS and iPadOS,
+	// where mxClient listens to touch events), so a tap never changed an
+	// option. The mouse keeps its old handling (the release is consumed).
+	var keepInMenu = function(elt)
 	{
-		mxEvent.consume(e);
-	}));
-	
-	mxEvent.addGestureListeners(titleOption, null, null, mxUtils.bind(this, function(e)
-	{
-		mxEvent.consume(e);
-	}));
+		var isFingerOrPen = function(e)
+		{
+			return mxEvent.isTouchEvent(e) || mxEvent.isPenEvent(e);
+		};
+
+		mxEvent.addGestureListeners(elt, function(e)
+		{
+			if (isFingerOrPen(e))
+			{
+				e.stopPropagation();
+			}
+		}, null, function(e)
+		{
+			if (isFingerOrPen(e))
+			{
+				e.stopPropagation();
+			}
+			else
+			{
+				mxEvent.consume(e);
+			}
+		});
+	};
+
+	keepInMenu(titleLbl);
+	keepInMenu(titleOption);
 	
 	var containerOption = document.createElement('input');
 	containerOption.setAttribute('id', 'geContainerOption');
@@ -963,16 +1066,8 @@ Menus.prototype.addInsertTableItem = function(menu, insertFn, parent, showOption
 	mxUtils.write(containerLbl, mxResources.get('container'));
 	containerLbl.setAttribute('for', 'geContainerOption');
 	containerLbl.style.verticalAlign = 'middle';
-
-	mxEvent.addGestureListeners(containerLbl, null, null, mxUtils.bind(this, function(e)
-	{
-		mxEvent.consume(e);
-	}));
-	
-	mxEvent.addGestureListeners(containerOption, null, null, mxUtils.bind(this, function(e)
-	{
-		mxEvent.consume(e);
-	}));
+	keepInMenu(containerLbl);
+	keepInMenu(containerOption);
 	
 	if (showOptions)
 	{
@@ -1509,6 +1604,20 @@ Menus.prototype.toggleStyle = function(key, defaultValue)
 Menus.prototype.recordMenuAction = function(menu, key) { };
 
 /**
+ * Called for an item of a menu that runs no action (eg. a suggestion or a
+ * choice of a row of a menu), so that the probes of the menus (Omnibox) can
+ * offer it too: command is {id, label, run} with optional keys (the
+ * resource keys of the label) and icon. This implementation does nothing.
+ */
+Menus.prototype.recordMenuCommand = function(menu, command) { };
+
+/**
+ * Adds the items after Layout in the arrange menu. This implementation does
+ * nothing.
+ */
+Menus.prototype.addArrangeLayoutItems = function(menu, parent) { };
+
+/**
  * Creates the keyboard event handler for the current graph and history.
  */
 Menus.prototype.addMenuItem = function(menu, key, parent, trigger, sprite, label)
@@ -1535,17 +1644,69 @@ Menus.prototype.addMenuItem = function(menu, key, parent, trigger, sprite, label
 		}), parent, sprite, action.isEnabled());
 		
 		// Adds checkmark image
-		if (action.toggleAction && action.isSelected())
+		if (action.toggleAction && item != null)
 		{
-			menu.addCheckmark(item, Editor.checkmarkImage);
+			var checkmark = (action.isSelected()) ? menu.addCheckmark(item, Editor.checkmarkImage) : null;
+
+			// Sets the checkmark of the open menu to the state of the action
+			// (EditorUi.updateMenuToggles)
+			item.updateMenuToggle = function()
+			{
+				var selected = action.isSelected();
+
+				if (selected && checkmark == null)
+				{
+					checkmark = menu.addCheckmark(item, Editor.checkmarkImage);
+				}
+				else if (!selected && checkmark != null)
+				{
+					if (checkmark.parentNode != null)
+					{
+						checkmark.parentNode.removeChild(checkmark);
+					}
+
+					checkmark = null;
+					item.setAttribute('aria-checked', 'false');
+				}
+			};
 		}
 
 		this.addShortcut(item, action, menu.hideShortcuts);
+
+		// Disabled items say why in their tooltip (see getDisabledReason)
+		if (!action.isEnabled() && item != null)
+		{
+			this.editorUi.updateDisabledReason(item, key,
+				item.getAttribute('title'), false, true);
+		}
 		
 		return item;
 	}
 	
 	return null;
+};
+
+/**
+ * Marks the given item as an item of the action with the given name that it
+ * runs under other words, eg. Left Align of Arrange › Align for the action
+ * Align Left, so the omnibox offers the action once, with the path of the
+ * item and its label as a keyword (Omnibox.recordMenus). The item is null if
+ * it is hidden. The optional labelKey is the resource key of the label of the
+ * item, whose English text is a keyword too: a translated label may be the
+ * text of several keys (Center and Middle of Arrange › Align are both Orta in
+ * Turkish), so the omnibox only guesses the key of a label without it.
+ */
+Menus.prototype.setItemAction = function(item, name, labelKey)
+{
+	if (item != null)
+	{
+		item.omniboxAction = name;
+
+		if (labelKey != null)
+		{
+			item.omniboxLabelKey = labelKey;
+		}
+	}
 };
 
 /**
@@ -1644,16 +1805,30 @@ Menus.prototype.addPopupMenuHistoryItems = function(menu, cell, evt)
 };
 
 /**
+ * Paints the label of the given menu item in the color of destructive
+ * actions: red, as Delete in the context menu (Fusion paints it in its
+ * danger color, fusion.css).
+ */
+Menus.prototype.setDangerItem = function(item)
+{
+	if (item != null && item.firstChild != null &&
+		item.firstChild.nextSibling != null)
+	{
+		item.firstChild.nextSibling.style.color = 'red';
+	}
+};
+
+/**
  * Creates the keyboard event handler for the current graph and history.
  */
 Menus.prototype.addPopupDeleteItem = function(menu, cell, evt)
 {
 	var item = this.addMenuItem(menu, 'delete');
+	this.setDangerItem(item);
 
 	if (item != null && item.firstChild != null &&
 		item.firstChild.nextSibling != null)
 	{
-		item.firstChild.nextSibling.style.color = 'red';
 		var graph = this.editorUi.editor.graph;
 
 		if (graph.getSelectionCount() > 1)
@@ -1847,21 +2022,67 @@ Menus.prototype.addPopupMenuCellItems = function(menu, cell, evt)
 			this.addMenuItems(menu, ['clearWaypoints'], null, evt);
 		}
 
-		if (this.isShowCellEditItems() && ss.vertices.length == 0 && ss.edges.length > 1)
-		{
-			this.addMenuItems(menu, ['bundle'], null, evt);
-		}
+		this.addPopupMenuTieItems(menu, evt);
 
-		if (this.isShowCellEditItems() && graph.hasTies(graph.getSelectionCells()))
-		{
-			this.addMenuItems(menu, ['unbundle'], null, evt);
-		}
-		
 		if (this.isShowCellEditItems() &&
 			graph.getSelectionCount() == 1 &&
 			graph.isCellEditable(cell))
 		{
 			this.addPopupMenuCellEditItems(menu, cell, evt);
+		}
+	}
+};
+
+/**
+ * Adds the items of ties in every theme, as the context menu of Fusion (the
+ * driver, 19 November 2026: "Tie muss in Simple und Classic direkt
+ * erreichbar sein, in der Inline Toolbar bei mehreren markierten Kanten und
+ * auch im Kontextmenü"): Bundle for two or more connectors without shapes,
+ * with what it does as its tooltip, Draw a tie after it on coarse pointers
+ * and for touches, which have no Alt+Shift+drag, and Select tied connectors
+ * and Unbundle for ties and connectors with ties. The menus without the edit
+ * items of cells (Simple, Sketch and Minimal) have them in a group of their
+ * own.
+ */
+Menus.prototype.addPopupMenuTieItems = function(menu, evt)
+{
+	var ui = this.editorUi;
+	var graph = ui.editor.graph;
+	var ss = ui.getSelectionState();
+	var bundle = ss.vertices.length == 0 && ss.edges.length > 1;
+	var ties = graph.hasTies(graph.getSelectionCells());
+
+	if (bundle || ties)
+	{
+		if (!this.isShowCellEditItems())
+		{
+			menu.addSeparator();
+		}
+
+		if (bundle)
+		{
+			var item = this.addMenuItem(menu, 'bundle', null, evt);
+
+			if (item != null)
+			{
+				item.setAttribute('title', mxResources.get('bundleHint'));
+			}
+
+			// Also for a touch on a touchscreen laptop (see isCoarseEvent)
+			if (ui.isCoarseEvent(evt))
+			{
+				item = this.addMenuItem(menu, 'drawTie', null, evt);
+
+				if (item != null)
+				{
+					item.setAttribute('title', mxResources.get('drawTieHint'));
+				}
+			}
+		}
+
+		if (ties)
+		{
+			this.addMenuItems(menu, ['selectTiedEdges', 'unbundle'], null, evt);
 		}
 	}
 };
@@ -1953,7 +2174,7 @@ Menus.prototype.createMenubar = function(container)
 		{
 			(mxUtils.bind(this, function(menu, name)
 			{
-				var elt = menubar.addMenu(mxResources.get(name), mxUtils.bind(this, function(popupMenu, parent)
+				var elt = menubar.addMenu(this.getMenuTitle(name), mxUtils.bind(this, function(popupMenu, parent)
 				{
 					try
 					{
@@ -2009,28 +2230,36 @@ Menus.prototype.menuCreated = function(menu, elt, className)
 
 		Menus.addElementListener(menu, 'stateChanged', elt, function(item)
 		{
-			item.enabled = menu.enabled;
-			item.setAttribute('aria-disabled', (menu.enabled) ? 'false' : 'true');
-
-			if (!menu.enabled)
-			{
-				item.className = className + ' mxDisabled';
-
-				if (document.documentMode == 8)
-				{
-					item.style.color = '#c3c3c3';
-				}
-			}
-			else
-			{
-				item.className = className;
-
-				if (document.documentMode == 8)
-				{
-					item.style.color = '';
-				}
-			}
+			Menus.setElementEnabled(item, menu.enabled, className);
 		});
+	}
+};
+
+/**
+ * Shows the given element of a menu enabled or disabled (see menuCreated).
+ */
+Menus.setElementEnabled = function(item, enabled, className)
+{
+	item.enabled = enabled;
+	item.setAttribute('aria-disabled', (enabled) ? 'false' : 'true');
+
+	if (!enabled)
+	{
+		item.className = className + ' mxDisabled';
+
+		if (document.documentMode == 8)
+		{
+			item.style.color = '#c3c3c3';
+		}
+	}
+	else
+	{
+		item.className = className;
+
+		if (document.documentMode == 8)
+		{
+			item.style.color = '';
+		}
 	}
 };
 

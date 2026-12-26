@@ -409,9 +409,11 @@ var com;
 			                              	  	c.height = bitmap.height;
 			                            		var ctx = c.getContext("2d");
 			                            		ctx.putImageData(bitmap.imageData, 0, 0);
-			                            		var jpgData = c.toDataURL("image/jpeg");
-	                                            /* put */ (mediaData[filename] = jpgData.substr(23)); //23 is the length of "data:image/jpeg;base64,"
-	
+			                            		// PNG keeps the alpha of 32 bpp bitmaps, JPEG is smaller for
+			                            		// opaque ones (Shape.parseShapeElem reads the type from the data)
+			                            		var imgData = c.toDataURL(bitmap.isOpaque() ? "image/jpeg" : "image/png");
+	                                            /* put */ (mediaData[filename] = imgData.substring(imgData.indexOf(",") + 1));
+
 			        	                    	processedFiles++;
 			        	                    	doneCheck();
 			           	                   	});
@@ -1217,9 +1219,11 @@ var com;
                         }
                         ;
                     }
+                    var label = null;
                     if (subLabel) {
-                        shape.createLabelSubShape(graph, group);
+                        label = shape.createLabelSubShape(graph, group);
                     }
+                    this.setMembersNotConnectable(group, label);
                     // Propagate connectable=0 to all children of non-connectable
                     // container groups (vertices, sublabels) so they cannot be
                     // targeted by connectors either
@@ -1293,6 +1297,57 @@ var com;
                     style = mxUtils.setStyle(style, mxConstants.STYLE_STROKECOLOR, 'none');
                     style = mxUtils.setStyle(style, mxConstants.STYLE_SHADOW, null);
                     group.setStyle(style);
+                };
+                /**
+                 * Visio glues connectors to the connection points of a group, also where
+                 * a member without connection points of its own covers the group, as the
+                 * picture of most device stencils does. In draw.io the cell under the
+                 * mouse takes the focus for new connections, so such a member (written
+                 * with points=[]) would hide the points of the group and take the
+                 * connector without a fixed point (jgraph/drawio#5634). Members of a
+                 * group with connection points that have none of their own are therefore
+                 * not connectable: the constraint handler and the hover icons then use
+                 * the group below them. The same holds for the label cell of the group
+                 * (createLabelSubShape), which has no points key and covers its text
+                 * block. Members with their own connection points stay connectable, and
+                 * so does a member that a connector of the page is glued to
+                 * (keepConnectable). Only direct members are changed, as the fallback to
+                 * the parent is one level (mxConstraintHandler.getCellForEvent).
+                 * @param {mxCell} group the group cell with its members
+                 * @param {mxCell} label the label cell of the group or null
+                 */
+                mxVsdxCodec.prototype.setMembersNotConnectable = function (group, label) {
+                    if (group.style == null || !/(^|;)points=\[\s*\[/.test(group.style)) {
+                        return;
+                    }
+
+                    for (var i = 0; i < group.getChildCount(); i++) {
+                        var child = group.getChildAt(i);
+
+                        if (child.isVertex() && child.style != null && child.style.indexOf('connectable=') < 0 &&
+                            (child == label || /(^|;)points=\[\s*\](;|$)/.test(child.style))) {
+                            child.style += ((child.style.charAt(child.style.length - 1) == ';') ? '' : ';') + 'connectable=0;';
+
+                            if (this.notConnectableMembers == null) {
+                                this.notConnectableMembers = new mxDictionary();
+                            }
+
+                            this.notConnectableMembers.put(child, true);
+                        }
+                    }
+                };
+                /**
+                 * A member that a connector of the page is glued to in Visio (a dynamic
+                 * glue to a subselected member) stays connectable: the editor refuses to
+                 * move an end of a connector whose terminal is not connectable
+                 * (mxGraph.isValidSource), and Visio connects to that member.
+                 * @param {mxCell} cell the source or target of an imported connector
+                 */
+                mxVsdxCodec.prototype.keepConnectable = function (cell) {
+                    if (cell != null && this.notConnectableMembers != null && this.notConnectableMembers.get(cell)) {
+                        this.notConnectableMembers.remove(cell);
+                        cell.style = mxUtils.setStyle(cell.style, 'connectable', null);
+                    }
                 };
                 mxVsdxCodec.rotatedEdgePoint = function (pt, rotation, cx, cy) {
                     rotation = (function (x) { return x * Math.PI / 180; })(rotation);
@@ -1871,13 +1926,15 @@ var com;
                             return;
                         }
 
-                        // A label with overflow width or fill ignores spacing (mxCellRenderer.legacySpacing):
-                        // it only stays in place if the box keeps its width and grows evenly around
-                        // a vertically centered label (1D arrows grow like that, their placeholder
-                        // box of 1px makes it at most 1px uneven). Markup without text is no label.
+                        // A label with overflow width, fill or block (without blockSpacing) ignores spacing
+                        // (mxCellRenderer.legacySpacing): it only stays in place if the box keeps its width
+                        // and grows evenly around a vertically centered label (1D arrows grow like that,
+                        // their placeholder box of 1px makes it at most 1px uneven). Markup without text
+                        // is no label.
                         var text = (value != null) ? String(value).replace(/<[^>]*>/g, '').replace(/\s+/g, '') : '';
 
-                        if (text.length > 0 && /(^|;)overflow=(width|fill)/.test(style) &&
+                        if (text.length > 0 && /(^|;)overflow=(width|fill|block)(;|$)/.test(style) &&
+                            !/(^|;)blockSpacing=1(;|$)/.test(style) &&
                             (exp.l > 0.5 || exp.r > 0.5 || Math.abs(exp.t - exp.b) > 2 ||
                             /(^|;)verticalAlign=(top|bottom)/.test(style)))
                         {
@@ -2264,6 +2321,7 @@ var com;
                         if (m.entries[i].key.equals != null && m.entries[i].key.equals(k) || m.entries[i].key === k) {
                             return m.entries[i].value;
                         } return null; })(this.vertexMap, new com.mxgraph.io.vsdx.ShapePageId(pageId, sourceSheet)) : null;
+                    this.keepConnectable(source);
                     
                     var removeFirstPt = true;
 					//Treat source with zero height/width as null since constraint calc will be invalid
@@ -2295,6 +2353,7 @@ var com;
                         if (m.entries[i].key.equals != null && m.entries[i].key.equals(k) || m.entries[i].key === k) {
                             return m.entries[i].value;
                         } return null; })(this.vertexMap, new com.mxgraph.io.vsdx.ShapePageId(pageId, toSheet)) : null;
+                    this.keepConnectable(target);
                     
                     var removeLastPt = true;
 					//Treat target with zero height/width as null since constraint calc will be invalid
@@ -6797,6 +6856,41 @@ var com;
                         ;
                         return null;
                     };
+                    /**
+                     * Returns the stops of a FillGradient section, one {ix, del, cell} per
+                     * IX: del if its first row is deleted, cell is its first
+                     * GradientStopColor (null without one). Read once, as all instances of
+                     * a master share its section: callers must not change the result.
+                     * @return {*} byIx, all stops by "ix" + IX, and list, the stops that are
+                     * not deleted in the order of IX
+                     */
+                    Section.prototype.getGradientStops = function () {
+                        if (this.gradientStops == null) {
+                            var stops = [];
+                            var byIx = {};
+                            var rows = com.mxgraph.io.vsdx.mxVsdxUtils.getDirectChildNamedElements(this.elem, "Row");
+                            for (var i = 0; i < rows.length; i++) {
+                                var ix = parseInt(rows[i].getAttribute("IX"));
+                                ix = isNaN(ix) ? i : ix;
+                                // Prefixed: IX is file content
+                                var stop = byIx["ix" + ix];
+                                if (stop == null) {
+                                    stop = { ix: ix, del: rows[i].getAttribute("Del") == "1", cell: null };
+                                    byIx["ix" + ix] = stop;
+                                    stops.push(stop);
+                                }
+                                var cells = com.mxgraph.io.vsdx.mxVsdxUtils.getDirectChildNamedElements(rows[i], "Cell");
+                                for (var j = 0; j < cells.length && stop.cell == null; j++) {
+                                    if (cells[j].getAttribute("N") == "GradientStopColor") {
+                                        stop.cell = cells[j];
+                                    }
+                                }
+                            }
+                            stops.sort(function (a, b) { return a.ix - b.ix; });
+                            this.gradientStops = { byIx: byIx, list: stops.filter(function (stop) { return !stop.del; }) };
+                        }
+                        return this.gradientStops;
+                    };
                     return Section;
                 }());
                 vsdx.Section = Section;
@@ -9847,6 +9941,40 @@ var com;
 
                         return false;
                     };
+                    /**
+                     * Returns the GradientStopColor cells of the first and the last stop of
+                     * the explicit gradient fill. A shape holds only the stop rows that it
+                     * changes, so its rows replace the rows with the same IX of its master
+                     * shape. Deleted rows (Del='1') are left out.
+                     * @return {Array} the two cells, null for a stop without color, or an
+                     * empty array without stops
+                     */
+                    Style.prototype.getGradientStopCells = function () {
+                        var none = { byIx: {}, list: [] };
+                        var section = this.sections["FillGradient"];
+                        var masterSection = (this.masterShape != null) ? this.masterShape.sections["FillGradient"] : null;
+                        var own = (section != null) ? section.getGradientStops() : none;
+                        var base = (masterSection != null) ? masterSection.getGradientStops() : none;
+                        var cells = [];
+                        for (var last = 0; last < 2; last++) {
+                            var stop = own.list[last ? own.list.length - 1 : 0];
+                            // The master's stop, past the ones that the shape has rows for
+                            var i = last ? base.list.length - 1 : 0;
+                            while (base.list[i] != null && own.byIx["ix" + base.list[i].ix] != null) {
+                                i += last ? -1 : 1;
+                            }
+                            var baseStop = base.list[i];
+                            if (stop == null || (baseStop != null && (last ? baseStop.ix > stop.ix : baseStop.ix < stop.ix))) {
+                                stop = baseStop;
+                            }
+                            if (stop != null) {
+                                // The shape's cell first, then the master's
+                                baseStop = base.byIx["ix" + stop.ix];
+                                cells.push((stop.cell == null && baseStop != null) ? baseStop.cell : stop.cell);
+                            }
+                        }
+                        return cells;
+                    };
                     Style.prototype.getFillColor = function () {
                         var fillGradientEnabled = this.getValue(this.getCellElement$java_lang_String(com.mxgraph.io.vsdx.mxVsdxConstants.FILL_GRADIENT_ENABLED), "0");
                         if ((function (o1, o2) { if (o1 && o1.equals) {
@@ -9855,10 +9983,11 @@ var com;
                         else {
                             return o1 === o2;
                         } })("1", fillGradientEnabled)) {
-                            var fillGradient = this.sections["FillGradient"] || (this.masterShape != null ? this.masterShape.sections["FillGradient"] : null);
-                            if (fillGradient != null) {
-                                var color = this.getColor(fillGradient.getIndexedCell("0", "GradientStopColor"));
-                                if (color != null && !(color.length === 0))
+                            var stopCells = this.getGradientStopCells();
+                            if (stopCells.length > 0) {
+                                var color = this.getColor(stopCells[0]);
+                                // Themed stops take the fill below, as in getGradient
+                                if (color != null && !(color.length === 0) && color != "Themed")
                                     return color;
                             }
                         }
@@ -10920,7 +11049,9 @@ var com;
                                 {
                                     /* put */ (this.imageData["iData"] = iData);
                                     if ((function (str, searchString) { var pos = str.length - searchString.length; var lastIndex = str.indexOf(searchString, pos); return lastIndex !== -1 && lastIndex === pos; })(target.toLowerCase(), ".bmp")) {
-                                        compression = "jpg";
+                                        // Converted to PNG or JPEG by mxVsdxCodec.decodeVsdx
+                                        // ("iVBO" is the start of the PNG signature in Base64)
+                                        compression = (iData.substring(0, 4) == "iVBO") ? "png" : "jpg";
                                     }
                                     /* put */ (this.imageData["iType"] = compression);
                                 }
@@ -12129,7 +12260,14 @@ var com;
                                 /* put */ (this.styleMap[mxConstants.STYLE_ALIGN] = this.getHorizontalAlign("0", false));
                                 if (!noOverflow)
                                 {
-                                    this.styleMap['overflow'] = 'width';
+                                    // Keeps the width of the text block, so paragraphs align in it as
+                                    // in Visio, which never clips text: it overflows below top aligned,
+                                    // above bottom aligned and evenly around middle aligned text
+                                    // (jgraph/drawio#5813). The key is a literal, as an older core
+                                    // has no constant for it: it ignores the key and shows taller middle
+                                    // aligned text top aligned, unclipped (see mxConstants.STYLE_BLOCK_OVERFLOW)
+                                    this.styleMap['overflow'] = 'block';
+                                    this.styleMap['blockOverflow'] = 'both';
                                 }
                                 return this.getHtmlTextContent(txtChildren);
                             }
@@ -12594,10 +12732,9 @@ var com;
                         // Only explicit gradients: the colors of themed ones (theme stops
                         // with modifiers) come out too strong (see isFillGradientEnabled)
                         if (this.getValue(this.getCellElement$java_lang_String(com.mxgraph.io.vsdx.mxVsdxConstants.FILL_GRADIENT_ENABLED), "0") == "1") {
-                            var fillGradient = this.sections["FillGradient"] || (this.masterShape != null ? this.masterShape.sections["FillGradient"] : null);
-                            if (fillGradient != null) {
-                                var rows = com.mxgraph.io.vsdx.mxVsdxUtils.getDirectChildNamedElements(fillGradient.elem, "Row");
-                                var color = (rows.length > 0) ? this.getColor(fillGradient.getIndexedCell(/* get */ rows[rows.length - 1].getAttribute("IX"), "GradientStopColor")) : null;
+                            var stopCells = this.getGradientStopCells();
+                            if (stopCells.length > 0) {
+                                var color = this.getColor(stopCells[stopCells.length - 1]);
                                 // Themed stops take the theme's gradient below
                                 if (color != null && !(color.length === 0) && color != "Themed")
                                     return color;
@@ -12628,6 +12765,32 @@ var com;
                      * @private
                      */
                     /*private*/ VsdxShape.prototype.getGradientDirection = function () {
+                        if (this.getValue(this.getCellElement$java_lang_String(com.mxgraph.io.vsdx.mxVsdxConstants.FILL_GRADIENT_ENABLED), "0") == "1") {
+                            // FillGradientDir 1 to 5 are radial gradients from a corner, the
+                            // center or an edge: draw.io has the one from the center
+                            var kind = parseInt(this.getValue(this.getCellElement$java_lang_String("FillGradientDir"), "0"));
+                            if (kind >= 1 && kind <= 5) {
+                                return "radial";
+                            }
+                            // A linear gradient runs from the first stop at FillGradientAngle
+                            // (radians), clockwise from east on the page, to the nearest of
+                            // the four directions of draw.io (within 45 degrees). Without
+                            // the cell it keeps the default, south (Visio's 90 degrees).
+                            var angle = parseFloat(this.getValue(this.getCellElement$java_lang_String("FillGradientAngle"), ""));
+                            if (isFinite(angle)) {
+                                var deg = ((angle * 180 / Math.PI) % 360 + 360) % 360;
+                                if (deg < 45 || deg >= 315) {
+                                    return mxConstants.DIRECTION_EAST;
+                                }
+                                else if (deg < 135) {
+                                    return mxConstants.DIRECTION_SOUTH;
+                                }
+                                else if (deg < 225) {
+                                    return mxConstants.DIRECTION_WEST;
+                                }
+                                return mxConstants.DIRECTION_NORTH;
+                            }
+                        }
                         var direction = "";
                         var fillPattern = this.getValue(this.getCellElement$java_lang_String(com.mxgraph.io.vsdx.mxVsdxConstants.FILL_PATTERN), "0");
                         if ((function (o1, o2) { if (o1 && o1.equals) {
@@ -12719,8 +12882,8 @@ var com;
                      */
                     VsdxShape.prototype.getTopSpacing = function () {
                         var topMargin = this.getTextTopMargin();
-                        topMargin = (topMargin / 2 - 2.8) * 100 / 100;
-                        return topMargin;
+                        // draw.io adds spacing (2 by default) to each side of the label
+                        return topMargin - 2;
                     };
                     /**
                      * Returns the bottom spacing of the label in pixels.<br/>
@@ -12729,8 +12892,8 @@ var com;
                      */
                     VsdxShape.prototype.getBottomSpacing = function () {
                         var bottomMargin = this.getTextBottomMargin();
-                        bottomMargin = (bottomMargin / 2 - 2.8) * 100 / 100;
-                        return bottomMargin;
+                        // draw.io adds spacing (2 by default) to each side of the label
+                        return bottomMargin - 2;
                     };
                     /**
                      * Returns the left spacing of the label in pixels.<br/>
@@ -12739,8 +12902,8 @@ var com;
                      */
                     VsdxShape.prototype.getLeftSpacing = function () {
                         var leftMargin = this.getTextLeftMargin();
-                        leftMargin = (leftMargin / 2 - 2.8) * 100 / 100;
-                        return leftMargin;
+                        // draw.io adds spacing (2 by default) to each side of the label
+                        return leftMargin - 2;
                     };
                     /**
                      * Returns the right spacing of the label in pixels.<br/>
@@ -12749,8 +12912,8 @@ var com;
                      */
                     VsdxShape.prototype.getRightSpacing = function () {
                         var rightMargin = this.getTextRightMargin();
-                        rightMargin = (rightMargin / 2 - 2.8) * 100 / 100;
-                        return rightMargin;
+                        // draw.io adds spacing (2 by default) to each side of the label
+                        return rightMargin - 2;
                     };
                     /**
                      * Checks if the label must be rotated.<br/>
@@ -14666,7 +14829,10 @@ var com;
                             txtAngleV = 0;
                         }
                         var pinAngle = txtAngleV;
-                        var textLabel = this.getTextLabel(txtWV < 1 || txtHV < 1);
+                        // A text block of zero width or height (getWidth and getHeight return 1 for
+                        // 0, as for the Height of 1D shapes) gets no overflow: its label fits the text
+                        // like an edge label, so a text background only covers the text, as in Visio
+                        var textLabel = this.getTextLabel(txtWV <= 1 || txtHV <= 1);
                         if (textLabel != null && !(textLabel.length === 0)) {
                         	var styleMap = mxUtils.clone(this.getStyleMap()) || {};
                             /* put */ (styleMap[mxConstants.STYLE_FILLCOLOR] = mxConstants.NONE);

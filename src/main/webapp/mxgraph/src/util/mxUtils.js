@@ -80,9 +80,15 @@ var mxUtils =
 	/**
 	 * Variable: lightDarkColorRegex
 	 * 
-	 * Regular expression for parsing light-dark CSS values.
+	 * Regular expression for parsing light-dark CSS values. The arguments of
+	 * rgb, rgba and var may contain up to 8 functions without functions in them
+	 * (eg. var(--a, rgb(0, 0, 0)) or rgb(0 0 0 / var(--a))), so that the search
+	 * is linear in the length of the value and the backtracking of the regular
+	 * expression is limited (millions of functions overflowed its stack).
+	 * Arguments up to an unmatched closing parenthesis searched the rest of the
+	 * value at each light-dark in it.
 	 */
-	lightDarkColorRegex: /light-dark\(\s*(#[0-9a-fA-F]{3,8}|rgba?\([^)]+\)|var\([^)]+\)|[a-zA-Z]+)\s*,\s*(#[0-9a-fA-F]{3,8}|rgba?\([^)]+\)|var\([^)]+\)|[a-zA-Z]+)\s*\)/,
+	lightDarkColorRegex: /light-dark\(\s*(#[0-9a-fA-F]{3,8}|rgba?\([^()]+(?:\([^()]*\)[^()]*){0,8}\)|var\([^()]+(?:\([^()]*\)[^()]*){0,8}\)|[a-zA-Z]+)\s*,\s*(#[0-9a-fA-F]{3,8}|rgba?\([^()]+(?:\([^()]*\)[^()]*){0,8}\)|var\([^()]+(?:\([^()]*\)[^()]*){0,8}\)|[a-zA-Z]+)\s*\)/,
 
 	/**
 	 * Variable: varColorRegex
@@ -257,7 +263,14 @@ var mxUtils =
 
 				if (needsQuotes)
 				{
-					tokens[i] = "'" + tokens[i].replace(/'/g, "\\'") + "'";
+					// Keeps escapes and escapes quotes, line ends and a backslash
+					// that would escape the closing quote, so that the family ends
+					// at the closing quote
+					tokens[i] = "'" + tokens[i].replace(/\\[^\n\r\f]|\\|['\n\r\f]/g, function(match)
+					{
+						return (match.length == 2) ? match : ((match == '\\') ? '\\\\' :
+							((match == '\'') ? '\\\'' : '\\' + match.charCodeAt(0).toString(16) + ' '));
+					}) + "'";
 				}
 			}
 
@@ -1270,6 +1283,11 @@ var mxUtils =
 	 * given node. This method should only be used to print XML for reading,
 	 * use <getXml> instead to obtain a string for processing.
 	 * 
+	 * A prefix of the name of an element or of an attribute that is not
+	 * declared on the element or on an ancestor that is written, eg. as it
+	 * was declared on an ancestor of the given node, is declared on the
+	 * element, as the result would not parse.
+	 * 
 	 * Parameters:
 	 * 
 	 * node - DOM node to return the XML for.
@@ -1278,8 +1296,12 @@ var mxUtils =
 	 * indent - Optional string that represents the current indentation.
 	 * Default is an empty string.
 	 * newline - Option string that represents a linefeed. Default is '\n'.
+	 * ns - Optional default namespace of the parent. Used in recursive calls.
+	 * prefixes - Optional object that maps the prefixes that are declared on
+	 * the ancestors that are written to their namespaces. Used in recursive
+	 * calls.
 	 */
-	getPrettyXml: function(node, tab, indent, newline, ns)
+	getPrettyXml: function(node, tab, indent, newline, ns, prefixes)
 	{
 		var result = [];
 		
@@ -1289,19 +1311,30 @@ var mxUtils =
 			indent = (indent != null) ? indent : '';
 			newline = (newline != null) ? newline : '\n';
 			
-			if (node.namespaceURI != null && node.namespaceURI != ns)
+			if (node.nodeType == mxConstants.NODETYPE_ELEMENT)
 			{
-				ns = node.namespaceURI;
-				
-				if (node.getAttribute('xmlns') == null)
+				// Declares the namespace of an element without a prefix that
+				// differs from the default namespace of the parent. The
+				// namespace of a prefixed element is declared with its prefix
+				// below, as a default namespace would put its children without
+				// a prefix into the namespace.
+				if (node.prefix == null && node.namespaceURI != null &&
+					node.namespaceURI != ns && node.getAttribute('xmlns') == null)
 				{
 					node.setAttribute('xmlns', node.namespaceURI);
+				}
+
+				// Default namespace of the children (getAttribute, as the light
+				// elements of the stencil bundle have no hasAttribute)
+				if (node.getAttribute('xmlns') != null)
+				{
+					ns = node.getAttribute('xmlns');
 				}
 			}
 			
 			if (node.nodeType == mxConstants.NODETYPE_DOCUMENT)
 			{
-				result.push(mxUtils.getPrettyXml(node.documentElement, tab, indent, newline, ns));
+				result.push(mxUtils.getPrettyXml(node.documentElement, tab, indent, newline, ns, prefixes));
 			}
 			else if (node.nodeType == mxConstants.NODETYPE_DOCUMENT_FRAGMENT)
 			{
@@ -1311,7 +1344,7 @@ var mxUtils =
 				{
 					while (tmp != null)
 					{
-						result.push(mxUtils.getPrettyXml(tmp, tab, indent, newline, ns));
+						result.push(mxUtils.getPrettyXml(tmp, tab, indent, newline, ns, prefixes));
 						tmp = tmp.nextSibling;
 					}
 				}
@@ -1351,6 +1384,11 @@ var mxUtils =
 				// and converts all HTML entities in the values
 				var attrs = node.attributes;
 
+				// Prefixes declared on this node and on the ancestors that are
+				// written, and the node and attributes with other prefixes
+				var scope = prefixes;
+				var prefixed = (node.prefix != null) ? [node] : null;
+
 				if (attrs != null)
 				{
 					for (var i = 0; i < attrs.length; i++)
@@ -1358,6 +1396,43 @@ var mxUtils =
 						var val = mxUtils.htmlEntities(mxUtils.zapGremlins(
 							attrs[i].value)).replace(/\r/g, '&#xd;');
 						result.push(' ' + attrs[i].nodeName + '="' + val + '"');
+
+						if (attrs[i].prefix == 'xmlns')
+						{
+							// Prototype-free so that prefixes such as __proto__
+							// or constructor are plain keys
+							scope = (scope !== prefixes) ? scope : Object.create(prefixes || null);
+							scope[attrs[i].localName] = attrs[i].value;
+						}
+						else if (attrs[i].prefix != null)
+						{
+							prefixed = prefixed || [];
+							prefixed.push(attrs[i]);
+						}
+					}
+				}
+
+				// Declares the prefixes that are not declared on this node or on
+				// an ancestor that is written, eg. as they were declared on an
+				// ancestor of the given node, as the result would not parse. A
+				// prefix that this node declares for another namespace, which
+				// the DOM allows, is not declared again.
+				if (prefixed != null)
+				{
+					for (var i = 0; i < prefixed.length; i++)
+					{
+						var prefix = prefixed[i].prefix;
+						var uri = prefixed[i].namespaceURI;
+
+						if (prefix != 'xml' && prefix != 'xmlns' && uri != null &&
+							(scope == null || scope[prefix] != uri) &&
+							!node.hasAttribute('xmlns:' + prefix))
+						{
+							scope = (scope !== prefixes) ? scope : Object.create(prefixes || null);
+							scope[prefix] = uri;
+							result.push(' xmlns:' + prefix + '="' + mxUtils.htmlEntities(
+								mxUtils.zapGremlins(uri)).replace(/\r/g, '&#xd;') + '"');
+						}
 					}
 				}
 
@@ -1371,7 +1446,7 @@ var mxUtils =
 					
 					while (tmp != null)
 					{
-						result.push(mxUtils.getPrettyXml(tmp, tab, indent + tab, newline, ns));
+						result.push(mxUtils.getPrettyXml(tmp, tab, indent + tab, newline, ns, scope));
 						tmp = tmp.nextSibling;
 					}
 					
@@ -2559,6 +2634,63 @@ var mxUtils =
 	},
 
 	/**
+	 * Function: isNestedDeeper
+	 *
+	 * Returns true if the functions and blocks in the given string are nested
+	 * deeper than the given depth. Like in CSS, a block ends only at its own
+	 * closing character outside of strings, comments and escapes. Unquoted URLs
+	 * are read like other values, which counts at least the levels of CSS.
+	 */
+	isNestedDeeper: function(value, depth)
+	{
+		var closing = [];
+		var quote = null;
+
+		for (var i = 0; i < value.length; i++)
+		{
+			var c = value.charAt(i);
+
+			if (c == '\\')
+			{
+				// Skips the escaped character, also in strings
+				i++;
+			}
+			else if (quote != null)
+			{
+				// A newline ends a bad string
+				if (c == quote || c == '\n' || c == '\r' || c == '\f')
+				{
+					quote = null;
+				}
+			}
+			else if (c == '"' || c == '\'')
+			{
+				quote = c;
+			}
+			else if (c == '/' && value.charAt(i + 1) == '*')
+			{
+				var end = value.indexOf('*/', i + 2);
+				i = (end < 0) ? value.length : end + 1;
+			}
+			else if (c == '(' || c == '[' || c == '{')
+			{
+				closing.push((c == '(') ? ')' : ((c == '[') ? ']' : '}'));
+
+				if (closing.length > depth)
+				{
+					return true;
+				}
+			}
+			else if (closing.length > 0 && c == closing[closing.length - 1])
+			{
+				closing.pop();
+			}
+		}
+
+		return false;
+	},
+
+	/**
 	 * Function: getLightDarkColor
 	 * 
 	 * Returns an object with light, dark and cssText properties for the
@@ -3159,8 +3291,26 @@ var mxUtils =
 			if (constraintRotationEnabled == 1)
 			{
 				rotation = mxUtils.getValue(terminal.style, mxConstants.STYLE_ROTATION, 0);
+
+				// The same turn between -180 (exclusive) and 180, so that eg. 270
+				// (stored by the rotation handle) gives the side of -90: unchanged
+				// for every angle in that range, as the quadrants below expect.
+				// Exact: % has no rounding error, and nor has adding or
+				// subtracting 360 for a remainder of more than 180 (mxUtils.mod
+				// adds 360 to every angle, which rounded 45.000000000000014
+				// to 45 and so changed its side).
+				rotation = rotation % 360;
+
+				if (rotation > 180)
+				{
+					rotation -= 360;
+				}
+				else if (rotation <= -180)
+				{
+					rotation += 360;
+				}
 			}
-			
+
 			var quad = 0;
 
 			if (rotation > 45)
@@ -4033,6 +4183,27 @@ var mxUtils =
 	},
 
 	/**
+	 * Function: normalizeAngle
+	 *
+	 * Returns the given angle in degrees as the same turn between 0
+	 * (inclusive) and 360 (exclusive), eg. 145 for -215 and 0 for 360. The
+	 * result is rounded to 10 decimals, which removes the error of the
+	 * floating point sum (-241.3 + 360 is 118.69999999999999) and keeps
+	 * every angle that a gesture or a field gives. Returns NaN for NaN.
+	 *
+	 * Parameters:
+	 *
+	 * angle - Number that specifies the angle in degrees.
+	 */
+	normalizeAngle: function(angle)
+	{
+		var result = Math.round(mxUtils.mod(angle, 360) * 1e10) / 1e10;
+
+		// Rounding can give 360 (eg. for -1e-12) and -0 (for -0)
+		return (result >= 360 || result == 0) ? 0 : result;
+	},
+
+	/**
 	 * Function: unscale
 	 *
 	 * Returns the given scaled coordinate in model units, that is, divided by
@@ -4693,7 +4864,9 @@ var mxUtils =
 	 * Function: parseColor
 	 * 
 	 * Returns an object with r, g, b and a properties in the range 0-255, or
-	 * 0-1 for a with 1 being the default if alpha was not specified.
+	 * 0-1 for a with 1 being the default if alpha was not specified. Hex colors
+	 * may have 3, 4, 6 or 8 digits as in CSS (#RGB, #RGBA, #RRGGBB or #RRGGBBAA),
+	 * so parseColor('#333') is parseColor('#333333').
 	 */
 	parseColor: function(color, alpha)
 	{
@@ -4725,6 +4898,19 @@ var mxUtils =
 				}
 
 				color = color.substring(1);
+
+				// Expands the short forms #RGB and #RGBA as in CSS
+				if (color.length == 3 || color.length == 4)
+				{
+					var digits = color;
+					color = '';
+
+					for (var i = 0; i < digits.length; i++)
+					{
+						color += digits.charAt(i) + digits.charAt(i);
+					}
+				}
+
 				var r = parseInt(color.substr(0, 2), 16);
 				var g = parseInt(color.substr(2, 2), 16);
 				var b = parseInt(color.substr(4, 2), 16);
@@ -6015,6 +6201,8 @@ var mxUtils =
 			fontScale: (opts != null) ? opts.fontScale : null,
 			fontSize: (opts != null && opts.fontSize != null) ?
 				opts.fontSize : mxConstants.DEFAULT_FONTSIZE,
+			// Characters of the styles checked (see maxCheckedStyleLength)
+			checkedLength: 0,
 			createElement: (opts != null && opts.createElement != null) ?
 				opts.createElement : function(tagName)
 				{
@@ -6166,6 +6354,22 @@ var mxUtils =
 	},
 
 	/**
+	 * Function: getTextFill
+	 *
+	 * Returns the fill of SVG text (see <getLightDarkColor>) for the given text
+	 * color of an HTML element, or null if the text inherits its fill. This is
+	 * the case for no color and for colors with references, which are valid as
+	 * a fill (see <hasResourceReference>), or with strings, as the part of a
+	 * string that looks like a light-dark color would be used.
+	 */
+	getTextFill: function(color)
+	{
+		return (color != null && color != '' && !/["']/.test(color) &&
+			!mxUtils.hasResourceReference(color)) ?
+			mxUtils.getLightDarkColor(color) : null;
+	},
+
+	/**
 	 * Function: convertHtmlBlocksToSvg
 	 *
 	 * Converts HTML with block elements to SVG text elements inside a group.
@@ -6181,14 +6385,10 @@ var mxUtils =
 		var isFirst = true;
 		var result = true;
 
-		function processBlockInlineContent(child, blockStyle, blockFontSize, textColor)
+		function processBlockInlineContent(child, blockStyle, blockFontSize, fillColor)
 		{
 			var marginTop = blockStyle.marginTop;
 			var marginBottom = blockStyle.marginBottom;
-
-			// CSS color is fill in SVG, resolved in processChildren
-			var fillColor = (textColor != null && textColor != '') ?
-				mxUtils.getLightDarkColor(textColor) : null;
 
 			if (child.style != null)
 			{
@@ -6363,12 +6563,8 @@ var mxUtils =
 				mxUtils.getBlockElementStyle(node.nodeName) == null;
 		}
 
-		function processAnonymousInlineRun(nodes, textColor)
+		function processAnonymousInlineRun(nodes, fillColor)
 		{
-			// CSS color is fill in SVG, inherited from the parent block
-			var fillColor = (textColor != null && textColor != '') ?
-				mxUtils.getLightDarkColor(textColor) : null;
-
 			// Creates a temporary span container for the inline nodes
 			var tempContainer = document.createElement('span');
 
@@ -6474,7 +6670,7 @@ var mxUtils =
 			isFirst = false;
 		}
 
-		function processChildren(parentElt, inheritedColor)
+		function processChildren(parentElt, inheritedFill)
 		{
 			for (var i = 0; i < parentElt.childNodes.length && result; i++)
 			{
@@ -6493,7 +6689,7 @@ var mxUtils =
 					}
 
 					i--; // Adjust for the for-loop increment
-					processAnonymousInlineRun(inlineRun, inheritedColor);
+					processAnonymousInlineRun(inlineRun, inheritedFill);
 					continue;
 				}
 
@@ -6513,19 +6709,19 @@ var mxUtils =
 					continue;
 				}
 
-				// Resolves the effective text color of the block
-				var childColor = (child.style != null && child.style.color != '') ?
-					child.style.color : inheritedColor;
+				// CSS color is fill in SVG, inherited from the parent block
+				var fillColor = ((child.style != null) ?
+					mxUtils.getTextFill(child.style.color) : null) || inheritedFill;
 
 				// DIV with nested block children: flatten into current block flow
 				if (child.nodeName == 'DIV' && mxUtils.containsBlockChild(child))
 				{
-					processChildren(child, childColor);
+					processChildren(child, fillColor);
 				}
 				else
 				{
 					processBlockInlineContent(child, blockStyle,
-						baseFontSize * blockStyle.sizeFactor, childColor);
+						baseFontSize * blockStyle.sizeFactor, fillColor);
 				}
 			}
 		}
@@ -6537,6 +6733,101 @@ var mxUtils =
 		offset.textHeight = cursorY;
 
 		return result;
+	},
+
+	/**
+	 * Variable: maxCheckedStyleLength
+	 *
+	 * Maximum number of characters of the styles that <convertHtmlToSvg>
+	 * checks for one label (see <checkSharedStyle>). A label that needs more
+	 * is not converted and the caller falls back to foreignObject, as the
+	 * checks take time with the number of elements times the length of their
+	 * styles, which can be much more than the label itself, eg. for an element
+	 * with a long style that is not closed before many blocks: the HTML parser
+	 * opens it again in each block. The word wrap of a label that is converted
+	 * checks as many characters of the styles that it writes, and the blocks
+	 * after that are not wrapped (see <mxSvgCanvas2D.wrapSvgTextElement>).
+	 * Default is 1000000.
+	 */
+	maxCheckedStyleLength: 1000000,
+
+	/**
+	 * Function: checkWrittenStyle
+	 *
+	 * Hook that is called after the style property of the given element from
+	 * a label was changed, with the value of the style attribute before that
+	 * (null if there was none). Returns true if the change was undone. This
+	 * implementation returns false.
+	 */
+	checkWrittenStyle: function(elt, style)
+	{
+		return false;
+	},
+
+	/**
+	 * Function: checkSharedStyle
+	 *
+	 * Calls <checkWrittenStyle> for the given element, which had no style
+	 * before. The clones of an element (see <splitAtBr>) share a record, which
+	 * the given source holds if it is such a clone or an element that was
+	 * checked for one. The record keeps the last style that was checked for
+	 * them and whether it was removed: an element with the same style gets
+	 * that result without a check, so that a style around many lines is
+	 * checked once and not for each line. Only a check that kept or removed
+	 * the style is shared (see <getSharedStyle> for the record). The length
+	 * of each style that is checked here is added to opts.checkedLength if
+	 * opts is given (see <convertHtmlToSvg>). Returns false if that is more
+	 * than <maxCheckedStyleLength>.
+	 */
+	checkSharedStyle: function(elt, source, opts)
+	{
+		var checked = mxUtils.getSharedStyle(source);
+		var value = elt.getAttribute('style');
+
+		if (checked == null || value == null || checked.value !== value)
+		{
+			mxUtils.checkWrittenStyle(elt, null);
+
+			if (opts != null && value != null)
+			{
+				opts.checkedLength += value.length;
+			}
+
+			if (checked != null)
+			{
+				var style = elt.getAttribute('style');
+				checked.value = (style == null || style === value) ? value : null;
+				checked.removed = style == null;
+			}
+		}
+		else if (checked.removed)
+		{
+			elt.removeAttribute('style');
+		}
+
+		if (checked != null)
+		{
+			elt.mxCheckedStyle = checked;
+		}
+
+		return opts == null || !(opts.checkedLength > mxUtils.maxCheckedStyleLength);
+	},
+
+	/**
+	 * Function: getSharedStyle
+	 *
+	 * Returns the record that the clones of an element share (see <splitAtBr>
+	 * and <checkSharedStyle>) if the given element holds one, or null. Only a
+	 * plain record that the element holds itself is returned, not a property
+	 * that it inherits or an element with that name in a form.
+	 */
+	getSharedStyle: function(source)
+	{
+		var shared = (source != null && Object.prototype.hasOwnProperty.call(
+			source, 'mxCheckedStyle')) ? source.mxCheckedStyle : null;
+
+		return (shared != null && Object.getPrototypeOf(shared) ===
+			Object.prototype) ? shared : null;
 	},
 
 	/**
@@ -6598,10 +6889,11 @@ var mxUtils =
 					child.nodeName == 'SPAN' || child.nodeName == 'FONT' ||
 					child.nodeName == 'STRIKE' || child.nodeName == 'U'))
 				{
-					// Uses original CSS style
+					// Uses original CSS style, not cssText as some values are
+					// written in a form that is parsed to something else
 					if (child.style.cssText != '')
 					{
-						tspan.style.cssText = child.style.cssText;
+						tspan.setAttribute('style', child.getAttribute('style'));
 					}
 
 					if (child.getAttribute('face') != null)
@@ -6612,12 +6904,11 @@ var mxUtils =
 
 					// CSS color is fill in SVG, color attribute (eg. on font
 					// elements created by the cell editor) as fallback
-					var textColor = (child.style.color != '') ?
-						child.style.color : child.getAttribute('color');
+					var cssColor = mxUtils.getTextFill((child.style.color != '') ?
+						child.style.color : child.getAttribute('color'));
 
-					if (textColor != null && textColor != '')
+					if (cssColor != null)
 					{
-						var cssColor = mxUtils.getLightDarkColor(textColor);
 						tspan.setAttribute('fill', cssColor.light);
 						tspan.style.fill = cssColor.cssText;
 						tspan.style.color = '';
@@ -6710,7 +7001,10 @@ var mxUtils =
 							childFontScale / baseFontSize) + 'em';
 					}
 
-					result = mxUtils.convertHtmlInlineToSvg(child, tspan, offset,
+					// The clones of an element share the check (see splitAtBr),
+					// and a label with too many styles to check is not converted
+					result = mxUtils.checkSharedStyle(tspan, child, opts) &&
+						mxUtils.convertHtmlInlineToSvg(child, tspan, offset,
 						childFontScale, childEffectiveFontSize, opts);
 				}
 				else
@@ -6825,6 +7119,12 @@ var mxUtils =
 				{
 					var subLines = mxUtils.splitAtBr(child);
 
+					// The clones have the same style, which is checked once
+					// (see checkSharedStyle) and counted once as CSS of the
+					// label when it is wrapped (see mxSvgCanvas2D)
+					var checked = {value: null, removed: false, counted: false,
+						wrapped: false};
+
 					for (var j = 0; j < subLines.length; j++)
 					{
 						if (j > 0)
@@ -6835,6 +7135,7 @@ var mxUtils =
 						if (subLines[j].length > 0)
 						{
 							var wrapper = child.cloneNode(false);
+							wrapper.mxCheckedStyle = checked;
 
 							for (var k = 0; k < subLines[j].length; k++)
 							{

@@ -268,8 +268,8 @@
 					50, 100, 'HEPA', 'Gas Filter (HEPA)', null, null, this.getTagsForStencil(gn, 'gas_filter_(hepa)', dt).join(' ')),
 			this.createVertexTemplateEntry(sb + 'liquid_filter;', 
 					50, 100, '', 'Liquid Filter', null, null, this.getTagsForStencil(gn, 'liquid_filter', dt).join(' ')),
-			this.createVertexTemplateEntry(sb + 'liquid_Filter_(bag,_candle,_cartridge);', 
-					50, 100, '', 'Liquid Filter (Bag, Candle, Cartridge)', null, null, this.getTagsForStencil(gn, 'liquid_Filter_(bag,_candle,_cartridge)', dt).join(' ')),
+			this.createVertexTemplateEntry(sb + 'liquid_filter_(bag,_candle,_cartridge);',
+					50, 100, '', 'Liquid Filter (Bag, Candle, Cartridge)', null, null, this.getTagsForStencil(gn, 'liquid_filter_(bag,_candle,_cartridge)', dt).join(' ')),
 			this.createVertexTemplateEntry(sb + 'liquid_filter_(belt,_roll);', 
 					50, 100, '', 'Liquid Filter (Belt, Roll)', null, null, this.getTagsForStencil(gn, 'liquid_filter_(belt,_roll)', dt).join(' ')),
 			this.createVertexTemplateEntry(s + 'liquid_filter_(biological);', 
@@ -487,7 +487,7 @@
 		
 		this.addPaletteFunctions('pidMisc', 'Process Engineering / Misc', false,
 		[
-			this.createVertexTemplateEntry(s + 'misc.fan;fanType=common', 
+			this.createVertexTemplateEntry(s + 'misc.fan;fanType=common;perimeter=ellipsePerimeter;', 
 					50, 50, '', 'Fan', null, null, this.getTagsForStencil(gn, 'fan', dt).join(' ')),
 			this.createVertexTemplateEntry(s + 'misc.column;columnType=common', 
 					50, 120, '', 'Column', null, null, this.getTagsForStencil(gn, 'column', dt).join(' ')),

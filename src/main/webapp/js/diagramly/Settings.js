@@ -114,6 +114,31 @@ var mxSettings =
 			mxSettings.save();
 		}
 	},
+	/**
+	 * Returns the stored format and settings of the last export
+	 * ({format, values}) or null. The value is unvalidated and must be
+	 * sanitized by the caller (see EditorUi.sanitizeLastExport).
+	 */
+	getLastExport: function()
+	{
+		var value = (mxSettings.settings != null) ?
+			mxSettings.settings.lastExport : null;
+
+		return (value != null && typeof value === 'object' &&
+			!Array.isArray(value)) ? value : null;
+	},
+	/**
+	 * Stores the given format and settings of the last export
+	 * (see EditorUi.storeLastExport).
+	 */
+	setLastExport: function(value)
+	{
+		if (mxSettings.settings != null)
+		{
+			mxSettings.settings.lastExport = value;
+			mxSettings.save();
+		}
+	},
 	getGridColor: function(darkMode)
 	{
 		var result = (darkMode) ? mxSettings.settings.darkGridColor :
@@ -258,6 +283,25 @@ var mxSettings =
 	{
 		mxSettings.settings.formatWidth = formatWidth;
 	},
+	// The width of the right panel in px that the user dragged (panelResize,
+	// see EditorUi.updatePanelResizer in PanelHost.js) or null for the default
+	getPanelWidth: function()
+	{
+		var value = parseInt(mxSettings.settings.panelWidth);
+
+		return (isNaN(value) || value <= 0) ? null : value;
+	},
+	setPanelWidth: function(value)
+	{
+		if (value == null)
+		{
+			delete mxSettings.settings.panelWidth;
+		}
+		else
+		{
+			mxSettings.settings.panelWidth = value;
+		}
+	},
 	getSidebarWidth: function()
 	{
 		return mxSettings.settings.sidebarWidth;
@@ -329,6 +373,275 @@ var mxSettings =
 	{
 		mxSettings.settings.isRulerOn = value;
 	},
+	/**
+	 * Pen only of Freehand and Brush (mxFreehand.setPenOnly), off by default.
+	 */
+	isPenOnly: function()
+	{
+		return mxSettings.settings.penOnly == true;
+	},
+	setPenOnly: function(value)
+	{
+		mxSettings.settings.penOnly = value;
+	},
+	/**
+	 * Returns the choice of the user in Settings › Canvas of Fusion for the
+	 * given feature of Editor.canvasFeatures (true or false), or null if the
+	 * user chose none (see Editor.getFeatureUserValue).
+	 */
+	getCanvasFeature: function(name)
+	{
+		// Read on every Editor.isFeatureEnabled of Fusion, so without a copy:
+		// only the known keys with true or false (parse sanitizes them too)
+		var features = (mxSettings.settings != null) ? mxSettings.settings.canvasFeatures : null;
+
+		return (features != null && typeof features === 'object' && typeof Editor !== 'undefined' &&
+			mxUtils.indexOf(Editor.canvasFeatures, name) >= 0 &&
+			Object.prototype.hasOwnProperty.call(features, name) &&
+			typeof features[name] === 'boolean') ? features[name] : null;
+	},
+	/**
+	 * Sets the choice of the user for the given feature of
+	 * Editor.canvasFeatures: true or false, or null to remove it, so that the
+	 * default of Fusion applies. Other names are ignored. The caller saves
+	 * the settings.
+	 */
+	setCanvasFeature: function(name, value)
+	{
+		if (mxSettings.settings != null && typeof Editor !== 'undefined' &&
+			mxUtils.indexOf(Editor.canvasFeatures, name) >= 0)
+		{
+			var features = mxSettings.sanitizeCanvasFeatures(
+				mxSettings.settings.canvasFeatures) || {};
+
+			if (value == null)
+			{
+				delete features[name];
+			}
+			else
+			{
+				features[name] = value === true;
+			}
+
+			if (Object.keys(features).length > 0)
+			{
+				mxSettings.settings.canvasFeatures = features;
+			}
+			else
+			{
+				delete mxSettings.settings.canvasFeatures;
+			}
+		}
+	},
+	/**
+	 * Returns a new object with the keys of Editor.canvasFeatures of the given
+	 * stored value whose values are true or false, or null if it has none:
+	 * the stored settings are untrusted, so other keys (also __proto__ or
+	 * constructor) and other values are dropped.
+	 */
+	sanitizeCanvasFeatures: function(value)
+	{
+		var result = null;
+
+		if (value != null && typeof value === 'object' && !Array.isArray(value) &&
+			typeof Editor !== 'undefined' && Editor.canvasFeatures != null)
+		{
+			for (var i = 0; i < Editor.canvasFeatures.length; i++)
+			{
+				var key = Editor.canvasFeatures[i];
+
+				if (Object.prototype.hasOwnProperty.call(value, key) &&
+					typeof value[key] === 'boolean')
+				{
+					result = (result != null) ? result : {};
+					result[key] = value[key];
+				}
+			}
+		}
+
+		return result;
+	},
+	/**
+	 * The values of the type and the arrow size of new connectors in
+	 * Settings › Canvas of Fusion (Nr. 16 of the acceptance of Fusion, see
+	 * EditorUi.prototype.applyNewConnectorKeys in SimpleCalm.js).
+	 */
+	newConnectorValues: {type: ['straight', 'orthogonal', 'curved'], arrowSize: ['small', 'large']},
+	/**
+	 * Returns the type or the arrow size (key type or arrowSize) of new
+	 * connectors that the user chose in Settings › Canvas of Fusion, or null
+	 * for the default of the theme.
+	 */
+	getNewConnector: function(key)
+	{
+		var value = mxSettings.sanitizeNewConnector((mxSettings.settings != null) ?
+			mxSettings.settings.newConnector : null);
+
+		return (value != null && Object.prototype.hasOwnProperty.call(value, key)) ? value[key] : null;
+	},
+	/**
+	 * Sets the type or the arrow size of new connectors (see getNewConnector),
+	 * null for the default of the theme. Other keys and values are ignored.
+	 * The caller saves the settings.
+	 */
+	setNewConnector: function(key, value)
+	{
+		if (mxSettings.settings != null && Object.prototype.hasOwnProperty.call(
+			mxSettings.newConnectorValues, key))
+		{
+			var current = mxSettings.sanitizeNewConnector(mxSettings.settings.newConnector) || {};
+
+			if (value != null && mxUtils.indexOf(mxSettings.newConnectorValues[key], value) >= 0)
+			{
+				current[key] = value;
+			}
+			else
+			{
+				delete current[key];
+			}
+
+			if (Object.keys(current).length > 0)
+			{
+				mxSettings.settings.newConnector = current;
+			}
+			else
+			{
+				delete mxSettings.settings.newConnector;
+			}
+		}
+	},
+	/**
+	 * Returns the look of the grid of the canvas that the user chose in
+	 * Settings › Canvas of Fusion ('dots' or 'lines'), or null for the
+	 * default of Fusion (see EditorUi.getSimpleGridStyle). The stored
+	 * settings are untrusted: any other value is null.
+	 */
+	getGridType: function()
+	{
+		var value = (mxSettings.settings != null) ? mxSettings.settings.gridType : null;
+
+		return (value === 'dots' || value === 'lines') ? value : null;
+	},
+	/**
+	 * Sets the look of the grid of the canvas of Fusion (see getGridType),
+	 * null or any other value for the default. The caller saves the
+	 * settings.
+	 */
+	setGridType: function(value)
+	{
+		if (mxSettings.settings != null)
+		{
+			if (value === 'dots' || value === 'lines')
+			{
+				mxSettings.settings.gridType = value;
+			}
+			else
+			{
+				delete mxSettings.settings.gridType;
+			}
+		}
+	},
+	/**
+	 * Returns a new object with the keys type and arrowSize of the given
+	 * stored value whose values are in newConnectorValues, or null if it has
+	 * none: the stored settings are untrusted, so other keys (also __proto__
+	 * or constructor) and other values are dropped.
+	 */
+	sanitizeNewConnector: function(value)
+	{
+		var result = null;
+
+		if (value != null && typeof value === 'object' && !Array.isArray(value))
+		{
+			for (var key in mxSettings.newConnectorValues)
+			{
+				if (Object.prototype.hasOwnProperty.call(value, key) && typeof value[key] === 'string' &&
+					mxUtils.indexOf(mxSettings.newConnectorValues[key], value[key]) >= 0)
+				{
+					result = (result != null) ? result : {};
+					result[key] = value[key];
+				}
+			}
+		}
+
+		return result;
+	},
+	/**
+	 * Pen pressure of Brush (mxFreehand.setPenPressure): on if the level of
+	 * Pressure is above 0, off by default.
+	 */
+	isPenPressure: function()
+	{
+		return mxSettings.getPenPressureLevel() > 0;
+	},
+	setPenPressure: function(value)
+	{
+		mxSettings.setPenPressureLevel((value) ? mxSettings.defaultPenPressureLevel : 0);
+	},
+	/**
+	 * The level of Pressure of Brush, 0 (off, the default) to 10; the effect
+	 * of mxFreehand is the level / 10. The switch Pen pressure of before (the
+	 * key penPressure, which stays in sync for older versions) on is the
+	 * recommended level. Where the switch disagrees with the level, an older
+	 * version changed it after the level, so the switch wins.
+	 */
+	defaultPenPressureLevel: 5,
+	maxPenPressureLevel: 10,
+	getPenPressureLevel: function()
+	{
+		var value = mxSettings.settings.penPressureLevel;
+		var on = mxSettings.settings.penPressure == true;
+		value = (typeof value === 'number' && isFinite(value)) ?
+			Math.max(0, Math.min(mxSettings.maxPenPressureLevel, Math.round(value))) : null;
+
+		return (value != null && (value > 0) == on) ? value :
+			((on) ? mxSettings.defaultPenPressureLevel : 0);
+	},
+	setPenPressureLevel: function(value)
+	{
+		value = (typeof value === 'number' && isFinite(value)) ?
+			Math.max(0, Math.min(mxSettings.maxPenPressureLevel, Math.round(value))) : 0;
+		mxSettings.settings.penPressureLevel = value;
+		mxSettings.settings.penPressure = value > 0;
+	},
+	/**
+	 * Hide on start of Draw (FreehandWindow.hideOptions): drawing starts
+	 * without its window, off by default.
+	 */
+	isFreehandHiddenOnStart: function()
+	{
+		return mxSettings.settings.freehandHiddenOnStart == true;
+	},
+	setFreehandHiddenOnStart: function(value)
+	{
+		mxSettings.settings.freehandHiddenOnStart = value;
+	},
+	/**
+	 * Show in toolbar of Draw in Fusion (EditorUi.isSimpleDrawInPill): true
+	 * or false as the user chose it, null for the default of the theme.
+	 */
+	getFreehandInToolbar: function()
+	{
+		var value = mxSettings.settings.freehandInToolbar;
+
+		return (value === true || value === false) ? value : null;
+	},
+	setFreehandInToolbar: function(value)
+	{
+		mxSettings.settings.freehandInToolbar = (value === true || value === false) ? value : null;
+	},
+	// The view of the page overview (PageOverview.js): tiles, list or null
+	// for the default of the theme
+	getPageOverviewView: function()
+	{
+		var value = mxSettings.settings.pageOverviewView;
+
+		return (value == 'tiles' || value == 'list') ? value : null;
+	},
+	setPageOverviewView: function(value)
+	{
+		mxSettings.settings.pageOverviewView = value;
+	},
 	getDraftSaveDelay: function()
 	{
 		return mxSettings.settings.draftSaveDelay;
@@ -368,7 +681,9 @@ var mxSettings =
 			windowStates: {},
 			// Persisted global current edge style (the toolbar dropdown's choice for
 			// new edges when nothing is selected). null => use the theme default.
-			currentEdgeStyle: null
+			currentEdgeStyle: null,
+			// New settings need no reset of the floating toolbar (see parse)
+			simpleFloatingToolbarReset: 1
 		};
 	},
 	init: function()
@@ -429,7 +744,60 @@ var mxSettings =
 		else
 		{
 			mxSettings.settings = config;
-			
+
+			// Only the known keys of Settings › Canvas with true or false
+			var canvasFeatures = mxSettings.sanitizeCanvasFeatures(
+				mxSettings.settings.canvasFeatures);
+
+			if (canvasFeatures != null)
+			{
+				mxSettings.settings.canvasFeatures = canvasFeatures;
+			}
+			else
+			{
+				delete mxSettings.settings.canvasFeatures;
+			}
+
+			// The floating toolbar of shapes of Fusion comes back once where it
+			// was stored off before 16 December 2026, by Hide floating toolbar
+			// (simpleHideFloatingToolbar) or Floating toolbar of Settings ›
+			// Canvas, also by Classic or Calm: the testers did not find it
+			// again (the driver, 16 December 2026: "Hier sehe ich noch immer
+			// keine Shape-Inline-Toolbar"). The marker keeps a choice after
+			// that (getDefaults has it for new settings)
+			if (mxSettings.settings.simpleFloatingToolbarReset !== 1)
+			{
+				delete mxSettings.settings.simpleHideFloatingToolbar;
+				var features = mxSettings.settings.canvasFeatures;
+
+				if (features != null && features.shapeInlineToolbars === false)
+				{
+					delete features.shapeInlineToolbars;
+
+					if (Object.keys(features).length == 0)
+					{
+						delete mxSettings.settings.canvasFeatures;
+					}
+				}
+
+				mxSettings.settings.simpleFloatingToolbarReset = 1;
+			}
+
+			// Only the known keys and values of new connectors (Settings › Canvas)
+			var newConnector = mxSettings.sanitizeNewConnector(mxSettings.settings.newConnector);
+
+			if (newConnector != null)
+			{
+				mxSettings.settings.newConnector = newConnector;
+			}
+			else
+			{
+				delete mxSettings.settings.newConnector;
+			}
+
+			// Only dots or lines as the grid type (Settings › Canvas)
+			mxSettings.setGridType(mxSettings.settings.gridType);
+
 			if (mxSettings.settings.plugins == null)
 			{
 				mxSettings.settings.plugins = [];
@@ -474,6 +842,15 @@ var mxSettings =
 			if (mxSettings.settings.lastAlert != null)
 			{
 				delete mxSettings.settings.lastAlert;
+			}
+
+			// The choice of the grid button of Fusion, which is gone (the driver,
+			// 11 December 2026): the look of the grid follows the width, the key
+			// gridType and the choice of Settings › Canvas (gridType here,
+			// EditorUi.getSimpleGridStyle)
+			if (mxSettings.settings.simpleGridStyle != null)
+			{
+				delete mxSettings.settings.simpleGridStyle;
 			}
 			
 			if (mxSettings.settings.pageFormat == null)

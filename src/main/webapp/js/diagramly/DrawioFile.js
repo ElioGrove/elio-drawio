@@ -102,13 +102,22 @@ Object.defineProperty(DrawioFile.prototype, 'savingFile',
 });
 
 /**
+ * Returns true while a save of this file is in progress. Default returns
+ * savingFile.
+ */
+DrawioFile.prototype.isSaving = function()
+{
+	return this.savingFile == true;
+};
+
+/**
  * Invokes the given function after the current save operation has ended,
  * or asynchronously if no save is in progress. Use this to wait for a save
  * before saving again instead of failing with App.ERROR_BUSY.
  */
 DrawioFile.prototype.afterSave = function(fn)
 {
-	if (this.savingFile)
+	if (this.isSaving())
 	{
 		if (this.afterSaveCallbacks == null)
 		{
@@ -141,7 +150,7 @@ DrawioFile.prototype.saveCompleted = function()
 		{
 			for (var i = 0; i < callbacks.length; i++)
 			{
-				if (this.savingFile)
+				if (this.isSaving())
 				{
 					this.afterSave(callbacks[i]);
 				}
@@ -1949,7 +1958,26 @@ DrawioFile.prototype.save = function(revision, success, error, unloading, overwr
 			}
 			else
 			{
-				this.loadFonts(doSave);
+				var open = this.ui.getCurrentFile() == this;
+
+				this.loadFonts(mxUtils.bind(this, function()
+				{
+					// If the file was closed meanwhile, the editor has the
+					// diagram of another file or none, and the save wrote
+					// that. Realtime files have their own pages. Closing the
+					// file has saved it with autosave (browser-tab-close-fonts).
+					if (open && this.ui.getCurrentFile() != this && !this.isRealtime())
+					{
+						if (error != null)
+						{
+							error();
+						}
+					}
+					else
+					{
+						doSave();
+					}
+				}));
 			}
 		}
 	}
@@ -3138,7 +3166,7 @@ DrawioFile.prototype.addLastChangeStatus = function()
 			var label = mxUtils.htmlEntities(mxResources.get('lastChange', [str]));
 			var rev = (this.isRevisionHistorySupported()) ? 'data-action="revisionHistory" ' : '';
 			var title = label + ((this.isRevisionHistorySupported()) ? ' - ' +
-				mxUtils.htmlEntities(mxResources.get('revisionHistory')) : '');
+				mxUtils.htmlEntities(mxResources.get('versionHistory')) : '');
 
 			this.ui.editor.setStatus('<div ' + rev + 'title="' + title + '">' + label + '</div>');
 		}));

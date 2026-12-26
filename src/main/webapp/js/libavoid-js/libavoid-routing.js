@@ -351,7 +351,9 @@
 	 * stencilFlipH/stencilFlipV when the shape is a stencil (stencil = true),
 	 * and anchorPointDirection=0, which keeps the connection points still
 	 * under a direction. Returns null for an untransformed shape. Set it as a
-	 * vertex's `frame` (computeRoutes, obstacleBounds, shapePin).
+	 * vertex's `frame` (computeRoutes, obstacleBounds, shapePin). A rotation
+	 * that is not a finite number is none, as in the renderer: Infinity % 360
+	 * is NaN, and a pin turned by NaN aborts libavoid.
 	 */
 	AvoidRouting.shapeFrame = function(style, stencil)
 	{
@@ -361,7 +363,7 @@
 		}
 
 		var rotation = parseFloat(style.rotation);
-		rotation = isNaN(rotation) ? 0 : ((rotation % 360) + 360) % 360;
+		rotation = isFinite(rotation) ? ((rotation % 360) + 360) % 360 : 0;
 		var direction = (style.direction == 'north' || style.direction == 'south' ||
 			style.direction == 'west') ? style.direction : null;
 		var flipH = style.flipH == 1 || (stencil == true && style.stencilFlipH == 1);
@@ -379,10 +381,12 @@
 	};
 
 	// {cos, sin} of a clockwise turn in degrees, EXACT for multiples of 90
-	// (the common case) so mapped pins land exactly on the box's sides.
+	// (the common case) so mapped pins land exactly on the box's sides. A
+	// turn that is not finite is none, as in shapeFrame (a frame may come
+	// from elsewhere).
 	function turn(degrees)
 	{
-		var r = ((degrees % 360) + 360) % 360;
+		var r = isFinite(degrees) ? ((degrees % 360) + 360) % 360 : 0;
 
 		return (r == 0) ? {cos: 1, sin: 0} : ((r == 90) ? {cos: 0, sin: 1} :
 			((r == 180) ? {cos: -1, sin: 0} : ((r == 270) ? {cos: 0, sin: -1} :
@@ -864,15 +868,20 @@
 	 * end's pins. pts: the route's absolute points. sourcePins/targetPins:
 	 * the pinned ends' absolute pin positions ({x, y}), null for a floating
 	 * or dangling end — whose fallback is only recognisable when diagonal.
+	 * sourceCentre/targetCentre (optional): the centres of the pinned ends'
+	 * shapes. With them, an end off its pins is still a route unless it is at
+	 * the centre: in lanes (the edgeSpacing of computeRoutes) libavoid moves
+	 * the ends of nudged segments along the side they attach to, off the
+	 * pins it was given.
 	 */
-	AvoidRouting.isFallbackRoute = function(pts, sourcePins, targetPins)
+	AvoidRouting.isFallbackRoute = function(pts, sourcePins, targetPins, sourceCentre, targetCentre)
 	{
 		if (pts == null || pts.length != 2)
 		{
 			return false;
 		}
 
-		function onPin(p, pins)
+		function onPin(p, pins, centre)
 		{
 			if (pins == null)
 			{
@@ -887,11 +896,157 @@
 				}
 			}
 
-			return false;
+			return centre != null && (Math.abs(p.x - centre.x) >= 0.5 ||
+				Math.abs(p.y - centre.y) >= 0.5);
 		}
 
 		return (Math.abs(pts[0].x - pts[1].x) >= 0.5 && Math.abs(pts[0].y - pts[1].y) >= 0.5) ||
-			!onPin(pts[0], sourcePins) || !onPin(pts[1], targetPins);
+			!onPin(pts[0], sourcePins, sourceCentre) || !onPin(pts[1], targetPins, targetCentre);
+	};
+
+	/**
+	 * The waypoints that keep a straight route in its lane (the edgeSpacing of
+	 * computeRoutes), or null. The read-back of a route keeps only its inner
+	 * bends, so a straight route has none, and the editor draws it on the line
+	 * between its ends again: on top of the others that libavoid had nudged it
+	 * away from. A straight route (pts, absolute) that is not on that line,
+	 * the line of either anchor (sourceAnchor/targetAnchor: the points the
+	 * ends route from, the centre of a floating end), keeps two waypoints on
+	 * it, at a third and two thirds of the gap between the shapes
+	 * (sourceBounds/targetBounds, {x, y, w, h}, optional) or of the route where
+	 * they have none. Two, as orthogonalEdgeStyle turns at each waypoint
+	 * (mxEdgeStyle.SegmentConnector): after one waypoint it would run across
+	 * to the centre of the target, after two it runs on along the lane.
+	 */
+	AvoidRouting.laneWaypoints = function(pts, sourceAnchor, targetAnchor, sourceBounds, targetBounds)
+	{
+		if (pts == null || pts.length < 2 || sourceAnchor == null || targetAnchor == null)
+		{
+			return null;
+		}
+
+		var first = pts[0];
+		var last = pts[pts.length - 1];
+		var vertical = true;
+		var horizontal = true;
+
+		for (var i = 1; i < pts.length; i++)
+		{
+			vertical = vertical && Math.abs(pts[i].x - first.x) < 0.5;
+			horizontal = horizontal && Math.abs(pts[i].y - first.y) < 0.5;
+		}
+
+		// From and to along the route, in the gap between the shapes where
+		// there is one
+		function thirds(from, to, sourceLow, sourceHigh, targetLow, targetHigh)
+		{
+			if (sourceLow != null && targetLow != null)
+			{
+				if (from < to && sourceHigh < targetLow)
+				{
+					from = sourceHigh;
+					to = targetLow;
+				}
+				else if (from > to && targetHigh < sourceLow)
+				{
+					from = sourceLow;
+					to = targetHigh;
+				}
+			}
+
+			return [Math.round(from + (to - from) / 3), Math.round(from + 2 * (to - from) / 3)];
+		}
+
+		var sb = sourceBounds;
+		var tb = targetBounds;
+		var t;
+
+		if (vertical && !horizontal && (Math.abs(first.x - sourceAnchor.x) >= 0.5 ||
+			Math.abs(first.x - targetAnchor.x) >= 0.5))
+		{
+			t = (sb != null && tb != null) ? thirds(first.y, last.y, sb.y, sb.y + sb.h, tb.y, tb.y + tb.h) :
+				thirds(first.y, last.y);
+
+			return [{x: Math.round(first.x), y: t[0]}, {x: Math.round(first.x), y: t[1]}];
+		}
+		else if (horizontal && !vertical && (Math.abs(first.y - sourceAnchor.y) >= 0.5 ||
+			Math.abs(first.y - targetAnchor.y) >= 0.5))
+		{
+			t = (sb != null && tb != null) ? thirds(first.x, last.x, sb.x, sb.x + sb.w, tb.x, tb.x + tb.w) :
+				thirds(first.x, last.x);
+
+			return [{x: t[0], y: Math.round(first.y)}, {x: t[1], y: Math.round(first.y)}];
+		}
+
+		return null;
+	};
+
+	/**
+	 * The straight line of a route (pts, absolute) as {vertical, at, low,
+	 * high}, or null where it bends. Points within 0.5 px are on one line.
+	 */
+	AvoidRouting.straightLine = function(pts)
+	{
+		if (pts == null || pts.length < 2)
+		{
+			return null;
+		}
+
+		var first = pts[0];
+		var vertical = true;
+		var horizontal = true;
+		var minX = first.x, maxX = first.x, minY = first.y, maxY = first.y;
+
+		for (var i = 1; i < pts.length; i++)
+		{
+			vertical = vertical && Math.abs(pts[i].x - first.x) < 0.5;
+			horizontal = horizontal && Math.abs(pts[i].y - first.y) < 0.5;
+			minX = Math.min(minX, pts[i].x);
+			maxX = Math.max(maxX, pts[i].x);
+			minY = Math.min(minY, pts[i].y);
+			maxY = Math.max(maxY, pts[i].y);
+		}
+
+		if (vertical == horizontal)
+		{
+			return null;
+		}
+
+		return (vertical) ? {vertical: true, at: first.x, low: minY, high: maxY} :
+			{vertical: false, at: first.y, low: minX, high: maxX};
+	};
+
+	/**
+	 * True if the line between the anchors of a straight route (pts, absolute;
+	 * the line of either anchor, as laneWaypoints has it) is one of the taken
+	 * lines (straightLine) along a part of the route: the editor would draw
+	 * the route on top of it. An approximation: lines less than 1 px apart
+	 * are the same, as their strokes overlap, and the part is the span of
+	 * the route libavoid gave, not of the line the editor draws.
+	 */
+	AvoidRouting.isLineTaken = function(taken, pts, sourceAnchor, targetAnchor)
+	{
+		var line = AvoidRouting.straightLine(pts);
+
+		if (line == null || taken == null || sourceAnchor == null || targetAnchor == null)
+		{
+			return false;
+		}
+
+		var a = (line.vertical) ? [sourceAnchor.x, targetAnchor.x] : [sourceAnchor.y, targetAnchor.y];
+
+		for (var i = 0; i < taken.length; i++)
+		{
+			var t = taken[i];
+
+			if (t.vertical == line.vertical && t.low < line.high && line.low < t.high &&
+				(Math.abs(t.at - a[0]) < 1 || Math.abs(t.at - a[1]) < 1))
+			{
+				return true;
+			}
+		}
+
+		return false;
 	};
 
 	/**
@@ -908,6 +1063,128 @@
 	 * about 1000 times.
 	 */
 	AvoidRouting.maxShapeBufferDistance = 999;
+
+	/**
+	 * Largest distance in px between the lanes of computeRoutes (its
+	 * edgeSpacing, the libavoidEdgeSpacing of an edge in the editor).
+	 */
+	AvoidRouting.maxEdgeSpacing = 999;
+
+	/**
+	 * The distance of lanes for the given edge spacing (of computeRoutes or of
+	 * an edge descriptor): a positive finite number, at most maxEdgeSpacing,
+	 * or null for none (anything else, also a string).
+	 */
+	AvoidRouting.laneSpacing = function(value)
+	{
+		return (typeof value === 'number' && isFinite(value) && value > 0) ?
+			Math.min(value, AvoidRouting.maxEdgeSpacing) : null;
+	};
+
+	/**
+	 * Largest number of connectors that a solve centers in the free space
+	 * before it nudges them apart (libavoid's
+	 * performUnifyingNudgingPreprocessingStep). The time of that step grows
+	 * with about the fourth power of the connectors that compete for the same
+	 * channels: 99 connectors of one shape or 10 x 10 shapes that are all
+	 * connected took minutes, without it about a second. Above this number,
+	 * routes have the same bends and are nudged apart, but run closer to the
+	 * shapes than in the middle of the free space.
+	 */
+	AvoidRouting.maxUnifyingEdges = 50;
+
+	/**
+	 * Largest absolute value in px of the coordinates and sizes of the shapes
+	 * and free ends that computeRoutes uses. Numbers that are not finite or so
+	 * large that they are no longer exact (eg. -1e308) can keep libavoid busy
+	 * forever or abort the module.
+	 */
+	AvoidRouting.maxCoordinate = 1e9;
+
+	/**
+	 * Returns true if the given box ({x, y, w, h}) or point ({x, y}) can be
+	 * routed (see maxCoordinate).
+	 */
+	AvoidRouting.isInRange = function(b)
+	{
+		var max = AvoidRouting.maxCoordinate;
+
+		return Math.abs(b.x) <= max && Math.abs(b.y) <= max &&
+			(b.w == null || Math.abs(b.w) <= max) &&
+			(b.h == null || Math.abs(b.h) <= max);
+	};
+
+	/**
+	 * Returns true if the given pin ({x, y}) has finite coordinates. A fixed
+	 * connection point or snap anchor at NaN keeps libavoid busy forever,
+	 * and one turned by a rotation that is not finite aborts the module.
+	 */
+	AvoidRouting.isFinitePin = function(p)
+	{
+		return p != null && isFinite(p.x) && isFinite(p.y);
+	};
+
+	/**
+	 * The edges without their fixed connection points and snap anchors that
+	 * are not finite (isFinitePin): an end without a finite fixed point
+	 * floats, and a snap set keeps its finite anchors. Returns edges if all
+	 * pins are finite, else a new array with copies of the changed edges.
+	 */
+	AvoidRouting.withFinitePins = function(edges)
+	{
+		var out = null;
+
+		function finite(pts)
+		{
+			return (pts == null) ? pts : pts.filter(function(p)
+			{
+				return AvoidRouting.isFinitePin(p);
+			});
+		}
+
+		for (var i = 0; i < edges.length; i++)
+		{
+			var e = edges[i];
+			var c = e;
+
+			if (e != null)
+			{
+				var sc = AvoidRouting.isFinitePin(e.sourceConstraint) ? e.sourceConstraint : null;
+				var tc = AvoidRouting.isFinitePin(e.targetConstraint) ? e.targetConstraint : null;
+				var sp = finite(e.sourcePoints);
+				var tp = finite(e.targetPoints);
+
+				if (sc != e.sourceConstraint || tc != e.targetConstraint ||
+					(sp != null && sp.length != e.sourcePoints.length) ||
+					(tp != null && tp.length != e.targetPoints.length))
+				{
+					c = {};
+
+					for (var k in e)
+					{
+						c[k] = e[k];
+					}
+
+					c.sourceConstraint = sc;
+					c.targetConstraint = tc;
+					c.sourcePoints = sp;
+					c.targetPoints = tp;
+				}
+			}
+
+			if (c != e && out == null)
+			{
+				out = edges.slice(0, i);
+			}
+
+			if (out != null)
+			{
+				out.push(c);
+			}
+		}
+
+		return (out != null) ? out : edges;
+	};
 
 	/**
 	 * The given region ({x, y, x2, y2}, null for none) extended by the box
@@ -1007,8 +1284,10 @@
 	 * @param {Array<{id,source,target,sourcePoint?,targetPoint?,
 	 *        sourceConstraint?,targetConstraint?,
 	 *        sourcePoints?,targetPoints?,sourceSides?,targetSides?,
-	 *        sourceJetty?,targetJetty?}>} edges
-	 *        Edges referencing vertex ids. An end may instead be a DANGLING free
+	 *        sourceJetty?,targetJetty?,edgeSpacing?,order?}>} edges
+	 *        Edges referencing vertex ids. edgeSpacing puts the edge in a lane
+	 *        (see opts.edgeSpacing); order (a number, lower is older) gives
+	 *        the side of its lane. An end may instead be a DANGLING free
 	 *        point — sourcePoint/targetPoint {x,y} in absolute coords, used when
 	 *        that terminal has no vertex (an unconnected endpoint): it routes to
 	 *        a plain Point ConnEnd (no shape, no direction), matching the
@@ -1036,20 +1315,35 @@
 	 *        (their first bend naturally sits ~shapeBufferDistance out).
 	 *        Ends with the same candidate pins on one shape share them.
 	 * @param {{shapeBufferDistance?:number,idealNudgingDistance?:number,
-	 *        nudgeShapeSegments?:boolean}} [opts]
-	 *        Defaults: 16 / 14 / false. nudgeShapeSegments nudges apart the
+	 *        nudgeShapeSegments?:boolean,edgeSpacing?:number}} [opts]
+	 *        Defaults: 16 / 14 / false / none. nudgeShapeSegments nudges apart the
 	 *        segments that attach to a shape, so that ends sharing a pin
 	 *        (a side midpoint) don't share their first segment; always on when
 	 *        a vertex has an outside label. A connector libavoid finds no route for is
 	 *        retried alone at half the buffer, down to 2px. The buffer is at
 	 *        most maxShapeBufferDistance, and a buffer that is not a finite
-	 *        number uses the default.
+	 *        number uses the default. edgeSpacing (a positive finite number, at
+	 *        most maxEdgeSpacing; anything else is none, see laneSpacing) puts
+	 *        all connectors in LANES, the edgeSpacing of an edge descriptor only
+	 *        that one: segments of different connectors that would lie on top
+	 *        of each other are nudged apart by that distance (the largest of the
+	 *        solve; it replaces idealNudgingDistance, turns nudgeShapeSegments
+	 *        on and orders the connectors from the youngest to the oldest, by
+	 *        order, then id, also those without lanes in the same solve, so
+	 *        that the older lanes lie left or above the younger ones). libavoid
+	 *        spreads the lanes of a shared segment evenly on both sides of the
+	 *        line they share: two lie half the distance off it, the middle one
+	 *        of three on it. A straight route of a connector in a lane
+	 *        that libavoid nudged off the line between its ends keeps its lane
+	 *        as two waypoints (laneWaypoints). Without lanes in the solve the
+	 *        routes are as before.
 	 * @returns {Object<string, Array<{x:number,y:number}>>} edge id -> interior
 	 *        bend points (ABSOLUTE, collinear-filtered). The first/last route
 	 *        points (endpoints) are dropped — a floating endpoint connects at
 	 *        the shape side midpoint, which is where a floating
 	 *        orthogonalEdgeStyle endpoint lands anyway. An edge with a
-	 *        straight (bend-free) route maps to []; an edge libavoid found no
+	 *        straight (bend-free) route maps to [] (in lanes: unless it is off
+	 *        the line between its ends); an edge libavoid found no
 	 *        route for even on retry has NO entry, like a skipped one.
 	 */
 	AvoidRouting.computeRoutes = function(Avoid, vertices, edges, opts)
@@ -1064,6 +1358,57 @@
 		var buffer = (opts && opts.shapeBufferDistance != null) ? opts.shapeBufferDistance : 16;
 		var nudge = (opts && opts.idealNudgingDistance != null) ? opts.idealNudgingDistance : 14;
 
+		// Lanes: the edge spacing of the solve (opts) or of its connectors (the
+		// edge descriptors) is the distance of the nudging, the largest one if
+		// they differ. Numbers only, so that a value that is not a positive
+		// finite number routes as before
+		var allLanes = AvoidRouting.laneSpacing(opts != null ? opts.edgeSpacing : null);
+		var laneIds = Object.create(null);
+		var lanes = allLanes != null;
+		var laneNudge = (allLanes != null) ? allLanes : 0;
+
+		for (var li = 0; li < edges.length; li++)
+		{
+			var ls = (edges[li] != null) ? AvoidRouting.laneSpacing(edges[li].edgeSpacing) : null;
+
+			if (ls != null)
+			{
+				laneIds[edges[li].id] = true;
+				laneNudge = Math.max(laneNudge, ls);
+				lanes = true;
+			}
+		}
+
+		if (lanes)
+		{
+			nudge = laneNudge;
+
+			// libavoid puts the first connector of a group of lanes on the
+			// right or bottom: the youngest first (order, then id; without an
+			// order the oldest), so that the younger ones lie right or below
+			// the older ones and the lanes do not depend on the order in which
+			// the connectors are given
+			var age = function(e)
+			{
+				return (e != null && typeof e.order === 'number' && isFinite(e.order)) ? e.order : -Infinity;
+			};
+
+			edges = edges.slice().sort(function(a, b)
+			{
+				var d = age(b) - age(a);
+
+				if (d < 0 || d > 0)
+				{
+					return d;
+				}
+
+				var ia = (a != null) ? String(a.id) : '';
+				var ib = (b != null) ? String(b.id) : '';
+
+				return (ia < ib) ? 1 : ((ia > ib) ? -1 : 0);
+			});
+		}
+
 		// Half of an infinite clearance is infinite, so the retry of the
 		// connectors without a route below would never end
 		if (!isFinite(buffer))
@@ -1075,6 +1420,18 @@
 			buffer = AvoidRouting.maxShapeBufferDistance;
 		}
 
+		// Shapes out of range are no obstacles, and edges that end at them or
+		// at a free point out of range have no route (see solveWith)
+		vertices = vertices.filter(function(v)
+		{
+			return v == null || AvoidRouting.isInRange(v);
+		});
+		edges = edges.filter(function(e)
+		{
+			return e == null || ((e.sourcePoint == null || AvoidRouting.isInRange(e.sourcePoint)) &&
+				(e.targetPoint == null || AvoidRouting.isInRange(e.targetPoint)));
+		});
+
 		// Outside labels: route around the shape and its label, and end on the
 		// label side at the label's far edge.
 		var labels = AvoidRouting.withOutsideLabels(vertices, edges);
@@ -1084,13 +1441,15 @@
 		// Opt-in, so that routes without outside labels stay as they are:
 		// nudge apart the segments that attach to a shape, so that ends
 		// sharing a pin don't share their first segment.
-		var nudgeShapeSegments = labels.any || (opts != null && opts.nudgeShapeSegments === true);
+		// Lanes nudge the segments of floating ends too, which libavoid treats
+		// as attached to the shape.
+		var nudgeShapeSegments = labels.any || lanes || (opts != null && opts.nudgeShapeSegments === true);
 
 		// Rotated, turned and flipped shapes: route around the box they are
 		// drawn in, from the connection points where they are drawn.
 		var world = AvoidRouting.toWorldFrame(vertices, edges);
 		vertices = world.vertices;
-		edges = world.edges;
+		edges = AvoidRouting.withFinitePins(world.edges);
 
 		// Containers the terminals live in are not obstacles (also feeds the
 		// jettyStub checks below, so stubs inside a container are preserved).
@@ -1254,6 +1613,11 @@
 
 			try { router.setRoutingParameter(Avoid.RoutingParameter.shapeBufferDistance, clearance); } catch (e) {}
 			try { router.setRoutingParameter(Avoid.RoutingParameter.idealNudgingDistance, nudge); } catch (e) {}
+
+			if (routable.length > AvoidRouting.maxUnifyingEdges)
+			{
+				try { router.setRoutingOption(Avoid.RoutingOption.performUnifyingNudgingPreprocessingStep, false); } catch (e) {}
+			}
 
 			if (nudgeShapeSegments)
 			{
@@ -1440,7 +1804,10 @@
 					sourceJetty: sourceJetty, targetJetty: targetJetty,
 					sourcePins: absolutePins(sb, sPins),
 					targetPins: absolutePins(tb, tPins),
-					sourceEnd: [e.source, sb, sPins, e.sourcePoint]});
+					sourceEnd: [e.source, sb, sPins, e.sourcePoint],
+					sourceAnchor: sa, targetAnchor: ta,
+					sourceCentre: lanes ? anchor(sb, null, e.sourcePoint) : null,
+					targetCentre: lanes ? anchor(tb, null, e.targetPoint) : null});
 			}
 
 			router.processTransaction();
@@ -1473,7 +1840,7 @@
 				// and do not warrant pinning the route to the checkpoints.
 				var r0 = readRoute(c.conn);
 
-				if (!AvoidRouting.isFallbackRoute(r0, c.sourcePins, c.targetPins) &&
+				if (!AvoidRouting.isFallbackRoute(r0, c.sourcePins, c.targetPins, c.sourceCentre, c.targetCentre) &&
 					((c.scp != null && AvoidRouting.endSegment(r0, true) < c.sourceJetty - 0.5) ||
 					(c.tcp != null && AvoidRouting.endSegment(r0, false) < c.targetJetty - 0.5)))
 				{
@@ -1499,11 +1866,20 @@
 				router.processTransaction();
 			}
 
+			// Connectors in lanes keep the lane of a straight route. The others
+			// in the same solve keep the line between their ends, unless a
+			// connector in a lane is drawn on that line (taken): libavoid gives
+			// the middle one of three the line between the centres, and the two
+			// next to it would be drawn on top of it
+			var read = [];
+			var taken = [];
+
 			for (i = 0; i < conns.length; i++)
 			{
 				var pts = readRoute(conns[i].conn);
 
-				if (AvoidRouting.isFallbackRoute(pts, conns[i].sourcePins, conns[i].targetPins))
+				if (AvoidRouting.isFallbackRoute(pts, conns[i].sourcePins, conns[i].targetPins,
+					conns[i].sourceCentre, conns[i].targetCentre))
 				{
 					result.failed.push(conns[i].edge);
 					continue;
@@ -1521,8 +1897,41 @@
 					wps.push({x: Math.round(pts[k].x), y: Math.round(pts[k].y)});
 				}
 
-				result.routes[conns[i].edge.id] = wps;
-				result.points.push(pts);
+				var inLane = allLanes != null || laneIds[conns[i].edge.id] === true;
+				var lane = (lanes && wps.length == 0) ? AvoidRouting.laneWaypoints(pts,
+					conns[i].sourceAnchor, conns[i].targetAnchor, bounds[conns[i].edge.source],
+					bounds[conns[i].edge.target]) : null;
+
+				if (inLane && lane != null)
+				{
+					wps = lane;
+					lane = null;
+				}
+				else if (inLane && wps.length == 0)
+				{
+					var line = AvoidRouting.straightLine(pts);
+
+					if (line != null)
+					{
+						taken.push(line);
+					}
+				}
+
+				read.push({conn: conns[i], pts: pts, wps: wps, lane: lane});
+			}
+
+			for (i = 0; i < read.length; i++)
+			{
+				var r = read[i];
+
+				if (r.lane != null && AvoidRouting.isLineTaken(taken, r.pts,
+					r.conn.sourceAnchor, r.conn.targetAnchor))
+				{
+					r.wps = r.lane;
+				}
+
+				result.routes[r.conn.edge.id] = r.wps;
+				result.points.push(r.pts);
 			}
 
 			router.delete();

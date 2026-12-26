@@ -34,11 +34,13 @@ DrawioConfigEditor.installCss = function()
  *
  * options:
  *   initialConfig    - starting configuration object
- *   editorContext    - { currentVertexStyle, currentEdgeStyle } for "Use Current" buttons
+ *   editorContext    - { currentVertexStyle, currentEdgeStyle } for "Use current" buttons
  *   darkMode         - apply dark appearance
  *   highContrast     - apply high-contrast appearance
  *   onConfigChanged  - called with the updated config object on every change
- *   isDesktop        - if true, show desktop-only toggles (defaults to Electron UA check)
+ *   isDesktop        - if true, show desktop-only toggles and hide the
+ *                      section AI, keeping its keys (defaults to Electron UA
+ *                      check)
  *   allowedKeys      - if set, only these keys can be edited and everything
  *                      else is hidden and left out of the config (eg. the
  *                      settings an organization sets for its users)
@@ -64,15 +66,16 @@ DrawioConfigEditor.install = function(container, options)
 		(navigator.userAgent.indexOf('Electron') >= 0);
 
 	// The settings of the new look of the Simple theme (the colors of the
-	// Automatic default style) only in its theme (modern), so that the editor
-	// is as before without it
+	// Automatic default style, the look of the grid gridType) only in its
+	// theme (modern), so that the editor is as before without it; a key set
+	// in the theme stays in the configuration
 	var simpleModern = (options.simpleModern != null) ? options.simpleModern :
 		(typeof Editor !== 'undefined' && typeof Editor.isSimpleModern === 'function' &&
 		Editor.isSimpleModern());
 
 	if (!simpleModern)
 	{
-		['#cfg-automaticDefaultStyleColors'].forEach(function(id)
+		['#cfg-automaticDefaultStyleColors', '#cfg-gridType'].forEach(function(id)
 		{
 			var field = container.querySelector(id);
 
@@ -253,12 +256,23 @@ DrawioConfigEditor.install = function(container, options)
 					return;
 				}
 
+				// The name of a toggle may be the resource of the feature
+				// (label, the name in the menus), never a copy of it; a text
+				// that a configuration of before gives for the toggle's own
+				// key (not in the resource files then) still wins
 				var key = toggle.i18n || configResourceKey(toggle.key);
+				var label = toggle.label || key;
 				var name = translate(key);
+
+				if (name == null && label != key)
+				{
+					name = translate(label);
+				}
+
 				var help = translate(key + 'Help');
 
 				setTextNode(field.querySelector('.toggle-field__name'),
-					(name != null) ? name : key);
+					(name != null) ? name : label);
 				setTextNode(field.querySelector('.toggle-field__help'),
 					(help != null) ? help + ' ' : '');
 
@@ -277,6 +291,13 @@ DrawioConfigEditor.install = function(container, options)
 				{
 					buttons[j].setAttribute('title', titles[j]);
 				}
+
+				// Not set has a name of its own (eg. Automatic), as text
+				if (toggle.unset != null && buttons.length > 0)
+				{
+					buttons[0].textContent = resolve(toggle.unset);
+					buttons[0].setAttribute('title', resolve(toggle.unset));
+				}
 			});
 		});
 	}
@@ -292,8 +313,60 @@ DrawioConfigEditor.install = function(container, options)
 			{ key: 'compact' },
 			{ key: 'noAutoFocus' },
 			{ key: 'showSplashOnStart' },
+			{ key: 'newDialog' },
+			{ key: 'startScreen' },
+			{ key: 'openDialog' },
+			{ key: 'editStyleDialog' },
+			{ key: 'editDiagramDialog' },
+			{ key: 'mermaidDialog' },
+			{ key: 'fromTextDialog' },
+			{ key: 'sqlDialog' },
+			{ key: 'plantUmlDialog' },
+			{ key: 'csvDialog' },
+			{ key: 'textareaDialogs' },
+			{ key: 'sourceDialog' },
+			{ key: 'publishLinkDialog' },
+			{ key: 'embedDialog' },
+			{ key: 'renameDialog' },
+			{ key: 'messageDialogs' },
+			{ key: 'authDialog' },
+			{ key: 'imageDialog' },
+			{ key: 'cropDialog' },
+			{ key: 'linkDialog' },
+			{ key: 'saveDialog' },
+			{ key: 'revisionDialog' },
+			{ key: 'moreShapesDialog' },
+			{ key: 'editShapeDialog' },
+			{ key: 'backgroundDialog' },
+			{ key: 'dataSourcesDialog' },
+			{ key: 'layoutSettingsDialog' },
+			{ key: 'layoutDialogs' },
+			{ key: 'outlineDialog' },
+			{ key: 'shortcutsDialog' },
+			{ key: 'draftDialog' },
+			{ key: 'homeDialog' },
+			{ key: 'storagePickers' },
+			{ key: 'textOutlineWindow' },
+			{ key: 'libraryDialog' },
+			{ key: 'pluginsDialog' },
+			{ key: 'configDialog' },
+			{ key: 'languageDialog' },
+			{ key: 'settingsDialog' },
+			{ key: 'propertiesDialog' },
+			{ key: 'styleRulesDialog' },
+			{ key: 'animationDialog' },
+			{ key: 'aboutDialog' },
+			{ key: 'geometryDialog' },
+			{ key: 'connectionPointsDialog' },
+			{ key: 'polygonDialog' },
+			{ key: 'colorDialog' },
+			{ key: 'fontDialog' },
+			{ key: 'pageSetupDialog' },
+			{ key: 'editDataDialog' },
+			{ key: 'markupDialog' },
 			{ key: 'updateDefaultStyle' },
 			{ key: 'automaticDefaultStyle', i18n: 'automaticDefaultStyle', simpleModern: true },
+			{ key: 'undoToast' },
 			{ key: 'mathOutputSize' },
 			{ key: 'browserTranslate' }
 		],
@@ -315,6 +388,11 @@ DrawioConfigEditor.install = function(container, options)
 			{ key: 'forceExplore' },
 			{ key: 'springMove' },
 			{ key: 'enableTidy' },
+			{ key: 'enableLayoutPicker', label: 'arrangeMyDiagram' },
+			{ key: 'enableOmnibox' },
+			{ key: 'enableShareMenu' },
+			{ key: 'pageOverview' },
+			{ key: 'smallHelpers' },
 			{ key: 'stopEditingOnEnter' },
 			{ key: 'shiftArrowSelect' },
 			{ key: 'pasteAtMousePointer' },
@@ -323,15 +401,33 @@ DrawioConfigEditor.install = function(container, options)
 			{ key: 'selectParentLayer' },
 			{ key: 'enableInlineToolbar' },
 			{ key: 'enableShapeInlineToolbar' },
+			{ key: 'shapePickerSearch' },
+			{ key: 'enableFormatHints' },
+			{ key: 'namedThemes' },
 			{ key: 'enableWindowDocking' },
 			{ key: 'restoreVisibleWindows' },
+			{ key: 'layersPanel' },
+			{ key: 'tagsPanel' },
+			{ key: 'textOutlinePanel' },
+			{ key: 'generatePanel' },
+			{ key: 'panelResize' },
+			{ key: 'touchSupport' },
+			{ key: 'penDrawing' },
 			{ key: 'showLinkIcons' },
 			{ key: 'showTooltipIcons' },
 			{ key: 'showNoteIcons' },
+			{ key: 'showCommentIcons' },
 			{ key: 'showConnectHandle' },
 			{ key: 'intersectionSelect' },
+			{ key: 'interactiveRubberband' },
 			{ key: 'swimlaneSelectionEnabled' },
-			{ key: 'multiSelectionHandles' }
+			{ key: 'multiSelectionHandles' },
+			{ key: 'canvasAccent' },
+			{ key: 'adaptiveGrid' },
+			{ key: 'fusionCallouts' },
+			// Three states where not set is automatic: the label of the
+			// first button is this resource instead of the dash (unset)
+			{ key: 'fusionPhoneLayout', unset: 'automatic' }
 		],
 		'appearance-toggles': [
 			{ key: 'enableCssDarkMode' },
@@ -343,7 +439,9 @@ DrawioConfigEditor.install = function(container, options)
 		],
 		'sidebar-toggles': [
 			{ key: 'sidebarTitles' },
-			{ key: 'expandLibraries' }
+			{ key: 'expandLibraries' },
+			{ key: 'usedShapes' },
+			{ key: 'librariesButton' }
 		],
 		'library-toggles': [
 			{ key: 'enableCustomLibraries' },
@@ -363,6 +461,10 @@ DrawioConfigEditor.install = function(container, options)
 			{ key: 'embedSvgFonts' },
 			{ key: 'removeImageMetadata' },
 			{ key: 'expandPatternsForPrint' },
+			{ key: 'printPreview' },
+			{ key: 'exportDialog' },
+			{ key: 'shortMenus' },
+			{ key: 'enableLastExport' },
 			{ key: 'experimentalHtmlInCanvasExport', experimental: true }
 		],
 		'advanced-toggles': [
@@ -378,7 +480,8 @@ DrawioConfigEditor.install = function(container, options)
 			{ key: 'useInternalClipboard' }
 		],
 		'ai-toggles': [
-			{ key: 'enableAi' }
+			{ key: 'enableAi' },
+			{ key: 'enableAiClipboard' }
 		],
 		'confluence-cloud-toggles': [
 			{ key: 'simpleViewer' },
@@ -418,6 +521,35 @@ DrawioConfigEditor.install = function(container, options)
 		});
 	}
 
+	// The public build leaves out the features of the work on the theme Fusion
+	// whatever the configuration says (the driver, 22 November 2026: "auf die
+	// bisherigen. fusion theme mit dialogen bleibt in den internen builds"):
+	// their keys have no toggle there (Editor.isFeatureInBuild)
+	if (typeof Editor !== 'undefined' && typeof Editor.isFeatureInBuild === 'function' &&
+		Editor.featureDefaults != null)
+	{
+		var leftOut = {};
+
+		for (var feature in Editor.featureDefaults)
+		{
+			var featureRow = Editor.featureDefaults[feature];
+
+			if (Object.prototype.hasOwnProperty.call(Editor.featureDefaults, feature) &&
+				featureRow != null && featureRow.config != null && !Editor.isFeatureInBuild(feature))
+			{
+				leftOut[featureRow.config] = true;
+			}
+		}
+
+		Object.keys(toggleGroups).forEach(function(containerId)
+		{
+			toggleGroups[containerId] = toggleGroups[containerId].filter(function(toggle)
+			{
+				return !Object.prototype.hasOwnProperty.call(leftOut, toggle.key);
+			});
+		});
+	}
+
 	// ============================================
 	// RENDER TOGGLES
 	// ============================================
@@ -433,7 +565,7 @@ DrawioConfigEditor.install = function(container, options)
 			toggleGroups[containerId].forEach(function(toggle)
 			{
 				var badge = toggle.experimental ?
-					' <span class="toggle-field__experimental" title="Experimental feature">experimental</span>' : '';
+					' <span class="toggle-field__experimental" title="Experimental feature">Experimental</span>' : '';
 				var helpIcon = toggle.helpLink ?
 					' <a class="toggle-field__helplink" href="' + toggle.helpLink + '" target="_blank" rel="noopener" title="Learn more">?</a>' : '';
 
@@ -445,7 +577,9 @@ DrawioConfigEditor.install = function(container, options)
 						'<span class="toggle-field__name">' + badge + '</span>' +
 						'<span class="toggle-field__help"><code>' + toggle.key + '</code>' + helpIcon + '</span>' +
 					'</div>' +
-					'<div class="tri-toggle" data-key="' + toggle.key + '">' +
+					// The keys are the constants of toggleGroups, never input
+					'<div class="tri-toggle" data-key="' + toggle.key + '"' +
+						((toggle.unset != null) ? ' data-unset="' + toggle.unset + '"' : '') + '>' +
 						'<button type="button" data-value="unset" class="active--unset" title="Not set (use default)">&#8212;</button>' +
 						'<button type="button" data-value="true" title="Enabled">On</button>' +
 						'<button type="button" data-value="false" title="Disabled">Off</button>' +
@@ -584,6 +718,8 @@ DrawioConfigEditor.install = function(container, options)
 			{ picker: 'cfg-shadowColorPicker', text: 'cfg-shadowColor' },
 			{ picker: 'cfg-defaultGridColorPicker', text: 'cfg-defaultGridColor' },
 			{ picker: 'cfg-defaultDarkGridColorPicker', text: 'cfg-defaultDarkGridColor' },
+			{ picker: 'cfg-rulerFontColorPicker', text: 'cfg-rulerFontColor' },
+			{ picker: 'cfg-rulerDarkFontColorPicker', text: 'cfg-rulerDarkFontColor' },
 			{ picker: 'cfg-defaultPageBackgroundColorPicker', text: 'cfg-defaultPageBackgroundColor' },
 			{ picker: 'cfg-defaultDarkPageBackgroundColorPicker', text: 'cfg-defaultDarkPageBackgroundColor' }
 		];
@@ -1289,7 +1425,7 @@ DrawioConfigEditor.install = function(container, options)
 		if (/^#[0-9A-Fa-f]{6}$/.test(shadowColor)) { q('#cfg-shadowColorPicker').value = shadowColor; }
 
 		['defaultGridColor', 'defaultDarkGridColor', 'defaultPageBackgroundColor',
-			'defaultDarkPageBackgroundColor'].forEach(function(key)
+			'defaultDarkPageBackgroundColor', 'rulerFontColor', 'rulerDarkFontColor'].forEach(function(key)
 		{
 			var color = config[key] || '';
 			if (/^#[0-9A-Fa-f]{6}$/.test(color)) { q('#cfg-' + key + 'Picker').value = color; }
@@ -1571,6 +1707,21 @@ DrawioConfigEditor.install = function(container, options)
 	macroParamPrefixes.forEach(setupMacroParams);
 	setupCurrentStyleButtons();
 	excludeKeys();
+
+	// The section AI is hidden in draw.io Desktop: its header CSP
+	// (connect-src 'self', electron.js of drawio-desktop) blocks every model
+	// and the hosted service, so its keys could only set up a Generate that
+	// fails (David, 7 December 2026). Unlike excludedKeys its keys stay in
+	// the configuration, so Apply keeps the values of the user and of a
+	// company configuration, and the JSON view still shows them
+	if (isDesktop)
+	{
+		qAll('.config-section[data-section="ai"]').forEach(function(el)
+		{
+			el.classList.add('config-excluded');
+		});
+	}
+
 	buildSearchIndex();
 
 	importConfig(options.initialConfig || {});
@@ -1716,7 +1867,7 @@ DrawioConfigEditor.css = [
 	'.geConfigEditor .toggle-field__help { font-size: var(--font-size-xs); color: light-dark(var(--color-text-secondary), var(--color-text-secondary-dark)); }',
 	'.geConfigEditor .toggle-field__experimental {',
 	'  display: inline-block; margin-left: 4px; padding: 0 5px; border-radius: 8px; vertical-align: middle;',
-	'  font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em;',
+	'  font-size: 9px; font-weight: 600;',
 	'  color: light-dark(#8a5a00, #f0b429); background: light-dark(#fff3d6, rgba(240, 180, 41, 0.15));',
 	'}',
 	'.geConfigEditor .toggle-field__helplink {',
@@ -1958,6 +2109,15 @@ DrawioConfigEditor.html = [
 	'          <input type="number" id="cfg-gridSteps" data-key="gridSteps" placeholder="e.g. 4" min="1">',
 	'        </div>',
 	'      </div>',
+	'      <div class="field">',
+	'        <label for="cfg-gridType"></label>',
+	'        <select id="cfg-gridType" data-key="gridType">',
+	'          <option value="">- Not set -</option>',
+	'          <option value="dots">dots</option>',
+	'          <option value="lines">lines</option>',
+	'        </select>',
+	'        <p class="field__help"></p>',
+	'      </div>',
 	'      <div class="field-row">',
 	'        <div class="field">',
 	'          <label for="cfg-defaultGridColor"></label>',
@@ -1989,7 +2149,26 @@ DrawioConfigEditor.html = [
 	'          <label for="cfg-foldingIconSize"></label>',
 	'          <input type="number" id="cfg-foldingIconSize" data-key="foldingIconSize" placeholder="9" min="1">',
 	'        </div>',
-	'        <div class="field"></div>',
+	'        <div class="field">',
+	'          <label for="cfg-rulerFontSize"></label>',
+	'          <input type="number" id="cfg-rulerFontSize" data-key="rulerFontSize" placeholder="9" min="1" max="32">',
+	'        </div>',
+	'      </div>',
+	'      <div class="field-row">',
+	'        <div class="field">',
+	'          <label for="cfg-rulerFontColor"></label>',
+	'          <div style="display: flex; gap: 6px; align-items: center;">',
+	'            <input type="color" id="cfg-rulerFontColorPicker" value="#BBBBBB" style="width: 36px; height: 28px; padding: 2px; border: 1px solid var(--color-border); border-radius: var(--radius-sm);">',
+	'            <input type="text" id="cfg-rulerFontColor" data-key="rulerFontColor" placeholder="#BBBBBB" style="flex: 1;">',
+	'          </div>',
+	'        </div>',
+	'        <div class="field">',
+	'          <label for="cfg-rulerDarkFontColor"></label>',
+	'          <div style="display: flex; gap: 6px; align-items: center;">',
+	'            <input type="color" id="cfg-rulerDarkFontColorPicker" value="#BBBBBB" style="width: 36px; height: 28px; padding: 2px; border: 1px solid var(--color-border); border-radius: var(--radius-sm);">',
+	'            <input type="text" id="cfg-rulerDarkFontColor" data-key="rulerDarkFontColor" placeholder="#BBBBBB" style="flex: 1;">',
+	'          </div>',
+	'        </div>',
 	'      </div>',
 	'      <div class="field-row">',
 	'        <div class="field">',
@@ -2130,6 +2309,11 @@ DrawioConfigEditor.html = [
 	'        </div>',
 	'      </div>',
 	'      <div class="field">',
+	'        <label for="cfg-usedShapesMax"></label>',
+	'        <input type="number" id="cfg-usedShapesMax" data-key="usedShapesMax" placeholder="40" min="0" step="1">',
+	'        <p class="field__help"></p>',
+	'      </div>',
+	'      <div class="field">',
 	'        <label for="cfg-shapePicker"></label>',
 	'        <textarea id="cfg-shapePicker" data-key="shapePicker" data-type="json" placeholder=\'{"shapes": [...]}\' style="min-height: 60px;"></textarea>',
 	'        <p class="field__help"></p>',
@@ -2148,7 +2332,7 @@ DrawioConfigEditor.html = [
 	'        <p class="field__help"></p>',
 	'      </div>',
 	'      <div class="field">',
-	'        <label>Enabled Libraries</label>',
+	'        <label>Enabled libraries</label>',
 	'        <div class="tag-list" id="enabledLibraries-tags"></div>',
 	'        <div class="tag-input-wrap">',
 	'          <input type="text" id="enabledLibraries-input" placeholder="Add library key (e.g. general, uml)...">',
@@ -2157,7 +2341,7 @@ DrawioConfigEditor.html = [
 	'        <p class="field__help">Libraries available in More Shapes dialog. Leave empty for all.</p>',
 	'      </div>',
 	'      <div class="field">',
-	'        <label>Default Custom Libraries</label>',
+	'        <label>Default custom libraries</label>',
 	'        <div class="tag-list" id="defaultCustomLibraries-tags"></div>',
 	'        <div class="tag-input-wrap">',
 	'          <input type="text" id="defaultCustomLibraries-input" placeholder="Add library ID or URL...">',
@@ -2170,7 +2354,7 @@ DrawioConfigEditor.html = [
 	'        <input type="url" id="cfg-templateFile" data-key="templateFile" placeholder="https://app.diagrams.net/templates/index.xml">',
 	'      </div>',
 	'      <div class="field">',
-	'        <label>Template Sections</label>',
+	'        <label>Template sections</label>',
 	'        <div class="tag-list" id="enabledTemplateSections-tags"></div>',
 	'        <div class="tag-input-wrap">',
 	'          <input type="text" id="enabledTemplateSections-input" placeholder="Add section (e.g. business, charts)...">',
@@ -2197,7 +2381,7 @@ DrawioConfigEditor.html = [
 	'    <div class="card__header"><h3 class="card__title" data-i18n="cfgSectionFonts"></h3></div>',
 	'    <div class="card__body">',
 	'      <div class="field">',
-	'        <label>Default Fonts</label>',
+	'        <label>Default fonts</label>',
 	'        <div class="tag-list" id="defaultFonts-tags"></div>',
 	'        <div class="tag-input-wrap">',
 	'          <input type="text" id="defaultFonts-input" placeholder="Add font name...">',
@@ -2207,7 +2391,7 @@ DrawioConfigEditor.html = [
 	'        <p class="field__help">Font names for the format panel font picker; add a URL for web fonts (e.g. a Google Fonts CSS link)</p>',
 	'      </div>',
 	'      <div class="field">',
-	'        <label>Custom Fonts</label>',
+	'        <label>Custom fonts</label>',
 	'        <div class="tag-list" id="customFonts-tags"></div>',
 	'        <div class="tag-input-wrap">',
 	'          <input type="text" id="customFonts-input" placeholder="Add font name...">',
@@ -2229,7 +2413,7 @@ DrawioConfigEditor.html = [
 	'    <div class="card__header"><h3 class="card__title" data-i18n="cfgSectionColors"></h3></div>',
 	'    <div class="card__body">',
 	'      <div class="field">',
-	'        <label>Preset Colors (upper palette)</label>',
+	'        <label>Preset colors (upper palette)</label>',
 	'        <div class="color-list" id="presetColors-list"></div>',
 	'        <div class="tag-input-wrap">',
 	'          <input type="color" id="presetColors-picker" style="width: 36px; height: 28px; padding: 2px; border: 1px solid var(--color-border); border-radius: var(--radius-sm);">',
@@ -2238,7 +2422,7 @@ DrawioConfigEditor.html = [
 	'        </div>',
 	'      </div>',
 	'      <div class="field">',
-	'        <label>Custom Preset Colors</label>',
+	'        <label>Custom preset colors</label>',
 	'        <div class="color-list" id="customPresetColors-list"></div>',
 	'        <div class="tag-input-wrap">',
 	'          <input type="color" id="customPresetColors-picker" style="width: 36px; height: 28px; padding: 2px; border: 1px solid var(--color-border); border-radius: var(--radius-sm);">',
@@ -2248,7 +2432,7 @@ DrawioConfigEditor.html = [
 	'        <p class="field__help" data-i18n="cfgCustomPresetColorsHelp"></p>',
 	'      </div>',
 	'      <div class="field">',
-	'        <label>Default Colors (lower palette)</label>',
+	'        <label>Default colors (lower palette)</label>',
 	'        <div class="color-list" id="defaultColors-list"></div>',
 	'        <div class="tag-input-wrap">',
 	'          <input type="color" id="defaultColors-picker" style="width: 36px; height: 28px; padding: 2px; border: 1px solid var(--color-border); border-radius: var(--radius-sm);">',
@@ -2269,18 +2453,18 @@ DrawioConfigEditor.html = [
 	'    <div class="card__header"><h3 class="card__title" data-i18n="cfgSectionColorSchemes"></h3></div>',
 	'    <div class="card__body">',
 	'      <div class="field">',
-	'        <label>Default Color Schemes</label>',
+	'        <label>Default color schemes</label>',
 	'        <div class="color-scheme-editor" id="defaultColorSchemes-editor"></div>',
 	'        <div class="btn-group mt-sm">',
-	'          <button type="button" class="btn btn--secondary btn--sm" id="defaultColorSchemes-addRow">Add Row</button>',
+	'          <button type="button" class="btn btn--secondary btn--sm" id="defaultColorSchemes-addRow">Add row</button>',
 	'        </div>',
 	'        <p class="field__help">Color schemes for the Style section. Each row is a scheme group.</p>',
 	'      </div>',
 	'      <div class="field">',
-	'        <label>Custom Color Schemes</label>',
+	'        <label>Custom color schemes</label>',
 	'        <div class="color-scheme-editor" id="customColorSchemes-editor"></div>',
 	'        <div class="btn-group mt-sm">',
-	'          <button type="button" class="btn btn--secondary btn--sm" id="customColorSchemes-addRow">Add Row</button>',
+	'          <button type="button" class="btn btn--secondary btn--sm" id="customColorSchemes-addRow">Add row</button>',
 	'        </div>',
 	'        <p class="field__help">Additional color schemes added before default schemes</p>',
 	'      </div>',
@@ -2297,15 +2481,15 @@ DrawioConfigEditor.html = [
 	'      </div>',
 	'      <div class="field" data-search="font fontFamily fontSize fontColor fillColor strokeColor rounded shape">',
 	'        <div style="display: flex; align-items: center; justify-content: space-between;">',
-	'          <label for="cfg-defaultVertexStyle" style="margin-bottom: 0;">Default Vertex Style (JSON)</label>',
-	'          <button type="button" class="btn btn--secondary btn--sm" id="useCurrentVertexStyle" style="display: none;">Use Current</button>',
+	'          <label for="cfg-defaultVertexStyle" style="margin-bottom: 0;">Default vertex style (JSON)</label>',
+	'          <button type="button" class="btn btn--secondary btn--sm" id="useCurrentVertexStyle" style="display: none;">Use current</button>',
 	'        </div>',
 	'        <textarea id="cfg-defaultVertexStyle" data-key="defaultVertexStyle" data-type="json" placeholder=\'{"fontFamily": "Arial"}\' style="min-height: 60px;"></textarea>',
 	'      </div>',
 	'      <div class="field" data-search="font fontFamily fontSize fontColor edgeStyle orthogonal endArrow connection">',
 	'        <div style="display: flex; align-items: center; justify-content: space-between;">',
-	'          <label for="cfg-defaultEdgeStyle" style="margin-bottom: 0;">Default Edge Style (JSON)</label>',
-	'          <button type="button" class="btn btn--secondary btn--sm" id="useCurrentEdgeStyle" style="display: none;">Use Current</button>',
+	'          <label for="cfg-defaultEdgeStyle" style="margin-bottom: 0;">Default edge style (JSON)</label>',
+	'          <button type="button" class="btn btn--secondary btn--sm" id="useCurrentEdgeStyle" style="display: none;">Use current</button>',
 	'        </div>',
 	'        <textarea id="cfg-defaultEdgeStyle" data-key="defaultEdgeStyle" data-type="json" placeholder=\'{"edgeStyle": "orthogonalEdgeStyle"}\' style="min-height: 60px;"></textarea>',
 	'      </div>',
@@ -2357,7 +2541,7 @@ DrawioConfigEditor.html = [
 	'    <div class="card__header"><h3 class="card__title" data-i18n="cfgSectionMenuCustomization"></h3></div>',
 	'    <div class="card__body">',
 	'      <div class="field">',
-	'        <label>Hidden Menu Items</label>',
+	'        <label>Hidden menu items</label>',
 	'        <div class="tag-list" id="hideMenuItems-tags"></div>',
 	'        <div class="tag-input-wrap">',
 	'          <input type="text" id="hideMenuItems-input" placeholder="Add action name (e.g. print, exportPdf)...">',
@@ -2366,7 +2550,7 @@ DrawioConfigEditor.html = [
 	'        <p class="field__help">Action names of menu items to hide</p>',
 	'      </div>',
 	'      <div class="field">',
-	'        <label>Hidden Menus</label>',
+	'        <label>Hidden menus</label>',
 	'        <div class="tag-list" id="hideMenus-tags"></div>',
 	'        <div class="tag-input-wrap">',
 	'          <input type="text" id="hideMenus-input" placeholder="Add menu name (e.g. extras, help)...">',
@@ -2377,7 +2561,7 @@ DrawioConfigEditor.html = [
 	'    </div>',
 	'  </div>',
 	'</div>',
-	'<div class="config-section">',
+	'<div class="config-section" data-section="ai">',
 	'  <div class="card">',
 	'    <div class="card__header"><h3 class="card__title" data-i18n="cfgSectionAIConfiguration"></h3></div>',
 	'    <div class="card__body">',
@@ -2500,10 +2684,10 @@ DrawioConfigEditor.html = [
 	'        <p class="field__help">Timeout in milliseconds before the viewer gives up loading <code>viewerTimeout</code></p>',
 	'      </div>',
 	'      <div class="field" data-config-key="defaultMacroParameters">',
-	'        <label>Default Macro Parameters</label>',
+	'        <label>Default macro parameters</label>',
 	'        <div class="field-row">',
 	'          <div class="field">',
-	'            <label for="cfg-cdmp-tbstyle" style="font-weight: normal;">Toolbar Style</label>',
+	'            <label for="cfg-cdmp-tbstyle" style="font-weight: normal;">Toolbar style</label>',
 	'            <select id="cfg-cdmp-tbstyle">',
 	'              <option value="">- Not set -</option>',
 	'              <option value="top">top</option>',
@@ -2532,9 +2716,9 @@ DrawioConfigEditor.html = [
 	'        </div>',
 	'        <div style="display: flex; flex-wrap: wrap; gap: 12px; padding-top: 6px;" id="cdmp-booleans">',
 	'          <label class="checkbox"><input type="checkbox" id="cfg-cdmp-lbox" data-tristate="true"> <span>Lightbox</span></label>',
-	'          <label class="checkbox"><input type="checkbox" id="cfg-cdmp-simple" data-tristate="true"> <span>Simple Viewer</span></label>',
+	'          <label class="checkbox"><input type="checkbox" id="cfg-cdmp-simple" data-tristate="true"> <span>Simple viewer</span></label>',
 	'          <label class="checkbox"><input type="checkbox" id="cfg-cdmp-pCenter" data-tristate="true"> <span>Center</span></label>',
-	'          <label class="checkbox"><input type="checkbox" id="cfg-cdmp-hiResPreview" data-tristate="true"> <span>High Resolution Preview</span></label>',
+	'          <label class="checkbox"><input type="checkbox" id="cfg-cdmp-hiResPreview" data-tristate="true"> <span>High resolution preview</span></label>',
 	'        </div>',
 	'      </div>',
 	'    </div>',
@@ -2547,10 +2731,10 @@ DrawioConfigEditor.html = [
 	'      <p class="field__help mb-sm">These options only apply to <strong>Confluence Server / Data Center</strong>.</p>',
 	'      <div id="confluence-toggles"></div>',
 	'      <div class="field" data-config-key="defaultMacroParameters">',
-	'        <label>Default Macro Parameters</label>',
+	'        <label>Default macro parameters</label>',
 	'        <div class="field-row">',
 	'          <div class="field">',
-	'            <label for="cfg-dmp-toolbarStyle" style="font-weight: normal;">Toolbar Style</label>',
+	'            <label for="cfg-dmp-toolbarStyle" style="font-weight: normal;">Toolbar style</label>',
 	'            <select id="cfg-dmp-toolbarStyle">',
 	'              <option value="">- Not set -</option>',
 	'              <option value="top">top</option>',
@@ -2580,7 +2764,7 @@ DrawioConfigEditor.html = [
 	'        <div style="display: flex; flex-wrap: wrap; gap: 12px; padding-top: 6px;" id="dmp-booleans">',
 	'          <label class="checkbox"><input type="checkbox" id="cfg-dmp-border" data-tristate="true"> <span>Border</span></label>',
 	'          <label class="checkbox"><input type="checkbox" id="cfg-dmp-lightbox" data-tristate="true"> <span>Lightbox</span></label>',
-	'          <label class="checkbox"><input type="checkbox" id="cfg-dmp-simpleViewer" data-tristate="true"> <span>Simple Viewer</span></label>',
+	'          <label class="checkbox"><input type="checkbox" id="cfg-dmp-simpleViewer" data-tristate="true"> <span>Simple viewer</span></label>',
 	'        </div>',
 	'      </div>',
 	'    </div>',

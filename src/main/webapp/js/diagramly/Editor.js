@@ -32,11 +32,18 @@
 	 */
 	Editor.thinFormatImage = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHdpZHRoPSI0OCI+PHBhdGggZD0ibTM2LjUgMTguMzUtNi44NS02Ljg1IDMuMjUtMy4ycS44NS0uODUgMi4wMjUtLjg1IDEuMTc1IDAgMi4wMjUuODVsMi43NSAyLjhxLjg1LjguODUgMnQtLjg1IDJaTTYuODUgNDEuMXYtNi45bDkuNTUtOS41NUw1LjUgMTMuN2w3LjgtNy44NSAxMSAxMSA1LjM1LTUuMzUgNi44NSA2Ljg1LTUuMzUgNS4zNSAxMSAxMS03Ljg1IDcuNzUtMTAuOTUtMTAuOS05LjYgOS41NVptMTEuMi0xOC4wNSA0LjY1LTQuNi00LjA1LTQuMDUtMi4zNSAyLjQtMS42LTEuNiAyLjM1LTIuNC0zLjc1LTMuNzUtNC42IDQuNjVabTE2LjIgMTYuMjUgNC42NS00LjY1LTMuNzUtMy43NS0yLjQgMi40LTEuNi0xLjYgMi40LTIuNC00LjA1LTQtNC42IDQuNjVabS0yNS4xLS40NWgzLjZsMjAuNS0yMC40NS0zLjY1LTMuNjVMOS4xNSAzNS4yWiIvPjwvc3ZnPg==';
 	Editor.thinGestureImage = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHdpZHRoPSI0OCI+PHBhdGggZD0iTTI4IDQxLjZxLTIuNSAwLTQuMDc1LTEuNjUtMS41NzUtMS42NS0xLjU3NS00LjM1IDAtMi4zNSAxLjEtNC4xIDEuMS0xLjc1IDIuODI1LTIuOTUgMS43MjUtMS4yIDMuNy0xLjgyNVQzMy42NSAyNnEtLjE1LTMuMDUtMS4yNS00LjQyNVQyOS4yNSAyMC4ycS0yLjMgMC00LjE3NSAxLjV0LTQuNDI1IDQuOTVxLTIuNjUgMy40NS00LjYgNS4xLTEuOTUgMS42NS00LjM1IDEuNjUtMi4xIDAtMy42NS0xLjM3NVE2LjUgMzAuNjUgNi41IDI3LjQ1cTAtMiAxLjItNC41MjUgMS4yLTIuNTI1IDMuNS02LjE3NSAxLjMtMS44NSAxLjk3NS0zLjIyNXQuNjc1LTIuMzc1cTAtLjctLjM1LTEuMDUtLjM1LS4zNS0xLjA1LS4zNS0uNzUgMC0xLjYuNDc1UTEwIDEwLjcgOSAxMS45TDcgOS44cTEuMzUtMS41NSAyLjcyNS0yLjI3NVExMS4xIDYuOCAxMi41IDYuOHExLjkgMCAzLjEgMS4yNSAxLjIgMS4yNSAxLjIgMy4yIDAgMS44LS45NzUgMy41NzVRMTQuODUgMTYuNiAxMy4wNSAxOS4zcS0xLjk1IDIuOTUtMi43NzUgNC43dC0uODI1IDMuNjVxMCAxLjYuNzUgMi4yLjc1LjYgMS43NS42IDEuNDUgMCAyLjgyNS0xLjMgMS4zNzUtMS4zIDMuNTc1LTQuMTUgMi45NS0zLjggNS41MjUtNS43NzUgMi41NzUtMS45NzUgNS42NzUtMS45NzUgMy4xNSAwIDUgMi4zMjVUMzYuNiAyNS45aDQuOXYyLjk1aC00LjlxLS40NSA3LjM1LTMuMiAxMC4wNS0yLjc1IDIuNy01LjQgMi43Wm0uMS0yLjk1cTEuODUgMCAzLjY1LTIuMjUgMS44LTIuMjUgMi03LjUtMi44LjE1LTUuNjI1IDIuMDI1VDI1LjMgMzUuOXEwIDEuMy43NSAyLjAyNS43NS43MjUgMi4wNS43MjVaIi8+PC9zdmc+';
+	// The arrow of Select and the hand of the Hand tool of Fusion
+	// (SimpleUi.icons.cursor and hand) in the thin line of these icons, for
+	// Select and the Hand tool in the top bar of the simple theme
+	Editor.thinCursorImage = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHdpZHRoPSI0OCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS4xNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNNSAzLjVsMTMgNy4yLTUuNiAxLjQtMi42IDUuNHoiLz48L3N2Zz4=';
+	Editor.thinHandImage = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHdpZHRoPSI0OCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS4xNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNOCAxMlY2LjVhMS41IDEuNSAwIDAgMSAzIDBWMTFNMTEgMTBWNWExLjUgMS41IDAgMCAxIDMgMHY2TTE0IDEwVjYuNWExLjUgMS41IDAgMCAxIDMgMFYxNGMwIDMuNi0yLjQgNi41LTYgNi41LTIuMyAwLTMuNy0xLTUtM2wtMi4zLTMuN2ExLjUgMS41IDAgMCAxIDIuNS0xLjZMOCAxMy41Ii8+PC9zdmc+';
 	Editor.thinShapesImage = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHdpZHRoPSI0OCI+PHBhdGggZD0iTTI5Ljc1IDI5Ljc1Wm0tMTMgNS40NXEuNC4wNS43NS4wNUgxOS4wNXY0LjY1cTAgLjI1LjE3NS40MjV0LjQyNS4xNzVIMzkuOXEuMjUgMCAuNDI1LS4xNzV0LjE3NS0uNDI1VjE5LjY1cTAtLjI1LS4xNzUtLjQyNXQtLjQyNS0uMTc1aC00LjY1VjE3LjVxMC0uMzUtLjA1LS43NWg0LjdxMS4xNSAwIDIgLjg3NS44NS44NzUuODUgMi4wMjVWMzkuOXEwIDEuMTUtLjg1IDItLjg1Ljg1LTIgLjg1SDE5LjY1cS0xLjE1IDAtMi4wMjUtLjg1dC0uODc1LTJabTEuNS0zLjk1cS01LjQ1IDAtOS4yMjUtMy44LTMuNzc1LTMuOC0zLjc3NS05LjIgMC01LjQ1IDMuNzc1LTkuMjI1UTEyLjggNS4yNSAxOC4yNSA1LjI1cTUuNCAwIDkuMiAzLjc3NSAzLjggMy43NzUgMy44IDkuMjI1IDAgNS40LTMuOCA5LjItMy44IDMuOC05LjIgMy44Wm0tLjA1LTIuM3E0LjQ1IDAgNy42LTMuMTI1IDMuMTUtMy4xMjUgMy4xNS03LjU3NXQtMy4xMjUtNy42UTIyLjcgNy41IDE4LjI1IDcuNXQtNy42IDMuMTI1UTcuNSAxMy43NSA3LjUgMTguMnQzLjEyNSA3LjZxMy4xMjUgMy4xNSA3LjU3NSAzLjE1Wm0uMDUtMTAuN1oiLz48L3N2Zz4=';
 	Editor.thinUndoImage = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHdpZHRoPSI0OCI+PHBhdGggZD0iTTE0LjQgMzcuNXYtMi4yNWgxMy45cTMuNiAwIDYuMjI1LTIuMzc1UTM3LjE1IDMwLjUgMzcuMTUgMjYuOXEwLTMuNTUtMi42MjUtNS45LTIuNjI1LTIuMzUtNi4yMjUtMi4zNUgxMi45NUwxOSAyNC43bC0xLjYgMS42LTguOC04LjggOC44LTguOCAxLjYgMS42LTYuMDUgNi4wNWgxNS4zcTQuNTUgMCA3Ljg1IDMuMDV0My4zIDcuNXEwIDQuNS0zLjMgNy41NXQtNy44NSAzLjA1WiIvPjwvc3ZnPg==';
 	Editor.thinRedoImage = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHdpZHRoPSI0OCI+PHBhdGggZD0iTTE5Ljc1IDM3LjVxLTQuNTUgMC03Ljg1LTMuMDVUOC42IDI2LjlxMC00LjQ1IDMuMy03LjV0Ny44NS0zLjA1aDE1LjNMMjkgMTAuM2wxLjYtMS42IDguOCA4LjgtOC44IDguOC0xLjYtMS42IDYuMDUtNi4wNUgxOS43cS0zLjYgMC02LjIyNSAyLjM1LTIuNjI1IDIuMzUtMi42MjUgNS45IDAgMy42IDIuNjI1IDUuOTc1UTE2LjEgMzUuMjUgMTkuNyAzNS4yNWgxMy45djIuMjVaIi8+PC9zdmc+';
 	Editor.thinDoubleArrowRightImage = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHdpZHRoPSI0OCI+PHBhdGggZD0ibTEzIDM1LjMtMS42LTEuNiA5Ljc1LTkuNzUtOS43NS05LjcgMS42LTEuNiAxMS4zNSAxMS4zWm0xMi4zIDAtMS42LTEuNiA5Ljc1LTkuNzUtOS43NS05LjcgMS42LTEuNiAxMS4zIDExLjNaIi8+PC9zdmc+';
 	Editor.thinNoteImage = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHZpZXdCb3g9IjAgOTYgOTYwIDk2MCIgd2lkdGg9IjQ4Ij48cGF0aCBkPSJNMjM3LjY5NCA5NTUuOTk5cS0yMy41MjkgMC00MC42MTEtMTcuMDgyLTE3LjA4Mi0xNy4wODItMTcuMDgyLTQwLjYxMVYyNTMuNjk0cTAtMjMuNTI5IDE3LjA4Mi00MC42MTEgMTcuMDgyLTE3LjA4MiA0MC42MTEtMTcuMDgyaDM0Ny41MzdsMTk0Ljc2OCAxOTQuNzY4djUwNy41MzdxMCAyMy41MjktMTcuMDgyIDQwLjYxMS0xNy4wODIgMTcuMDgyLTQwLjYxMSAxNy4wODJIMjM3LjY5NFpNNTYyLjUzOSA0MTEuMjNWMjQxLjM4NUgyMzcuNjk0cS00LjYxNiAwLTguNDYzIDMuODQ2LTMuODQ2IDMuODQ3LTMuODQ2IDguNDYzdjY0NC42MTJxMCA0LjYxNiAzLjg0NiA4LjQ2MyAzLjg0NyAzLjg0NiA4LjQ2MyAzLjg0Nmg0ODQuNjEycTQuNjE2IDAgOC40NjMtMy44NDYgMy44NDYtMy44NDcgMy44NDYtOC40NjNWNDExLjIzSDU2Mi41MzlaTTIyNS4zODUgMjQxLjM4NVY0MTEuMjMgMjQxLjM4NXY2NjkuMjNWMjQxLjM4NVoiLz48L3N2Zz4=';
+	// The note icon with two lines of text: File in the toolbar of the simple theme
+	Editor.thinFileImage = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHZpZXdCb3g9IjAgOTYgOTYwIDk2MCIgd2lkdGg9IjQ4Ij48cGF0aCBkPSJNMjM3LjY5NCA5NTUuOTk5cS0yMy41MjkgMC00MC42MTEtMTcuMDgyLTE3LjA4Mi0xNy4wODItMTcuMDgyLTQwLjYxMVYyNTMuNjk0cTAtMjMuNTI5IDE3LjA4Mi00MC42MTEgMTcuMDgyLTE3LjA4MiA0MC42MTEtMTcuMDgyaDM0Ny41MzdsMTk0Ljc2OCAxOTQuNzY4djUwNy41MzdxMCAyMy41MjktMTcuMDgyIDQwLjYxMS0xNy4wODIgMTcuMDgyLTQwLjYxMSAxNy4wODJIMjM3LjY5NFpNNTYyLjUzOSA0MTEuMjNWMjQxLjM4NUgyMzcuNjk0cS00LjYxNiAwLTguNDYzIDMuODQ2LTMuODQ2IDMuODQ3LTMuODQ2IDguNDYzdjY0NC42MTJxMCA0LjYxNiAzLjg0NiA4LjQ2MyAzLjg0NyAzLjg0NiA4LjQ2MyAzLjg0Nmg0ODQuNjEycTQuNjE2IDAgOC40NjMtMy44NDYgMy44NDYtMy44NDcgMy44NDYtOC40NjNWNDExLjIzSDU2Mi41MzlaTTIyNS4zODUgMjQxLjM4NVY0MTEuMjMgMjQxLjM4NXY2NjkuMjNWMjQxLjM4NVpNMzI3LjY5MyA3OTguMzA3aDMwNC42MTR2LTQ1LjM4NEgzMjcuNjkzdjQ1LjM4NFptMC0xNjBoMzA0LjYxNHYtNDUuMzg0SDMyNy42OTN2NDUuMzg0WiIvPjwvc3ZnPg==';
 	Editor.thinAddCircleImage = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHdpZHRoPSI0OCI+PHBhdGggZD0iTTIzIDMzLjVoMi4yNXYtOC4yaDguMjVWMjNoLTguMjV2LTguNUgyM1YyM2gtOC41djIuM0gyM1ptMSA5LjVxLTMuOTUgMC03LjQtMS41dC02LjAyNS00LjA3NVE4IDM0Ljg1IDYuNSAzMS40VDUgMjRxMC0zLjk1IDEuNS03LjQyNVE4IDEzLjEgMTAuNTc1IDEwLjU1IDEzLjE1IDggMTYuNiA2LjVUMjQgNXEzLjk1IDAgNy40MjUgMS41UTM0LjkgOCAzNy40NSAxMC41NSA0MCAxMy4xIDQxLjUgMTYuNTc1IDQzIDIwLjA1IDQzIDI0cTAgMy45NS0xLjUgNy40dC00LjA1IDYuMDI1UTM0LjkgNDAgMzEuNDI1IDQxLjUgMjcuOTUgNDMgMjQgNDNabS4wNS0yLjI1cTYuOTUgMCAxMS44MjUtNC45IDQuODc1LTQuOSA0Ljg3NS0xMS45IDAtNi45NS00Ljg3NS0xMS44MjVRMzEgNy4yNSAyNCA3LjI1cS02Ljk1IDAtMTEuODUgNC44NzVRNy4yNSAxNyA3LjI1IDI0cTAgNi45NSA0LjkgMTEuODUgNC45IDQuOSAxMS45IDQuOVpNMjQgMjRaIi8+PC9zdmc+';
 	Editor.thinDeleteImage = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHdpZHRoPSI0OCI+PHBhdGggZD0iTTEzLjkgNDFxLTEuMTUgMC0yLS44NS0uODUtLjg1LS44NS0yLjA1VjEwLjlIOVY4LjY1aDguNTV2LTEuNGgxMi45djEuNEgzOXYyLjI1aC0yLjA1djI3LjJxMCAxLjItLjg1IDIuMDUtLjg1Ljg1LTIgLjg1Wm0yMC44LTMwLjFIMTMuM3YyNy4ycTAgLjMuMTc1LjQ3NXQuNDI1LjE3NWgyMC4ycS4yIDAgLjQtLjJ0LjItLjQ1Wk0xOS4wNSAzNC41aDIuM1YxNS4xaC0yLjNabTcuNiAwaDIuM1YxNS4xaC0yLjNaTTEzLjMgMTAuOXYyNy44NVYzOC4xWiIvPjwvc3ZnPg==';
 	Editor.thinLightImage = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHdpZHRoPSI0OCI+PHBhdGggZD0iTTI0IDMwLjc1cTIuOCAwIDQuNzc1LTEuOTc1UTMwLjc1IDI2LjggMzAuNzUgMjRxMC0yLjgtMS45NzUtNC43NzVRMjYuOCAxNy4yNSAyNCAxNy4yNXEtMi44IDAtNC43NzUgMS45NzVRMTcuMjUgMjEuMiAxNy4yNSAyNHEwIDIuOCAxLjk3NSA0Ljc3NVEyMS4yIDMwLjc1IDI0IDMwLjc1Wk0yNCAzM3EtMy43NSAwLTYuMzc1LTIuNjI1VDE1IDI0cTAtMy43NSAyLjYyNS02LjM3NVQyNCAxNXEzLjc1IDAgNi4zNzUgMi42MjVUMzMgMjRxMCAzLjc1LTIuNjI1IDYuMzc1VDI0IDMzWk0zLjY1IDI1LjE1cS0uNSAwLS44MjUtLjMyNVEyLjUgMjQuNSAyLjUgMjRxMC0uNS4zMjUtLjgyNS4zMjUtLjMyNS44MjUtLjMyNWg1LjJxLjUgMCAuODI1LjMyNVExMCAyMy41IDEwIDI0cTAgLjUtLjMyNS44MjUtLjMyNS4zMjUtLjgyNS4zMjVabTM1LjUgMHEtLjUgMC0uODI1LS4zMjVRMzggMjQuNSAzOCAyNHEwLS41LjMyNS0uODI1LjMyNS0uMzI1LjgyNS0uMzI1aDUuMnEuNSAwIC44MjUuMzI1LjMyNS4zMjUuMzI1LjgyNSAwIC41LS4zMjUuODI1LS4zMjUuMzI1LS44MjUuMzI1Wk0yNCAxMHEtLjUgMC0uODI1LS4zMjUtLjMyNS0uMzI1LS4zMjUtLjgyNXYtNS4ycTAtLjUuMzI1LS44MjVRMjMuNSAyLjUgMjQgMi41cS41IDAgLjgyNS4zMjUuMzI1LjMyNS4zMjUuODI1djUuMnEwIC41LS4zMjUuODI1UTI0LjUgMTAgMjQgMTBabTAgMzUuNXEtLjUgMC0uODI1LS4zMjUtLjMyNS0uMzI1LS4zMjUtLjgyNXYtNS4ycTAtLjUuMzI1LS44MjVRMjMuNSAzOCAyNCAzOHEuNSAwIC44MjUuMzI1LjMyNS4zMjUuMzI1LjgyNXY1LjJxMCAuNS0uMzI1LjgyNS0uMzI1LjMyNS0uODI1LjMyNVpNMTIuNSAxNC4xbC0zLTIuOTVxLS4zNS0uMzUtLjMyNS0uODI1UTkuMiA5Ljg1IDkuNSA5LjVxLjM1LS4zNS44LS4zNS40NSAwIC44NS4zNWwyLjk1IDNxLjMuMzUuMy44IDAgLjQ1LS4zLjgtLjMuMy0uNzc1LjMtLjQ3NSAwLS44MjUtLjNabTI0LjM1IDI0LjQtMi45NS0zcS0uMy0uMzUtLjMtLjggMC0uNDUuMzUtLjguMjUtLjM1LjcyNS0uMzV0LjgyNS4zNWwzIDIuOTVxLjM1LjM1LjMyNS44MjUtLjAyNS40NzUtLjMyNS44MjUtLjM1LjM1LS44LjM1LS40NSAwLS44NS0uMzVaTTMzLjkgMTQuMXEtLjM1LS4zNS0uMzUtLjggMC0uNDUuMzUtLjhsMi45NS0zcS4zNS0uMzUuODI1LS4zMjUuNDc1LjAyNS44MjUuMzI1LjM1LjM1LjM1LjggMCAuNDUtLjM1Ljg1bC0zIDIuOTVxLS4zLjMtLjc3NS4zLS40NzUgMC0uODI1LS4zWk05LjUgMzguNXEtLjM1LS4zNS0uMzUtLjggMC0uNDUuMzUtLjg1bDMtMi45NXEuMzUtLjM1LjgtLjM1LjQ1IDAgLjguMzUuMzUuMy4zMjUuNzc1LS4wMjUuNDc1LS4zMjUuODI1bC0yLjk1IDNxLS40LjM1LS44NS4zNS0uNDUgMC0uOC0uMzVaTTI0IDI0WiIvPjwvc3ZnPg==';
@@ -44,6 +51,9 @@
 	Editor.thinCommentImage = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHdpZHRoPSI0OCI+PHBhdGggZD0iTTEyLjUgMjcuNWgyM3YtMi4yNWgtMjNabTAtNi4zNWgyM3YtMi4zaC0yM1ptMC02LjRoMjNWMTIuNWgtMjNaTTQzIDQyLjEgMzUuOSAzNWgtMjhxLTEuMTUgMC0yLjAyNS0uODc1VDUgMzIuMVY3LjlxMC0xLjE1Ljg3NS0yLjAyNVQ3LjkgNWgzMi4ycTEuMiAwIDIuMDUuODc1UTQzIDYuNzUgNDMgNy45Wk03LjI1IDcuOXYyNC44NUgzNi45bDMuODUgMy44NVY3LjlxMC0uMy0uMTc1LS40NzVUNDAuMSA3LjI1SDcuOXEtLjMgMC0uNDc1LjE3NVQ3LjI1IDcuOVptMCAwdjI4LjdWNy4yNSA3LjlaIi8+PC9zdmc+';
 	Editor.lightDarkCommentImage = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iMjRweCIgdmlld0JveD0iMCAtOTYwIDk2MCA5NjAiIHdpZHRoPSIyNHB4IiBzdHlsZT0iY29sb3Itc2NoZW1lOmxpZ2h0IGRhcms7IiBmaWxsPSJsaWdodC1kYXJrKCMwMDAwMDAsI2ZmZmZmZikiPjxwYXRoIGQ9Ik0yNDAtNDAwaDQ4MHYtODBIMjQwdjgwWm0wLTEyMGg0ODB2LTgwSDI0MHY4MFptMC0xMjBoNDgwdi04MEgyNDB2ODBaTTgwLTgwdi03MjBxMC0zMyAyMy41LTU2LjVUMTYwLTg4MGg2NDBxMzMgMCA1Ni41IDIzLjVUODgwLTgwMHY0ODBxMCAzMy0yMy41IDU2LjVUODAwLTI0MEgyNDBMODAtODBabTEyNi0yNDBoNTk0di00ODBIMTYwdjUyNWw0Ni00NVptLTQ2IDB2LTQ4MCA0ODBaIi8+PC9zdmc+';
 	Editor.thinMenuImage = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHdpZHRoPSI0OCI+PHBhdGggZD0iTTEzLjUgMjYuMTVxLjkgMCAxLjUyNS0uNjI1LjYyNS0uNjI1LjYyNS0xLjUyNSAwLS45LS42MjUtMS41MjUtLjYyNS0uNjI1LTEuNTI1LS42MjUtLjkgMC0xLjUyNS42MjUtLjYyNS42MjUtLjYyNSAxLjUyNSAwIC45LjYyNSAxLjUyNS42MjUuNjI1IDEuNTI1LjYyNVptMTAuNSAwcS45IDAgMS41MjUtLjYyNS42MjUtLjYyNS42MjUtMS41MjUgMC0uOS0uNjI1LTEuNTI1UTI0LjkgMjEuODUgMjQgMjEuODVxLS45IDAtMS41MjUuNjI1LS42MjUuNjI1LS42MjUgMS41MjUgMCAuOS42MjUgMS41MjUuNjI1LjYyNSAxLjUyNS42MjVabTEwLjUgMHEuODUgMCAxLjQ3NS0uNjI1UTM2LjYgMjQuOSAzNi42IDI0cTAtLjktLjYyNS0xLjUyNS0uNjI1LS42MjUtMS41MjUtLjYyNS0uODUgMC0xLjQ3NS42MjUtLjYyNS42MjUtLjYyNSAxLjUyNSAwIC45LjYyNSAxLjUyNS42MjUuNjI1IDEuNTI1LjYyNVpNMjQgNDNxLTMuOTUgMC03LjQtMS41dC02LjAyNS00LjA3NVE4IDM0Ljg1IDYuNSAzMS40VDUgMjRxMC0zLjk1IDEuNS03LjQyNVE4IDEzLjEgMTAuNTc1IDEwLjU1IDEzLjE1IDggMTYuNiA2LjVUMjQgNXEzLjk1IDAgNy40MjUgMS41UTM0LjkgOCAzNy40NSAxMC41NSA0MCAxMy4xIDQxLjUgMTYuNTc1IDQzIDIwLjA1IDQzIDI0cTAgMy45NS0xLjUgNy40dC00LjA1IDYuMDI1UTM0LjkgNDAgMzEuNDI1IDQxLjUgMjcuOTUgNDMgMjQgNDNabTAtMi4yNXE3IDAgMTEuODc1LTQuOVQ0MC43NSAyNHEwLTctNC44NzUtMTEuODc1VDI0IDcuMjVxLTYuOTUgMC0xMS44NSA0Ljg3NVE3LjI1IDE3IDcuMjUgMjRxMCA2Ljk1IDQuOSAxMS44NSA0LjkgNC45IDExLjg1IDQuOVpNMjQgMjRaIi8+PC9zdmc+';
+	// The host's Save, Save & Exit and Exit folded into one menu in narrow
+	// embeds of the simple theme (updateSimpleEmbedMenu in SimpleClassic.js)
+	Editor.thinSaveImage = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHdpZHRoPSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48ZyBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMi4yNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEwLjUgNy42aDIyLjZsNy4zIDcuM3YyMi42cTAgMi45LTIuOSAyLjloLTI3cS0yLjkgMC0yLjktMi45di0yN3EwLTIuOSAyLjktMi45WiIvPjxwYXRoIGQ9Ik0xNS4yIDcuNnY4LjZoMTQuNlY3LjYiLz48Y2lyY2xlIGN4PSIyNCIgY3k9IjI5LjgiIHI9IjQuOCIvPjwvZz48L3N2Zz4=';
 	Editor.thinViewImage = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHdpZHRoPSI0OCI+PHBhdGggZD0iTTUgMzlWOWgzOHYzMFptMjguNTUtMjAuNmg3LjJ2LTcuMTVoLTcuMlptMCA4Ljk1aDcuMnYtNi43aC03LjJabS0yNi4zIDkuNEgzMS4zdi0yNS41SDcuMjVabTI2LjMgMGg3LjJWMjkuNmgtNy4yWiIvPjwvc3ZnPg==';
 	Editor.thinUserAddImage = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHdpZHRoPSI0OCI+PHBhdGggZD0iTTM2LjYgMjcuNXYtNi4zNWgtNi4zNXYtMi4zaDYuMzVWMTIuNWgyLjN2Ni4zNWg2LjM1djIuM0gzOC45djYuMzVaTTE4IDIzLjM1cS0yLjkgMC00Ljc3NS0xLjg3NVExMS4zNSAxOS42IDExLjM1IDE2LjdxMC0yLjkgMS44NzUtNC43NVQxOCAxMC4xcTIuOSAwIDQuNzc1IDEuODUgMS44NzUgMS44NSAxLjg3NSA0Ljc1dC0xLjg3NSA0Ljc3NVEyMC45IDIzLjM1IDE4IDIzLjM1Wk0zIDM4LjZ2LTMuOHEwLTEuNS44LTIuNzV0Mi4yNS0xLjlxMy40NS0xLjUgNi4yNzUtMi4xNSAyLjgyNS0uNjUgNS42NzUtLjY1IDIuODUgMCA1LjY1LjY1IDIuOC42NSA2LjI1IDIuMTUgMS40NS43IDIuMjc1IDEuOTI1VDMzIDM0Ljh2My44Wm0yLjI1LTIuMjVoMjUuNVYzNC44cTAtLjc1LS41LTEuNDc1LS41LS43MjUtMS4zLTEuMTI1LTMuMi0xLjUtNS42NzUtMi4wNVEyMC44IDI5LjYgMTggMjkuNnEtMi44IDAtNS4zLjU1VDcgMzIuMnEtLjguNC0xLjI3NSAxLjEyNS0uNDc1LjcyNS0uNDc1IDEuNDc1Wk0xOCAyMS4xcTEuODUgMCAzLjEtMS4yNXQxLjI1LTMuMTVxMC0xLjg1LTEuMjUtMy4xVDE4IDEyLjM1cS0xLjg1IDAtMy4xIDEuMjV0LTEuMjUgMy4xcTAgMS45IDEuMjUgMy4xNVQxOCAyMS4xWm0wLTQuNFptMCAxOS42NVoiLz48L3N2Zz4=';
 	Editor.thinSearchImage = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHdpZHRoPSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48Y2lyY2xlIGN4PSIyMCIgY3k9IjIwIiByPSIxMi41IiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMi4zIi8+PHBhdGggZD0iTTI5LjIgMjkuMkw0MS41IDQxLjUiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIyLjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==';
@@ -51,6 +61,15 @@
 	Editor.thinShareImage = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHdpZHRoPSI0OCI+PHBhdGggZD0iTTExLjkgNDVxLTEuMiAwLTIuMDUtLjg1UTkgNDMuMyA5IDQyLjFWMTguOHEwLTEuMTUuODUtMiAuODUtLjg1IDIuMDUtLjg1aDYuOXYyLjI1aC02LjlxLS4yNSAwLS40NS4ydC0uMi40djIzLjNxMCAuMjUuMi40NXQuNDUuMmgyNC4ycS4yNSAwIC40NS0uMnQuMi0uNDVWMTguOHEwLS4yLS4yLS40dC0uNDUtLjJoLTYuOTV2LTIuMjVoNi45NXExLjIgMCAyLjA1Ljg1Ljg1Ljg1Ljg1IDJ2MjMuM3EwIDEuMi0uODUgMi4wNS0uODUuODUtMi4wNS44NVptMTAuOTUtMTQuNVY4LjFsLTQuNiA0LjU1LTEuNjUtMS42IDcuMzUtNy4zNSA3LjM1IDcuMzUtMS42IDEuNi00LjYtNC41NXYyMi40WiIvPjwvc3ZnPg==';
 	Editor.thinTextImage = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHdpZHRoPSI0OCI+PHBhdGggZD0iTTMuNCA0NC42di05LjI1aDMuNTV2LTIyLjdIMy40VjMuNGg5LjI1djMuNTVoMjIuN1YzLjRoOS4yNXY5LjI1aC0zLjU1djIyLjdoMy41NXY5LjI1aC05LjI1di0zLjU1aC0yMi43djMuNTVabTkuMjUtNS44NWgyMi43di0zLjRoMy40di0yMi43aC0zLjR2LTMuNGgtMjIuN3YzLjRoLTMuNHYyMi43aDMuNFptMy4xNS02LjI1IDcuMzUtMTkuMTVoMS42NWw3LjQ1IDE5LjE1aC0yLjFMMjggMjdoLTcuODVsLTIuMSA1LjVabTQuOTUtNy4zNWg2LjVMMjQuMSAxNi44aC0uM1ptLTE1LjEtMTQuOGg0Ljd2LTQuN2gtNC43Wm0zMiAwaDQuN3YtNC43aC00LjdabTAgMzJoNC43di00LjdoLTQuN1ptLTMyIDBoNC43di00LjdoLTQuN1ptMzItMzJabTAgMjcuM1ptLTI3LjMgMFptMC0yNy4zWiIvPjwvc3ZnPg==';
 	Editor.thinRectangleImage = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHdpZHRoPSI0OCI+PHBhdGggZD0iTTUgMzlWOWgzOHYzMFptMi4yNS0yLjI1aDMzLjV2LTI1LjVINy4yNVptMCAwdi0yNS41IDI1LjVaIi8+PC9zdmc+';
+	// The icon of the Layout menu of Classic (Editor.layoutImage of grapheditor),
+	// its three boxes and their connectors, in the box and the weight of the thin
+	// icons (lines of 1.125 px from 2.5 to 21.5 px of the 24 px button): the Layout
+	// menu of the top bar of Simple (simpleLayoutElt in SimpleClassic.js)
+	Editor.thinLayoutImage = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHdpZHRoPSI0OCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS4xMjUiPjxyZWN0IHg9IjMuMDUiIHk9IjkuNyIgd2lkdGg9IjUuNTUiIGhlaWdodD0iNC42Ii8+PHJlY3QgeD0iMTUuNCIgeT0iNC45NSIgd2lkdGg9IjUuNTUiIGhlaWdodD0iNC42Ii8+PHJlY3QgeD0iMTUuNCIgeT0iMTQuNDUiIHdpZHRoPSI1LjU1IiBoZWlnaHQ9IjQuNiIvPjxwYXRoIGQ9Ik04LjYgMTJIMTJNMTUuNCA3LjI1SDEyVjE2Ljc1SDE1LjQiLz48L3N2Zz4=';
+	// Four rounded squares in the box and the weight of the thin icons: the
+	// Pages button of the top bar of Simple without the page tabs, which opens
+	// the page overview (createSimplePagesButton in SimpleClassic.js)
+	Editor.thinPagesImage = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHdpZHRoPSI0OCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS4xMjUiPjxyZWN0IHg9IjMuNSIgeT0iMy41IiB3aWR0aD0iNyIgaGVpZ2h0PSI3IiByeD0iMS4zIi8+PHJlY3QgeD0iMTMuNSIgeT0iMy41IiB3aWR0aD0iNyIgaGVpZ2h0PSI3IiByeD0iMS4zIi8+PHJlY3QgeD0iMy41IiB5PSIxMy41IiB3aWR0aD0iNyIgaGVpZ2h0PSI3IiByeD0iMS4zIi8+PHJlY3QgeD0iMTMuNSIgeT0iMTMuNSIgd2lkdGg9IjciIGhlaWdodD0iNyIgcng9IjEuMyIvPjwvc3ZnPg==';
 	Editor.thinDataImage = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHdpZHRoPSI0OCI+PHBhdGggZD0iTTI4Ljg1IDM5LjF2LTIuMjVIMzRxMS4yIDAgMi4wMjUtLjgyNVQzNi44NSAzNHYtNC45cTAtMS43NSAxLjA3NS0zLjEyNXQyLjcyNS0xLjgyNXYtLjNxLTEuNjUtLjQ1LTIuNzI1LTEuODI1UTM2Ljg1IDIwLjY1IDM2Ljg1IDE4LjlWMTRxMC0xLjItLjgyNS0yLjAyNVQzNCAxMS4xNWgtNS4xNVY4LjlIMzRxMi4xNSAwIDMuNjI1IDEuNVQzOS4xIDE0djQuOXEwIDEuMjUuODUgMi4wNzUuODUuODI1IDIuMS44MjVoLjg1djQuNGgtLjg1cS0xLjI1IDAtMi4xLjgyNS0uODUuODI1LS44NSAyLjA3NVYzNHEwIDIuMS0xLjUgMy42VDM0IDM5LjFaTTE0IDM5LjFxLTIuMTUgMC0zLjYyNS0xLjVUOC45IDM0di00LjlxMC0xLjI1LS44NS0yLjA3NS0uODUtLjgyNS0yLjEtLjgyNUg1LjF2LTQuNGguODVxMS4yNSAwIDIuMS0uODI1Ljg1LS44MjUuODUtMi4wNzVWMTRxMC0yLjEgMS41LTMuNlQxNCA4LjloNS4xNXYyLjI1SDE0cS0xLjIgMC0yLjAyNS44MjVUMTEuMTUgMTR2NC45cTAgMS43NS0xLjA3NSAzLjEyNVQ3LjM1IDIzLjg1di4zcTEuNjUuNDUgMi43MjUgMS44MjVRMTEuMTUgMjcuMzUgMTEuMTUgMjkuMVYzNHEwIDEuMi44MjUgMi4wMjVUMTQgMzYuODVoNS4xNXYyLjI1WiIvPjwvc3ZnPg==';
 	Editor.thinExpandImage = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHdpZHRoPSI0OCI+PHBhdGggZD0iTTI0IDMwLjEgMTIuNyAxOC43NWwxLjYtMS42IDkuNyA5LjcgOS43LTkuNyAxLjYgMS42NVoiLz48L3N2Zz4=';
 	Editor.thinGridImage = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iNDgiIHZpZXdCb3g9IjAgLTk2MCA5NjAgOTYwIiB3aWR0aD0iNDgiPjxwYXRoIGQ9Ik0yMjMuMjkxLTE1NC41cS0yOS4xMTcgMC00OC45NTQtMTkuODM3VDE1NC41LTIyMy4yOTFxMC0yOS4xMTggMTkuODM3LTQ4LjkxM1ExOTQuMTc0LTI5MiAyMjMuMjkxLTI5MnEyOS4xMTggMCA0OC45MTMgMTkuNzk2UTI5Mi0yNTIuNDA5IDI5Mi0yMjMuMjkxcTAgMjkuMTE3LTE5Ljc5NiA0OC45NTQtMTkuNzk1IDE5LjgzNy00OC45MTMgMTkuODM3Wm0yNTYuOCAwcS0yOS4wNDggMC00OC44ODUtMTkuODM3LTE5LjgzNi0xOS44MzctMTkuODM2LTQ4Ljk1NCAwLTI5LjExOCAxOS43NDUtNDguOTEzUTQ1MC44NjEtMjkyIDQ3OS45MDktMjkydDQ4Ljg4NSAxOS43OTZxMTkuODM2IDE5Ljc5NSAxOS44MzYgNDguOTEzIDAgMjkuMTE3LTE5Ljc0NSA0OC45NTQtMTkuNzQ2IDE5LjgzNy00OC43OTQgMTkuODM3Wm0yNTYuNjE4IDBxLTI5LjExOCAwLTQ4LjkxMy0xOS44MzdRNjY4LTE5NC4xNzQgNjY4LTIyMy4yOTFxMC0yOS4xMTggMTkuNzk2LTQ4LjkxM1E3MDcuNTkxLTI5MiA3MzYuNzA5LTI5MnEyOS4xMTcgMCA0OC45NTQgMTkuNzk2IDE5LjgzNyAxOS43OTUgMTkuODM3IDQ4LjkxMyAwIDI5LjExNy0xOS44MzcgNDguOTU0VDczNi43MDktMTU0LjVaTTIyMy4yOTEtNDExLjM3cS0yOS4xMTcgMC00OC45NTQtMTkuNzQ1LTE5LjgzNy0xOS43NDYtMTkuODM3LTQ4Ljc5NHQxOS44MzctNDguODg1cTE5LjgzNy0xOS44MzYgNDguOTU0LTE5LjgzNiAyOS4xMTggMCA0OC45MTMgMTkuNzQ1UTI5Mi01MDkuMTM5IDI5Mi00ODAuMDkxdC0xOS43OTYgNDguODg1cS0xOS43OTUgMTkuODM2LTQ4LjkxMyAxOS44MzZabTI1Ni44IDBxLTI5LjA0OCAwLTQ4Ljg4NS0xOS43NDUtMTkuODM2LTE5Ljc0Ni0xOS44MzYtNDguNzk0dDE5Ljc0NS00OC44ODVxMTkuNzQ2LTE5LjgzNiA0OC43OTQtMTkuODM2dDQ4Ljg4NSAxOS43NDVxMTkuODM2IDE5Ljc0NiAxOS44MzYgNDguNzk0dC0xOS43NDUgNDguODg1cS0xOS43NDYgMTkuODM2LTQ4Ljc5NCAxOS44MzZabTI1Ni42MTggMHEtMjkuMTE4IDAtNDguOTEzLTE5Ljc0NVE2NjgtNDUwLjg2MSA2NjgtNDc5LjkwOXQxOS43OTYtNDguODg1cTE5Ljc5NS0xOS44MzYgNDguOTEzLTE5LjgzNiAyOS4xMTcgMCA0OC45NTQgMTkuNzQ1IDE5LjgzNyAxOS43NDYgMTkuODM3IDQ4Ljc5NHQtMTkuODM3IDQ4Ljg4NXEtMTkuODM3IDE5LjgzNi00OC45NTQgMTkuODM2Wk0yMjMuMjkxLTY2OHEtMjkuMTE3IDAtNDguOTU0LTE5Ljc5Ni0xOS44MzctMTkuNzk1LTE5LjgzNy00OC45MTMgMC0yOS4xMTcgMTkuODM3LTQ4Ljk1NHQ0OC45NTQtMTkuODM3cTI5LjExOCAwIDQ4LjkxMyAxOS44MzdRMjkyLTc2NS44MjYgMjkyLTczNi43MDlxMCAyOS4xMTgtMTkuNzk2IDQ4LjkxM1EyNTIuNDA5LTY2OCAyMjMuMjkxLTY2OFptMjU2LjggMHEtMjkuMDQ4IDAtNDguODg1LTE5Ljc5Ni0xOS44MzYtMTkuNzk1LTE5LjgzNi00OC45MTMgMC0yOS4xMTcgMTkuNzQ1LTQ4Ljk1NCAxOS43NDYtMTkuODM3IDQ4Ljc5NC0xOS44Mzd0NDguODg1IDE5LjgzN3ExOS44MzYgMTkuODM3IDE5LjgzNiA0OC45NTQgMCAyOS4xMTgtMTkuNzQ1IDQ4LjkxM1E1MDkuMTM5LTY2OCA0ODAuMDkxLTY2OFptMjU2LjYxOCAwcS0yOS4xMTggMC00OC45MTMtMTkuNzk2UTY2OC03MDcuNTkxIDY2OC03MzYuNzA5cTAtMjkuMTE3IDE5Ljc5Ni00OC45NTQgMTkuNzk1LTE5LjgzNyA0OC45MTMtMTkuODM3IDI5LjExNyAwIDQ4Ljk1NCAxOS44Mzd0MTkuODM3IDQ4Ljk1NHEwIDI5LjExOC0xOS44MzcgNDguOTEzUTc2NS44MjYtNjY4IDczNi43MDktNjY4WiIvPjwvc3ZnPg==';
@@ -195,6 +214,79 @@
 	};
 
 	/**
+	 * The Classic colors of the Diagram tab: the entries of Editor.styles by
+	 * their index that Fusion shows with a name, some adjusted (entry, which
+	 * replaces the entry of Editor.styles, so Classic keeps its themes; with
+	 * textDefault text gets the default font color). The other entries are
+	 * only in Classic (Slate is in Mono and Indigo in Navy). The named themes
+	 * of the Style tab of Simple show the same (the feature namedThemes,
+	 * DiagramStylePanel.getNamedGraphStyles in Format.js).
+	 */
+	Editor.fusionClassicThemes = [{name: 'themeSand', index: 1},
+		{name: 'themeTeal', index: 2, textDefault: true},
+		{name: 'themeNavy', index: 3, textDefault: true},
+		{name: 'themeSage', index: 5, entry: {commonStyle: {fontColor: '#33364A',
+			strokeColor: '#788AA3', fillColor: '#B2C9AB'}}},
+		{name: 'themeCream', index: 9},
+		{name: 'themeBlush', index: 11},
+		{name: 'themeAqua', index: 12},
+		{name: 'themeCoral', index: 15, entry: {vertexStyle: {strokeColor: '#FFFFFF', fillColor: '#F08E81'},
+			edgeStyle: {strokeColor: '#182E3E'}, commonStyle: {fontColor: 'light-dark(#1A1A1A, #FFFFFF)'}}},
+		{name: 'themeApricot', index: 16},
+		{name: 'themeSky', index: 17, entry: {vertexStyle: {strokeColor: '#BAC8D3', fillColor: '#B1DDF0',
+			fontColor: '#182E3E'}, edgeStyle: {strokeColor: '#4A7A96'}}}];
+
+	/**
+	 * Maximum length of the configured name.
+	 */
+	Editor.calmMaxNameLength = 40;
+
+	/**
+	 * Returns the name of the given theme of the configuration (name: a string
+	 * or an object with a string per language code, with the language of the
+	 * app, then its main language, then en, then the first string) or null.
+	 */
+	Editor.getStyleThemeName = function(name)
+	{
+		var result = null;
+
+		if (typeof name === 'string')
+		{
+			result = name;
+		}
+		else if (name != null && typeof name === 'object' && !Array.isArray(name))
+		{
+			var lang = (typeof mxClient !== 'undefined' && mxClient.language != null) ?
+				String(mxClient.language) : 'en';
+			var keys = [lang, lang.split(/[-_]/)[0], 'en'];
+
+			for (var i = 0; i < keys.length && result == null; i++)
+			{
+				if (Object.prototype.hasOwnProperty.call(name, keys[i]) &&
+					typeof name[keys[i]] === 'string')
+				{
+					result = name[keys[i]];
+				}
+			}
+
+			var all = Object.keys(name);
+
+			for (var i = 0; i < all.length && result == null; i++)
+			{
+				if (typeof name[all[i]] === 'string')
+				{
+					result = name[all[i]];
+				}
+			}
+		}
+
+		result = (result != null) ? mxUtils.trim(result) : null;
+
+		return (result != null && result.length > 0) ?
+			result.substring(0, Editor.calmMaxNameLength) : null;
+	};
+
+	/**
 	 * 
 	 */
 	Editor.logoImage = 'data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiIHN0YW5kYWxvbmU9Im5vIj8+CjxzdmcKICAgeG1sbnM6ZGM9Imh0dHA6Ly9wdXJsLm9yZy9kYy9lbGVtZW50cy8xLjEvIgogICB4bWxuczpjYz0iaHR0cDovL2NyZWF0aXZlY29tbW9ucy5vcmcvbnMjIgogICB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiCiAgIHhtbG5zOnN2Zz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciCiAgIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICAgeG1sOnNwYWNlPSJwcmVzZXJ2ZSIKICAgZW5hYmxlLWJhY2tncm91bmQ9Im5ldyAwIDAgMzA2LjE4NSAxMjAuMjk2IgogICB2aWV3Qm94PSIyNCAyNiA2OCA2OCIKICAgeT0iMHB4IgogICB4PSIwcHgiCiAgIHZlcnNpb249IjEuMSI+CiAgIAkgPGc+PGxpbmUKICAgICAgIHkyPSI3Mi4zOTQiCiAgICAgICB4Mj0iNDEuMDYxIgogICAgICAgeTE9IjQzLjM4NCIKICAgICAgIHgxPSI1OC4wNjkiCiAgICAgICBzdHJva2UtbWl0ZXJsaW1pdD0iMTAiCiAgICAgICBzdHJva2Utd2lkdGg9IjMuNTUyOCIKICAgICAgIHN0cm9rZT0iI0ZGRkZGRiIKICAgICAgIGZpbGw9Im5vbmUiIC8+PGxpbmUKICAgICAgIHkyPSI3Mi4zOTQiCiAgICAgICB4Mj0iNzUuMDc2IgogICAgICAgeTE9IjQzLjM4NCIKICAgICAgIHgxPSI1OC4wNjgiCiAgICAgICBzdHJva2UtbWl0ZXJsaW1pdD0iMTAiCiAgICAgICBzdHJva2Utd2lkdGg9IjMuNTAwOCIKICAgICAgIHN0cm9rZT0iI0ZGRkZGRiIKICAgICAgIGZpbGw9Im5vbmUiIC8+PGc+PHBhdGgKICAgICAgICAgZD0iTTUyLjc3Myw3Ny4wODRjMCwxLjk1NC0xLjU5OSwzLjU1My0zLjU1MywzLjU1M0gzNi45OTljLTEuOTU0LDAtMy41NTMtMS41OTktMy41NTMtMy41NTN2LTkuMzc5ICAgIGMwLTEuOTU0LDEuNTk5LTMuNTUzLDMuNTUzLTMuNTUzaDEyLjIyMmMxLjk1NCwwLDMuNTUzLDEuNTk5LDMuNTUzLDMuNTUzVjc3LjA4NHoiCiAgICAgICAgIGZpbGw9IiNGRkZGRkYiIC8+PC9nPjxnCiAgICAgICBpZD0iZzM0MTkiPjxwYXRoCiAgICAgICAgIGQ9Ik02Ny43NjIsNDguMDc0YzAsMS45NTQtMS41OTksMy41NTMtMy41NTMsMy41NTNINTEuOTg4Yy0xLjk1NCwwLTMuNTUzLTEuNTk5LTMuNTUzLTMuNTUzdi05LjM3OSAgICBjMC0xLjk1NCwxLjU5OS0zLjU1MywzLjU1My0zLjU1M0g2NC4yMWMxLjk1NCwwLDMuNTUzLDEuNTk5LDMuNTUzLDMuNTUzVjQ4LjA3NHoiCiAgICAgICAgIGZpbGw9IiNGRkZGRkYiIC8+PC9nPjxnPjxwYXRoCiAgICAgICAgIGQ9Ik04Mi43NTIsNzcuMDg0YzAsMS45NTQtMS41OTksMy41NTMtMy41NTMsMy41NTNINjYuOTc3Yy0xLjk1NCwwLTMuNTUzLTEuNTk5LTMuNTUzLTMuNTUzdi05LjM3OSAgICBjMC0xLjk1NCwxLjU5OS0zLjU1MywzLjU1My0zLjU1M2gxMi4yMjJjMS45NTQsMCwzLjU1MywxLjU5OSwzLjU1MywzLjU1M1Y3Ny4wODR6IgogICAgICAgICBmaWxsPSIjRkZGRkZGIiAvPjwvZz48L2c+PC9zdmc+';
@@ -259,6 +351,13 @@
 	Editor.configureOrigin = null;
 
 	/**
+	 * The editors of draw.io, which Edit of the lightbox and the viewers opens
+	 * and which serve their URL without a redirect to another origin (see
+	 * Editor.getEditOrigin in grapheditor/Editor.js).
+	 */
+	Editor.editOrigins = ['https://app.diagrams.net', 'https://test.draw.io'];
+
+	/**
 	 * Returns the target origin for the host's configuration in embed mode
 	 * (see Editor.configurationEditor): the origin of the configure message.
 	 * If that origin cannot be a target (opaque origins, which are 'null',
@@ -291,6 +390,19 @@
 	{
 		return ((theme != null) ? theme : Editor.currentTheme) == 'simple' &&
 			!(typeof Editor.isSimpleModern === 'function' && Editor.isSimpleModern(theme));
+	};
+
+	/**
+	 * Returns true if the shape pickers that open with a click (a click on a
+	 * hover arrow, a double click on the diagram, Insert > Shape...) have a
+	 * field that searches the shapes of all libraries: the feature
+	 * pickerSearch of Editor.featureDefaults (shapePickerSearch in the
+	 * configuration), on in every theme, in Sketch and Minimal in the web app
+	 * (since 22 November 2026).
+	 */
+	Editor.isShapePickerSearchEnabled = function()
+	{
+		return Editor.isFeatureEnabled('pickerSearch');
 	};
 
 	/**
@@ -501,6 +613,1197 @@
 	Editor.enableTidy = urlParams['tidy'] == '1';
 
 	/**
+	 * The defaults of a feature that comes to the web app first (online) and
+	 * a release later to the desktop app, Confluence and Jira (atlassian) and
+	 * the hosts of the embed mode (embed), see Editor.featureDefaults.
+	 */
+	Editor.featureOnline = {online: true, desktop: false, atlassian: false, embed: false};
+
+	/**
+	 * The defaults of a feature that is on in the web app, the desktop app
+	 * and the hosts of the embed mode (embed) and comes to Confluence and
+	 * Jira (atlassian, atlas=1) later, see Editor.featureDefaults.
+	 */
+	Editor.featureNotAtlassian = {online: true, desktop: true, atlassian: false, embed: true};
+
+	/**
+	 * The defaults of a dialog of Fusion that the desktop app has as the web
+	 * app (the driver, 15 December 2026: "sodass Desktop die gleichen Dialoge
+	 * hat wie die Web-App ... wo das überhaupt möglich ist"), and Confluence
+	 * and Jira (atlassian) and the hosts of the embed mode (embed) later, see
+	 * Editor.featureDefaults.
+	 */
+	Editor.featureOnlineAndDesktop = {online: true, desktop: true, atlassian: false, embed: false};
+
+	/**
+	 * The switches of the features of the app and their defaults by theme and
+	 * platform (see Editor.isFeatureEnabled in grapheditor/Editor.js: the URL
+	 * wins over the configuration, which wins over the default of the theme).
+	 * The themes are kennedy (Classic), simple (the Simple theme) and fusion
+	 * (the theme Fusion, Editor.isSimpleModern), sketch, min and atlas; a
+	 * theme that a row does not list has the feature off. Every new switch is
+	 * added here, in the Configuration dialog (ConfigEditor.js) and in the
+	 * documentation of the configuration. The public build (jgraph/drawio and
+	 * the Docker image, Editor.isPublicBuild) has the dialogs and menus of
+	 * before: a row without publicBuild is off there whatever the theme, the
+	 * URL and the configuration say, and the new dialogs and menus of the work
+	 * on the theme Fusion and the theme itself stay in the internal builds
+	 * (the driver, 22 November 2026: "auf die bisherigen. fusion theme mit
+	 * dialogen bleibt in den internen builds"; the columns of the platforms
+	 * below apply to the internal builds only). The desktop app is an
+	 * internal build: its release (electron-builder.yml of drawio-desktop-dev)
+	 * puts the *.min.js of the release branch of drawio-dev, fusion.min.js
+	 * among them, and styles/fusion.min.css into the public tree, so the
+	 * column desktop applies there.
+	 */
+	Editor.featureDefaults = {
+		// Arrange my diagram and Layout Settings in the layout menus
+		// (Menus.isLayoutPickerEnabled, LayoutPicker.js): the short layout
+		// menu of Simple, a first section of the layout menu of Classic, which
+		// keeps all its layouts, online first, since 22 November 2026 also in Sketch, Minimal and Atlas as in
+		// Classic (the driver: "alles was im classic ist solle auch in min,
+		// sketch und atlas sein") (Arrange › Layout ▸ of Atlas,
+		// Insert › Layout ▸ of Sketch and Minimal); Fusion is built on it.
+		// Simple has it on every platform since 25 November 2026, so that the
+		// Layout menu of its top bar has Arrange my diagram also in the desktop
+		// app, Confluence, Jira and embeds (the driver: "arrange und style
+		// überall einschalten"); the public build keeps it off (no publicBuild)
+		layoutPicker: {url: 'layoutPicker', config: 'enableLayoutPicker',
+			kennedy: Editor.featureOnline, simple: true, fusion: true, fixed: ['fusion'],
+			sketch: Editor.featureOnline, min: Editor.featureOnline, atlas: Editor.featureOnline},
+		// Tidy up and Style my diagram (Editor.isTidyOn, tidy/TidyActions.js),
+		// Tidy up as the first tile of Arrange my diagram in Classic and Simple,
+		// online first, since 22 November 2026 also in Sketch, Minimal and Atlas as in
+		// Classic (the driver: "alles was im classic ist solle auch in min,
+		// sketch und atlas sein"). Simple has them on every platform since 25
+		// November 2026, as layoutPicker (the driver: "arrange und style
+		// überall einschalten"). The public build has them off by default, and
+		// enableTidy and tidy=1 switch them on, as in release 32.7.5 (publicBuild optIn)
+		tidy: {url: 'tidy', config: 'enableTidy',
+			kennedy: Editor.featureOnline, simple: true, fusion: true,
+			sketch: Editor.featureOnline, min: Editor.featureOnline, atlas: Editor.featureOnline,
+			publicBuild: 'optIn'},
+		// The search of actions and settings (EditorUi.isOmniboxEnabled,
+		// Omnibox.js); Fusion is built on it
+		omnibox: {url: 'omnibox', config: 'enableOmnibox',
+			kennedy: false, simple: Editor.featureOnline, fusion: true, fixed: ['fusion']},
+		// The inline toolbar of Fusion in every theme (the driver, 17 November
+		// 2026: "Ich möchte die neue Fusion-Theme Inline-Toolbar für alles
+		// verwenden mit dem Switch"), with two switches as in release 32.7.5
+		// (the driver, 22 November 2026: "Schlüssel wieder getrennt wie im
+		// Release (enableInlineToolbar für Toolbar und Verbinder,
+		// enableShapeInlineToolbar für Shapes) mit neuen Standards je Theme,
+		// inlineToolbar=1 in der Adresse schaltet beide ein"), the toggles of
+		// the Configuration dialog and no item in the menus. The toolbar
+		// itself, its toolbar for selected connectors with their labels and
+		// ties and Insert in the context menu of the background
+		// (Editor.isInlineToolbarEnabled): on in every theme and on every
+		// platform, as before the split (the driver, 22 November 2026:
+		// "nichts wegnehmen und nichts hinzu bei der inline toolbar
+		// bedingungen"). The public build has them as the other builds
+		// (publicBuild): release 32.7.5 had the toolbar with these keys
+		inlineToolbars: {url: 'inlineToolbar', config: 'enableInlineToolbar',
+			kennedy: true, simple: true, fusion: true, sketch: true, min: true, atlas: true,
+			publicBuild: true},
+		// The inline toolbar for selections with a shape, also with
+		// connectors (Editor.isShapeInlineToolbarEnabled, needs
+		// inlineToolbars, see InlineToolbar.isToolbarSelection): off in
+		// Classic (also dark and default), Sketch and Atlas, on in Simple,
+		// Minimal and Fusion, on every platform (the driver, 22 November
+		// 2026); an explicit enableShapeInlineToolbar wins over the default
+		// and inlineToolbar=1/0 in the URL over the configuration
+		shapeInlineToolbars: {url: 'inlineToolbar', config: 'enableShapeInlineToolbar',
+			kennedy: false, simple: true, fusion: true, sketch: false, min: true, atlas: false,
+			publicBuild: true},
+		// The search field of the shape pickers that open with a click
+		// (Editor.isShapePickerSearchEnabled), on every platform as it came
+		// with the search of Fusion; Atlas looks like Classic. Sketch and
+		// Minimal have it online since 22 November 2026, as Classic (the
+		// driver: "alles was im classic ist solle auch in min, sketch und
+		// atlas sein")
+		pickerSearch: {config: 'shapePickerSearch',
+			kennedy: true, simple: true, fusion: true, atlas: true,
+			sketch: Editor.featureOnline, min: Editor.featureOnline},
+		// Print with a preview of its sheets and the paper on the Preview
+		// template (Editor.isPrintPreviewEnabled, createPrintLayout in
+		// PreviewDialog.js) in Classic, Simple, Sketch, Minimal and Atlas
+		// (the driver, 17 November 2026: the same dialog in the other themes),
+		// in the web app and since 15 December 2026 in the desktop app, whose
+		// Print button calls PrintDialog.electronPrint (ElectronApp.js) as
+		// before; Fusion has its own print dialog with a preview
+		printPreview: {config: 'printPreview',
+			kennedy: Editor.featureOnlineAndDesktop, simple: Editor.featureOnlineAndDesktop,
+			fusion: true, fixed: ['fusion'], sketch: Editor.featureOnlineAndDesktop,
+			min: Editor.featureOnlineAndDesktop, atlas: Editor.featureOnlineAndDesktop},
+		// One Export dialog for all formats on the Preview template: the
+		// actions of the formats open it with their format and a row of the
+		// formats (Editor.isExportDialogEnabled, createExportLayout in
+		// PreviewDialog.js) in Classic, Simple, Sketch, Minimal and Atlas
+		// (the driver, 17 November 2026: "The new Export... action and the
+		// export dialog needs to go into all themes, like Print"), in the web
+		// app and since 15 December 2026 in the desktop app, where the actions
+		// of the formats save the file with its native Save dialog
+		// (saveData and saveLocalFile in ElectronApp.js) as before; Fusion is
+		// built on it
+		exportDialog: {config: 'exportDialog',
+			kennedy: Editor.featureOnlineAndDesktop, simple: Editor.featureOnlineAndDesktop,
+			fusion: true, fixed: ['fusion'], sketch: Editor.featureOnlineAndDesktop,
+			min: Editor.featureOnlineAndDesktop, atlas: Editor.featureOnlineAndDesktop},
+		// Short menus: File › Export... instead of Export as ▸ while the Export
+		// dialog is on (Menus.addExportEntry); false brings the submenu back.
+		// Classic keeps Export as ▸, whose entries open the Export dialog with
+		// their format (the driver, 16 November 2026: new dialog, old menu),
+		// and so do Sketch, Minimal and Atlas, whose Print... kept its place
+		// too; true gives them Export... alone
+		shortMenus: {config: 'shortMenus',
+			kennedy: false, simple: Editor.featureOnline, fusion: true, fixed: ['fusion']},
+		// Export with the last settings: Export... opens the Export dialog
+		// with the format and the settings of the last export, which the
+		// browser keeps (EditorUi.isLastExportEnabled in PreviewDialog.js),
+		// before Export as ▸ in Classic, Sketch, Minimal and Atlas and alone
+		// in the short menus and in Share; needs the Export dialog, so it is
+		// on wherever that is (the driver, 17 November 2026: on by default);
+		// enableLastExport: false or lastExport=0 switch it off
+		lastExport: {url: 'lastExport', config: 'enableLastExport',
+			kennedy: true, simple: true, fusion: true, sketch: true, min: true, atlas: true},
+		// Share with its label and the menu of Fusion: Share, Publish and Export,
+		// then Presentation mode and Explore (updateSimpleShareButton in
+		// SimpleClassic.js, the menu share of Menus.js), online first. Since 22
+		// November 2026 also in Classic, whose Share button opens the menu
+		// (App.updateButtonContainer), and in Sketch, Minimal and Atlas, which
+		// have no Share button: Share of their File menu is the menu as a
+		// submenu (Menus.isShareSubmenu; the driver: "alles was im classic ist
+		// solle auch in min, sketch und atlas sein", "für share button auch in
+		// min das neue menu"); Fusion has its own
+		shareMenu: {config: 'enableShareMenu',
+			kennedy: Editor.featureOnline, simple: Editor.featureOnline, fusion: true, fixed: ['fusion'],
+			sketch: Editor.featureOnline, min: Editor.featureOnline, atlas: Editor.featureOnline},
+		// The toast with Undo after changes that are applied at once
+		// (Editor.isUndoToastOn): deleting shapes and pages in every theme
+		// (UndoToast.js), in Fusion also layouts, Tidy up, styles and Bundle
+		// (SimpleToast.js), on every platform; Classic (also dark) and Atlas
+		// delete as before unless it is switched on
+		undoToast: {url: 'undoToast', config: 'undoToast',
+			kennedy: false, simple: true, fusion: true, sketch: true, min: true},
+		// The icons of a link and a tooltip at the top corners of the cells
+		// of the diagram (Graph.createLinkOverlay, createTooltipOverlay, read
+		// by Editor.isLinkIconsEnabled and Editor.isTooltipIconsEnabled
+		// below) with the existing keys showLinkIcons and showTooltipIcons
+		// and the URL parameters link-icons and tooltip-icons: on in Fusion
+		// on every platform (the driver, 23 November 2026: "die link- und
+		// tooltip-symbole nur standard in fusion, nicht simple"), off in
+		// Simple, Classic, Sketch, Minimal and Atlas, where only the key, the
+		// URL or a plugin turns them on, as before. The public build (also
+		// the desktop app), which has no Fusion, keeps the keys and the URL
+		// of before (publicBuild), so the icons are off there by default
+		showLinkIcons: {url: 'link-icons', config: 'showLinkIcons',
+			kennedy: false, simple: false, fusion: true, publicBuild: true},
+		showTooltipIcons: {url: 'tooltip-icons', config: 'showTooltipIcons',
+			kennedy: false, simple: false, fusion: true, publicBuild: true},
+		// The small helpers of the keyboard and the mouse (batch 19, see
+		// EditorUi.isHelperEnabled): F10 moves the focus to the top bar
+		// (focusTopBar), the wheel scrolls the page tabs (installTabWheel)
+		// and cut-off text shows its full text as the tooltip
+		// (installEllipsisTitles), in Simple only (the driver, 20 November
+		// 2026); Fusion is built on them
+		smallHelpers: {url: 'smallHelpers', config: 'smallHelpers',
+			kennedy: false, simple: true, fusion: true, fixed: ['fusion']},
+		// The library In This Diagram, the shapes and connectors of the page
+		// in the sidebar of Classic and Atlas, the shapes of Simple and the
+		// shapes window (or panel) of Sketch and Minimal (UsedShapes.js),
+		// online first, in Sketch, Minimal and Atlas since 22 November 2026 (the
+		// driver: "alles was im classic ist solle auch in min, sketch und
+		// atlas sein"); the choice of the user on this device wins over the
+		// configuration and the default (EditorUi.isUsedShapesOn). Fusion has
+		// it off by default, with a switch of its own in the list of the
+		// libraries of its Shapes card (SimpleUsedShapes.js), which the URL
+		// and the configuration do not change
+		usedShapes: {url: 'usedShapes', config: 'usedShapes',
+			kennedy: Editor.featureOnline, simple: Editor.featureOnline, fusion: false, fixed: ['fusion'],
+			sketch: Editor.featureOnline, min: Editor.featureOnline, atlas: Editor.featureOnline},
+		// Libraries at the bottom of the shapes instead of More Shapes: the
+		// button of Fusion (the glyph of the libraries, Libraries and a
+		// chevron across the panel below a line, Sidebar.createLibrariesButton)
+		// in the look of the theme, which opens what More Shapes opens
+		// (Sidebar.isLibrariesButtonShown, updateMoreShapes), in Simple online
+		// first (the driver, 25 November 2026: "das bitte ins simple theme
+		// übernehmen und 'More shapes' ersetzen"); Classic, Sketch, Minimal and
+		// Atlas keep More Shapes. Fusion always has it in the footer of its
+		// Shapes card, where it shows the libraries in the card
+		// (SimpleShapeLibraries.js)
+		librariesButton: {url: 'librariesButton', config: 'librariesButton',
+			kennedy: false, simple: Editor.featureOnline, fusion: true, fixed: ['fusion']},
+		// A library that the user switches on (More Shapes, the list of the
+		// libraries of the Shapes card of Fusion) stays at its place in the
+		// shapes, with its first palette opened, scrolled into view and
+		// flashed for a moment, instead of closed and out of view
+		// (Sidebar.showEntriesAndReveal, Sidebar.revealPalettes), in Fusion
+		// and Simple (Nr. 10 of the steps of Fusion, 15 December 2026:
+		// libraries "awful in Fusion", "less scrolling in Simple"; at its
+		// place since the driver, 17 December 2026: "nicht zuoberst anzeigen,
+		// sondern wie bisher, aber ausklappen"); neither the order of the
+		// palettes nor whether one is open is stored. Classic, Sketch,
+		// Minimal and Atlas show it closed as before. Only the URL switches
+		// it (revealNewLibrary=0), no key of the configuration, so the
+		// Configuration dialog has no toggle for it
+		revealNewLibrary: {url: 'revealNewLibrary',
+			kennedy: false, simple: true, fusion: true},
+		// The page overview in the menu of the page tabs: the pages as a list
+		// or as tiles with previews, with a search (PageOverview.js,
+		// EditorUi.isPageOverviewEnabled) in Classic, Simple, Sketch, Minimal
+		// and Atlas, online first (the driver, 17 November 2026: the page menu
+		// of Fusion in every theme); Fusion shows it as All Pages
+		pageOverview: {url: 'pageOverview', config: 'pageOverview',
+			kennedy: Editor.featureOnline, simple: Editor.featureOnline, fusion: true, fixed: ['fusion'],
+			sketch: Editor.featureOnline, min: Editor.featureOnline, atlas: Editor.featureOnline},
+		// The hints of the Format panel: Start and End in the menus of the line
+		// ends (StyleFormatPanel.isLineEndLabels) and the names of the shape
+		// and the waypoints of connectors (Line, Arrow, ...; Orthogonal,
+		// Straight, ...) as the tooltips of the menus Connection and Waypoints,
+		// which show only their images (isEdgeMenuValueTitle); Fusion is built
+		// on them, with its own labels in its fields (SimpleFillLine.js)
+		formatHints: {url: 'formatHints', config: 'enableFormatHints',
+			kennedy: false, simple: Editor.featureOnline, fusion: true, fixed: ['fusion']},
+		// The themes of the Style tab of the Format panel as named tiles in a
+		// grid without pages: Default and the Classic colors of Fusion
+		// (Editor.fusionClassicThemes) or the themes of the configuration,
+		// pointing at a tile previews it on the diagram after a rest, and a
+		// click that changes nothing is no undo step
+		// (DiagramStylePanel.isNamedGraphStyles, addNamedGraphStyles in
+		// Format.js; batch 13 of the plan for Classic and Simple). Off in
+		// Simple since 23 November 2026 (the driver: Simple has the tiles of
+		// Classic again, without names, with the pages), so Classic and
+		// Simple show the grid of previews with pages unless the URL or the
+		// configuration turns the tiles on; Fusion has its own tiles in the
+		// Diagram tab (SimpleFormat.js)
+		namedThemes: {url: 'namedThemes', config: 'namedThemes',
+			kennedy: false, simple: false, fusion: true, fixed: ['fusion']},
+		// New and Insert › Template on the Browser template of Fusion: the
+		// categories, the search and the chips of Start from
+		// (Editor.isNewDialogEnabled, createTemplateBrowser in
+		// TemplateBrowser.js) in the Classic skin in Classic, Simple, Sketch,
+		// Minimal and Atlas (the driver, 17 November 2026: "Use the new New
+		// dialog in all themes"), in the web app, the desktop app and the embed
+		// mode, not yet in Confluence and Jira (the driver, 17 November 2026:
+		// "Also Desktop und Embed bekommen den neuen Dialog, nur Confluence und
+		// Jira nicht"), in the internal builds only (the desktop app is one):
+		// the public build keeps the New dialog of before (the driver, 22
+		// November 2026: "auf die bisherigen. fusion theme mit dialogen bleibt
+		// in den internen builds"); Fusion is built on it
+		newDialog: {url: 'newDialog', config: 'newDialog',
+			kennedy: Editor.featureNotAtlassian, simple: Editor.featureNotAtlassian,
+			fusion: true, fixed: ['fusion'], sketch: Editor.featureNotAtlassian,
+			min: Editor.featureNotAtlassian, atlas: Editor.featureNotAtlassian},
+		// The start screen of Fusion: the storage dialog of the first start
+		// (Save diagrams to, the storages as tiles, the recent files) and the
+		// splash dialog after it (the storage as a card, the recent files, Open
+		// Existing Diagram and Create New Diagram) on one layout
+		// (Editor.isStartScreenEnabled, createStartStorageLayout and
+		// createStartSplashLayout in StartScreen.js) in the Classic skin in
+		// Simple (the driver, November 2026: Simple gets the start screen of
+		// Fusion), on every platform that shows the start (the web app and the
+		// desktop app; embed mode, Confluence and Jira show none); Classic,
+		// Sketch, Minimal and Atlas keep the dialogs of before; Fusion is built
+		// on it
+		startScreen: {url: 'startScreen', config: 'startScreen',
+			kennedy: Editor.featureOnlineAndDesktop, simple: true, fusion: true, fixed: ['fusion'],
+			sketch: Editor.featureOnlineAndDesktop, min: Editor.featureOnlineAndDesktop,
+			atlas: Editor.featureOnlineAndDesktop},
+		// Open from, Import from and Library from › Browser (the diagrams of
+		// the browser storage as rows), Import from and Library from › Device
+		// (a drop zone and Choose a File...) and Create (create=) on the
+		// layout of Fusion in the Classic skin (Editor.isOpenDialogEnabled,
+		// StartScreen.js), online in Classic, Simple, Sketch, Minimal and Atlas
+		// (the driver, 16 December 2026: every dialog of Fusion in every
+		// theme); the desktop app opens native file dialogs for them and has no
+		// browser storage and no create=, so it keeps them, as do embeds,
+		// Confluence and Jira and the public build; Fusion is built on it
+		openDialog: {url: 'openDialog', config: 'openDialog',
+			kennedy: Editor.featureOnline, simple: Editor.featureOnline, fusion: true, fixed: ['fusion'],
+			sketch: Editor.featureOnline, min: Editor.featureOnline, atlas: Editor.featureOnline},
+		// Page Setup, Edit Data and the dialog of Edit Tooltip and Edit Note
+		// on the Form template of Fusion: the headline with what the dialog
+		// acts on, Paper, Background, Grid and More options of Page Setup, the
+		// ID with Copy, the properties, the field with the common names,
+		// Placeholders with a hint and Export on the left of Edit Data, the
+		// toolbar with Formatted and HTML and the text in a field of Edit
+		// Tooltip and Edit Note (FormTemplate.isEnabled,
+		// createPageSetupLayout, createEditDataLayout and createMarkupLayout
+		// in FormTemplate.js) in the Classic skin in Simple, on every platform
+		// (the driver, 18 November 2026: Fusion's Edit Data, Page Setup and
+		// Edit Tooltip in Simple). Edit Data and Edit Tooltip and Edit Note
+		// also in Classic, Sketch, Minimal and Atlas in the web app (the
+		// driver, 15 December 2026, "Wie empfohlen": the next four dialogs of
+		// Fusion in Classic, which keeps its menus) and since 16 December 2026
+		// in their desktop app (the driver, 15 December 2026: "im Classic für
+		// Desktop ebenfalls die neuen Dialoge dort, wo wir in der Web-App auch
+		// neue Dialoge benutzt haben"); embeds, Confluence and Jira keep the
+		// dialogs of before there. Page Setup the same way since the last
+		// dialogs of that list (see its row); Fusion is built on them
+		pageSetupDialog: {url: 'pageSetupDialog', config: 'pageSetupDialog',
+			// The form of Page Setup also in Classic, Sketch, Minimal and Atlas
+			// in the web app (the driver, 15 December 2026: the last dialogs of
+			// the list approved for Classic) and since 16 December 2026 in
+			// their desktop app; embeds, Confluence and Jira keep the dialog of
+			// before
+			kennedy: Editor.featureOnlineAndDesktop, simple: true, fusion: true, fixed: ['fusion'],
+			sketch: Editor.featureOnlineAndDesktop, min: Editor.featureOnlineAndDesktop,
+			atlas: Editor.featureOnlineAndDesktop},
+		editDataDialog: {url: 'editDataDialog', config: 'editDataDialog',
+			kennedy: Editor.featureOnlineAndDesktop, simple: true, fusion: true, fixed: ['fusion'],
+			sketch: Editor.featureOnlineAndDesktop, min: Editor.featureOnlineAndDesktop,
+			atlas: Editor.featureOnlineAndDesktop},
+		markupDialog: {url: 'markupDialog', config: 'markupDialog',
+			kennedy: Editor.featureOnlineAndDesktop, simple: true, fusion: true, fixed: ['fusion'],
+			sketch: Editor.featureOnlineAndDesktop, min: Editor.featureOnlineAndDesktop,
+			atlas: Editor.featureOnlineAndDesktop},
+		// The dialogs of package 3 of Fusion in Simple (the driver, 18
+		// November 2026: every dialog of Fusion in the Simple theme), each on
+		// the layout of Fusion in the Classic skin (FormTemplate.js, in
+		// app.min.js) in Simple on every platform; Classic, Sketch, Minimal
+		// and Atlas keep the dialogs of before; Fusion is built on them.
+		// Edit Geometry (createGeometryLayout)
+		geometryDialog: {url: 'geometryDialog', config: 'geometryDialog',
+			kennedy: Editor.featureOnlineAndDesktop, simple: true, fusion: true, fixed: ['fusion'],
+			sketch: Editor.featureOnlineAndDesktop, min: Editor.featureOnlineAndDesktop,
+			atlas: Editor.featureOnlineAndDesktop},
+		// Edit Connection Points (createConnectionPointsLayout)
+		connectionPointsDialog: {url: 'connectionPointsDialog', config: 'connectionPointsDialog',
+			kennedy: Editor.featureOnlineAndDesktop, simple: true, fusion: true, fixed: ['fusion'],
+			sketch: Editor.featureOnlineAndDesktop, min: Editor.featureOnlineAndDesktop,
+			atlas: Editor.featureOnlineAndDesktop},
+		// Insert and Edit Polygon (createPolygonLayout)
+		polygonDialog: {url: 'polygonDialog', config: 'polygonDialog',
+			kennedy: Editor.featureOnlineAndDesktop, simple: true, fusion: true, fixed: ['fusion'],
+			sketch: Editor.featureOnlineAndDesktop, min: Editor.featureOnlineAndDesktop,
+			atlas: Editor.featureOnlineAndDesktop},
+		// The color dialog and the color window (addColorSections)
+		colorDialog: {url: 'colorDialog', config: 'colorDialog',
+			kennedy: Editor.featureOnlineAndDesktop, simple: true, fusion: true, fixed: ['fusion'],
+			sketch: Editor.featureOnlineAndDesktop, min: Editor.featureOnlineAndDesktop,
+			atlas: Editor.featureOnlineAndDesktop},
+		// The custom font of the menu of the fonts (createFontLayout)
+		fontDialog: {url: 'fontDialog', config: 'fontDialog',
+			kennedy: Editor.featureOnlineAndDesktop, simple: true, fusion: true, fixed: ['fusion'],
+			sketch: Editor.featureOnlineAndDesktop, min: Editor.featureOnlineAndDesktop,
+			atlas: Editor.featureOnlineAndDesktop},
+		// The dialogs of Fusion in Simple, package 4 (the driver, 18 November
+		// 2026: all dialogs of Fusion in Simple, in order of use, one shared
+		// layout per dialog with a Fusion and a Classic skin): each on in
+		// Simple, fixed on in Fusion, which is built on it, and off in
+		// Classic, Sketch, Minimal and Atlas (the driver named only Simple).
+		// The library editor: the shapes as a grid of cards with drag to
+		// reorder and rename in place (Editor.isLibraryDialogEnabled,
+		// createLibraryLayout in LibraryLayout.js)
+		libraryDialog: {url: 'libraryDialog', config: 'libraryDialog',
+			kennedy: Editor.featureOnlineAndDesktop, simple: true, fusion: true, fixed: ['fusion'],
+			sketch: Editor.featureOnlineAndDesktop, min: Editor.featureOnlineAndDesktop,
+			atlas: Editor.featureOnlineAndDesktop},
+		// Plugins: the built-in plugins as checkboxes, the others as a list
+		// with Delete and Add Plugin (Editor.isPluginsDialogEnabled,
+		// createPluginsLayout in SettingsLayouts.js)
+		pluginsDialog: {url: 'pluginsDialog', config: 'pluginsDialog',
+			kennedy: Editor.featureOnlineAndDesktop, simple: true, fusion: true, fixed: ['fusion'],
+			sketch: Editor.featureOnlineAndDesktop, min: Editor.featureOnlineAndDesktop,
+			atlas: Editor.featureOnlineAndDesktop},
+		// Configuration: the sections of the editor as categories, a search
+		// and the settings as rows, JSON as a second view
+		// (Editor.isConfigDialogEnabled, createConfigLayout in
+		// SettingsLayouts.js)
+		configDialog: {url: 'configDialog', config: 'configDialog',
+			kennedy: Editor.featureOnlineAndDesktop, simple: true, fusion: true, fixed: ['fusion'],
+			sketch: Editor.featureOnlineAndDesktop, min: Editor.featureOnlineAndDesktop,
+			atlas: Editor.featureOnlineAndDesktop},
+		// The languages available offline: a search and the languages as rows
+		// (Editor.isLanguageDialogEnabled, createLanguagesLayout in
+		// SettingsLayouts.js)
+		languageDialog: {url: 'languageDialog', config: 'languageDialog',
+			kennedy: Editor.featureOnlineAndDesktop, simple: true, fusion: true, fixed: ['fusion'],
+			sketch: Editor.featureOnlineAndDesktop, min: Editor.featureOnlineAndDesktop,
+			atlas: Editor.featureOnlineAndDesktop},
+		// The Settings dialog: All settings... as the last item of the
+		// Settings menu of Simple, its items as sections of rows
+		// (Editor.isSettingsDialogEnabled, showSettingsDialog in
+		// SettingsLayouts.js; Fusion has Settings… in its … menu)
+		settingsDialog: {url: 'settingsDialog', config: 'settingsDialog',
+			kennedy: Editor.featureOnlineAndDesktop, simple: true, fusion: true, fixed: ['fusion'],
+			sketch: Editor.featureOnlineAndDesktop, min: Editor.featureOnlineAndDesktop,
+			atlas: Editor.featureOnlineAndDesktop},
+		// File › Properties: the file as a card, its options as rows and Edit
+		// Data (Editor.isPropertiesDialogEnabled, createPropertiesLayout in
+		// PropertiesLayout.js)
+		propertiesDialog: {url: 'propertiesDialog', config: 'propertiesDialog',
+			kennedy: Editor.featureOnlineAndDesktop, simple: true, fusion: true, fixed: ['fusion'],
+			sketch: Editor.featureOnlineAndDesktop, min: Editor.featureOnlineAndDesktop,
+			atlas: Editor.featureOnlineAndDesktop},
+		// Style Rules on the Rules template: the rules as readable rows with a
+		// preview of their style and the shapes they match, Edit as JSON
+		// (Editor.isStyleRulesDialogEnabled, createStyleRulesLayout in
+		// RulesLayout.js)
+		styleRulesDialog: {url: 'styleRulesDialog', config: 'styleRulesDialog',
+			kennedy: Editor.featureOnlineAndDesktop, simple: true, fusion: true, fixed: ['fusion'],
+			sketch: Editor.featureOnlineAndDesktop, min: Editor.featureOnlineAndDesktop,
+			atlas: Editor.featureOnlineAndDesktop},
+		// The step editors of the animation of a page and of the action of a
+		// link (AnimationDialog, CustomActionDialog) on the Rules template of
+		// Fusion: what the steps act on as the subtitle, the steps as cards,
+		// Edit as JSON in the footer, the size of the template, Escape for
+		// Cancel (Editor.isAnimationDialogEnabled, createAnimationLayout in
+		// RulesLayout.js, Fusion's skin in SimpleRules.js) in the Classic skin
+		// in every theme online and in the desktop app (the driver, 16
+		// December 2026: every dialog of Fusion in every theme); Fusion is
+		// built on it
+		animationDialog: {url: 'animationDialog', config: 'animationDialog',
+			kennedy: Editor.featureOnlineAndDesktop, simple: Editor.featureOnlineAndDesktop,
+			fusion: true, fixed: ['fusion'], sketch: Editor.featureOnlineAndDesktop,
+			min: Editor.featureOnlineAndDesktop, atlas: Editor.featureOnlineAndDesktop},
+		// The dialogs of Fusion in Simple, package 5 (the driver, 18 November
+		// 2026: "bring ALL Fusion dialogs into the Simple theme", named only
+		// Simple): one layout per dialog in app.min.js in the Classic skin in
+		// Simple (docs/dialog-style-guide.md), the skin of Fusion in its
+		// Simple*.js files; Classic, Sketch, Minimal and Atlas keep the
+		// dialogs of before, and false or =0 shows them in Simple too.
+		// Data Sources and Add Source and Edit of a source (DataSourcesDialog,
+		// DataSourceDialog; DataSourcesLayout.js, SimpleRules.js)
+		dataSourcesDialog: {url: 'dataSourcesDialog', config: 'dataSourcesDialog',
+			kennedy: Editor.featureOnlineAndDesktop, simple: true, fusion: true, fixed: ['fusion'],
+			sketch: Editor.featureOnlineAndDesktop, min: Editor.featureOnlineAndDesktop,
+			atlas: Editor.featureOnlineAndDesktop},
+		// The dialog Layout Settings of the layout menus (the skin of the
+		// dialog; showLayoutSettingsDialog in LayoutPicker.js; LayoutForms.js,
+		// SimpleLayouts.js)
+		layoutSettingsDialog: {url: 'layoutSettingsDialog', config: 'layoutSettingsDialog',
+			kennedy: Editor.featureOnlineAndDesktop, simple: true, fusion: true, fixed: ['fusion'],
+			sketch: Editor.featureOnlineAndDesktop, min: Editor.featureOnlineAndDesktop,
+			atlas: Editor.featureOnlineAndDesktop},
+		// The options of the layouts: the ELK layouts, Org Chart, Balloon Tree,
+		// Mindmap and Custom (ElkLayout.runWithDialog, showOrgChartConfigDialog,
+		// showLayoutDialog, showCustomLayoutDialog; LayoutForms.js,
+		// LayoutCode.js, SimpleLayouts.js)
+		layoutDialogs: {url: 'layoutDialogs', config: 'layoutDialogs',
+			kennedy: Editor.featureOnlineAndDesktop, simple: true, fusion: true, fixed: ['fusion'],
+			sketch: Editor.featureOnlineAndDesktop, min: Editor.featureOnlineAndDesktop,
+			atlas: Editor.featureOnlineAndDesktop},
+		// Edit Outline and Edit Text of trees (showOutlineDialog; LayoutCode.js,
+		// SimpleLayouts.js), also in Classic, Sketch, Minimal and Atlas online
+		// first (the driver on 22 November 2026: "alles was im classic ist solle auch in
+		// min, sketch und atlas sein",
+		// as Simple has it, on in the web app first as every new default of
+		// these themes, and since 15 December 2026 in the desktop app, see
+		// Editor.featureOnlineAndDesktop)
+		outlineDialog: {url: 'outlineDialog', config: 'outlineDialog',
+			kennedy: Editor.featureOnlineAndDesktop, simple: true, fusion: true, fixed: ['fusion'],
+			sketch: Editor.featureOnlineAndDesktop, min: Editor.featureOnlineAndDesktop,
+			atlas: Editor.featureOnlineAndDesktop},
+		// Keyboard Shortcuts as a sheet of the actions with a search instead of
+		// shortcuts.svg (ShortcutsSheet.js, SimpleHelp.js), also in Classic,
+		// Sketch, Minimal and Atlas in the web app (the driver, 15 December
+		// 2026: the last dialogs of the list approved for Classic) and since
+		// 16 December 2026 in their desktop app, where it replaces
+		// shortcuts.svg in a dialog of its own; embeds, Confluence and Jira
+		// keep shortcuts.svg
+		shortcutsDialog: {url: 'shortcutsDialog', config: 'shortcutsDialog',
+			kennedy: Editor.featureOnlineAndDesktop, simple: true, fusion: true, fixed: ['fusion'],
+			sketch: Editor.featureOnlineAndDesktop, min: Editor.featureOnlineAndDesktop,
+			atlas: Editor.featureOnlineAndDesktop},
+		// Drafts and Recovery with a preview (DraftDialog, RecoveryDialog;
+		// DraftLayout.js, SimpleFiles.js)
+		draftDialog: {url: 'draftDialog', config: 'draftDialog',
+			kennedy: Editor.featureOnlineAndDesktop, simple: true, fusion: true, fixed: ['fusion'],
+			sketch: Editor.featureOnlineAndDesktop, min: Editor.featureOnlineAndDesktop,
+			atlas: Editor.featureOnlineAndDesktop},
+		// My diagrams, the home screen of Google Drive (HomeDialog; the layout
+		// in HomeDialog.js, SimpleFiles.js)
+		homeDialog: {url: 'homeDialog', config: 'homeDialog',
+			kennedy: Editor.featureOnlineAndDesktop, simple: true, fusion: true, fixed: ['fusion'],
+			sketch: Editor.featureOnlineAndDesktop, min: Editor.featureOnlineAndDesktop,
+			atlas: Editor.featureOnlineAndDesktop},
+		// The storage pickers of GitHub, GitLab, Trello and OneDrive on the
+		// layout of Fusion's Browser pattern in the Classic skin (a search
+		// over the rows, Refresh, the path and the rows; StorageBrowser.js,
+		// SimpleFiles.js), online in Classic, Simple, Sketch, Minimal and Atlas
+		// (the driver, 16 December 2026: every dialog of Fusion in every
+		// theme); the desktop app has none of these storages, embeds,
+		// Confluence and Jira and the public build keep the dialogs of
+		// before; Fusion is built on it
+		storagePickers: {url: 'storagePickers', config: 'storagePickers',
+			kennedy: Editor.featureOnline, simple: Editor.featureOnline, fusion: true, fixed: ['fusion'],
+			sketch: Editor.featureOnline, min: Editor.featureOnline, atlas: Editor.featureOnline},
+		// The Text Outline of Fusion in Simple (the driver, 20 November 2026,
+		// instead of the dropped panels of batch 15: "die fünf fehlenden
+		// Dinge aus der Prüfung (4ydm) als kleinen Batch für Simple"): the
+		// window of the Text Outline on the layout of Fusion's panel in the
+		// Classic skin, with a filter over the whole page from 8 items, labels
+		// edited in place with a double click or F2, a glyph per kind, what a
+		// connector connects and the empty state
+		// (Editor.isTextOutlineWindowEnabled, createTextOutlineLayout in
+		// TextOutlineLayout.js, SimplePanels.js); on in Simple, fixed on in
+		// Fusion, which is built on it, off in Classic, Sketch, Minimal and
+		// Atlas, which keep the window of before
+		textOutlineWindow: {url: 'textOutlineWindow', config: 'textOutlineWindow',
+			kennedy: Editor.featureOnlineAndDesktop, simple: true, fusion: true, fixed: ['fusion'],
+			sketch: Editor.featureOnlineAndDesktop, min: Editor.featureOnlineAndDesktop,
+			atlas: Editor.featureOnlineAndDesktop},
+		// The dialogs of Fusion in Simple (the driver, 18 November 2026: every
+		// dialog of Fusion in the Simple theme, in the Classic skin of
+		// docs/dialog-style-guide.md), one row per dialog, each laid out once
+		// in Dialogs.js with a Classic skin and the skin of Fusion (its
+		// Simple*.js file); Classic, Sketch, Minimal and Atlas keep the
+		// dialogs of before unless a row is switched on; Fusion is built on
+		// them. Revision History on the Preview template: the versions as a
+		// list next to the preview of the chosen version
+		// (Editor.isRevisionDialogEnabled, RevisionDialog.createLayout)
+		revisionDialog: {url: 'revisionDialog', config: 'revisionDialog',
+			kennedy: Editor.featureOnlineAndDesktop, simple: true, fusion: true, fixed: ['fusion'],
+			sketch: Editor.featureOnlineAndDesktop, min: Editor.featureOnlineAndDesktop,
+			atlas: Editor.featureOnlineAndDesktop},
+		// More Shapes on the Browser template: the categories, the search and
+		// the libraries as tiles with their previews
+		// (Editor.isMoreShapesDialogEnabled, MoreShapesDialog.createLayout)
+		moreShapesDialog: {url: 'moreShapesDialog', config: 'moreShapesDialog',
+			kennedy: Editor.featureOnlineAndDesktop, simple: true, fusion: true, fixed: ['fusion'],
+			sketch: Editor.featureOnlineAndDesktop, min: Editor.featureOnlineAndDesktop,
+			atlas: Editor.featureOnlineAndDesktop},
+		// Create Shape and Edit Shape on the Preview template: the code of the
+		// stencil next to a live preview of the shape
+		// (Editor.isEditShapeDialogEnabled, EditShapeDialog.createLayout)
+		editShapeDialog: {url: 'editShapeDialog', config: 'editShapeDialog',
+			kennedy: Editor.featureOnlineAndDesktop, simple: true, fusion: true, fixed: ['fusion'],
+			sketch: Editor.featureOnlineAndDesktop, min: Editor.featureOnlineAndDesktop,
+			atlas: Editor.featureOnlineAndDesktop},
+		// The background image of the page on the Form template: the image (a
+		// URL with its size or another page) and the fill in sections
+		// (Editor.isBackgroundDialogEnabled, BackgroundImageDialog.createLayout),
+		// also in Classic, Sketch, Minimal and Atlas online first (the driver on 22 November 2026: "alles was im classic ist solle auch in
+		// min, sketch und atlas sein", as
+		// Simple has it, on in the web app first as every new default of these
+		// themes, and since 15 December 2026 in the desktop app)
+		backgroundDialog: {url: 'backgroundDialog', config: 'backgroundDialog',
+			kennedy: Editor.featureOnlineAndDesktop, simple: true, fusion: true, fixed: ['fusion'],
+			sketch: Editor.featureOnlineAndDesktop, min: Editor.featureOnlineAndDesktop,
+			atlas: Editor.featureOnlineAndDesktop},
+		// Edit Style on the Code template of Fusion: the style in a code field
+		// with line numbers and colours, a live preview of the shape, one
+		// property per line and Copy Style (Editor.isEditStyleDialogEnabled,
+		// createEditStyleLayout in EditStyle.js) in the Classic skin in Classic
+		// and Simple, online first (the driver, 17 November 2026: "Stil
+		// bearbeiten jetzt für Simple und Classic zusammen bauen, mit Checkbox
+		// nach Regel"), since 22 November 2026 also in Sketch, Minimal and
+		// Atlas (the driver: "edit style dialog können wir in allen themes den
+		// neuen nehmen"), like Print and Export, and since 15 December 2026
+		// in the desktop app; Fusion is built on it
+		editStyleDialog: {url: 'editStyleDialog', config: 'editStyleDialog',
+			kennedy: Editor.featureOnlineAndDesktop, simple: Editor.featureOnlineAndDesktop,
+			fusion: true, fixed: ['fusion'], sketch: Editor.featureOnlineAndDesktop,
+			min: Editor.featureOnlineAndDesktop, atlas: Editor.featureOnlineAndDesktop},
+		// Edit Diagram and Insert > Mermaid on the Code template of Fusion: the
+		// code field of Edit Style with line numbers and the colours of the
+		// XML or of Mermaid (CodeField.js, built for many megabytes), the page
+		// and the actions in the footer (CodeDialogs.js) in the Classic skin
+		// in Classic and Simple, online first (the driver, 18 November 2026,
+		// after Edit Style), since 22 November 2026 also in Sketch, Minimal
+		// and Atlas as Edit Style (the driver: "fusion edit diagram dialog
+		// auch in den anderen themes, wie edit style"), and since 15 December
+		// 2026 in the desktop app (its Edit Diagram has no New Window, as
+		// before, EditDiagramDialog.showNewWindowOption); Fusion is built on
+		// them
+		editDiagramDialog: {url: 'editDiagramDialog', config: 'editDiagramDialog',
+			kennedy: Editor.featureOnlineAndDesktop, simple: Editor.featureOnlineAndDesktop,
+			fusion: true, fixed: ['fusion'], sketch: Editor.featureOnlineAndDesktop,
+			min: Editor.featureOnlineAndDesktop, atlas: Editor.featureOnlineAndDesktop},
+		mermaidDialog: {url: 'mermaidDialog', config: 'mermaidDialog',
+			kennedy: Editor.featureOnlineAndDesktop, simple: Editor.featureOnlineAndDesktop,
+			fusion: true, fixed: ['fusion'], sketch: Editor.featureOnlineAndDesktop,
+			min: Editor.featureOnlineAndDesktop, atlas: Editor.featureOnlineAndDesktop},
+		// The text dialogs on the Code template of Fusion: a text that is only
+		// shown (showTextDialog, with Copy), the merge of a revision
+		// (showRevisionMergeDialog), Preferences of the Configuration dialog
+		// (showLocalStorageDialog, the key as the subtitle) and Check File and
+		// Diff/Sync of test=1 (Menus.js, the file as the subtitle) with the
+		// headline without its colon, the code field with line numbers and the
+		// secondary actions on the left (createTextareaDialogLayout in
+		// CodeDialogs.js, Fusion's createSimpleTextareaLayout in SimpleCode.js)
+		// in the Classic skin in every theme online and in the desktop app (the
+		// driver, 16 December 2026: every dialog of Fusion in every theme);
+		// Fusion is built on it
+		textareaDialogs: {url: 'textareaDialogs', config: 'textareaDialogs',
+			kennedy: Editor.featureOnlineAndDesktop, simple: Editor.featureOnlineAndDesktop,
+			fusion: true, fixed: ['fusion'], sketch: Editor.featureOnlineAndDesktop,
+			min: Editor.featureOnlineAndDesktop, atlas: Editor.featureOnlineAndDesktop},
+		// The source of a Mermaid or PlantUML shape (a double click, Enter or
+		// Edit of the shape: editMermaidData and editPlantUmlData) on the Code
+		// template of Fusion: the headline Mermaid or PlantUML and what it
+		// edits, the code field with line numbers, Type below it and the live
+		// preview of the source next to it (layoutSourceDialog in
+		// CodeDialogs.js, Fusion's createSimpleSourceLayout in SimpleCode.js)
+		// in the Classic skin in every theme online and in the desktop app
+		// (the driver, 16 December 2026: every dialog of Fusion in every
+		// theme); Fusion is built on it
+		sourceDialog: {url: 'sourceDialog', config: 'sourceDialog',
+			kennedy: Editor.featureOnlineAndDesktop, simple: Editor.featureOnlineAndDesktop,
+			fusion: true, fixed: ['fusion'], sketch: Editor.featureOnlineAndDesktop,
+			min: Editor.featureOnlineAndDesktop, atlas: Editor.featureOnlineAndDesktop},
+		// The dialogs of Fusion in Simple, package 1 (the driver, 18 November
+		// 2026: "bring ALL Fusion dialogs into the Simple theme", Simple only):
+		// Insert > Advanced > From Text, SQL and PlantUML and Arrange > Insert >
+		// CSV on the Code template of Edit Diagram and Mermaid (CodeDialogs.js),
+		// in the Classic skin in Simple, online first; Fusion is built on them.
+		// Since 23 November 2026 with the live preview, the examples and the
+		// errors of Fusion, and From Text, SQL and CSV also in Classic,
+		// Sketch, Minimal and Atlas online, as Mermaid and PlantUML (the
+		// driver: "die vorschau bitte auch in den anderen themes aktivieren,
+		// auch für from text. also d.h. neuen fusion dialog dort verwenden"),
+		// and since 15 December 2026 in the desktop app (PlantUML with its
+		// local converter there, EditorUi.isNativePlantUmlSupported)
+		fromTextDialog: {url: 'fromTextDialog', config: 'fromTextDialog',
+			kennedy: Editor.featureOnlineAndDesktop, simple: Editor.featureOnlineAndDesktop,
+			fusion: true, fixed: ['fusion'], sketch: Editor.featureOnlineAndDesktop,
+			min: Editor.featureOnlineAndDesktop, atlas: Editor.featureOnlineAndDesktop},
+		sqlDialog: {url: 'sqlDialog', config: 'sqlDialog',
+			kennedy: Editor.featureOnlineAndDesktop, simple: Editor.featureOnlineAndDesktop,
+			fusion: true, fixed: ['fusion'], sketch: Editor.featureOnlineAndDesktop,
+			min: Editor.featureOnlineAndDesktop, atlas: Editor.featureOnlineAndDesktop},
+		// PlantUML also in Classic, Sketch, Minimal and Atlas online, as in
+		// Simple (the driver on 22 November 2026: "alles was im classic ist solle auch in
+		// min, sketch und atlas sein")
+		plantUmlDialog: {url: 'plantUmlDialog', config: 'plantUmlDialog',
+			kennedy: Editor.featureOnlineAndDesktop, simple: Editor.featureOnlineAndDesktop,
+			fusion: true, fixed: ['fusion'], sketch: Editor.featureOnlineAndDesktop,
+			min: Editor.featureOnlineAndDesktop, atlas: Editor.featureOnlineAndDesktop},
+		csvDialog: {url: 'csvDialog', config: 'csvDialog',
+			kennedy: Editor.featureOnlineAndDesktop, simple: Editor.featureOnlineAndDesktop,
+			fusion: true, fixed: ['fusion'], sketch: Editor.featureOnlineAndDesktop,
+			min: Editor.featureOnlineAndDesktop, atlas: Editor.featureOnlineAndDesktop},
+		// Publish > Link (publishLinkDialog), Embed > IFrame, Notion, HTML,
+		// Image and SVG and the link or the code to embed (EmbedDialog) after
+		// them (embedDialog) on the Form template of Fusion: a headline with
+		// the file, sections, rows with labels, More options and the link or
+		// the code in a field with Copy (EmbedLayout.js) in the Classic skin in
+		// Simple, online first (the driver, as above); Fusion is built on
+		// them. Embed is in the desktop app too since 15 December 2026 (its
+		// File › Embed has Image, SVG, HTML, IFrame and Notion, as it is
+		// online; IFrame and Notion have the form of Publish, whose link is
+		// copied, as the desktop app opens no preview); Publish › Link stays
+		// in the web app, as the link is that of a file in the cloud, which
+		// the desktop app has not. Classic, Sketch, Minimal and Atlas keep
+		// the dialog of Publish › Link unless the URL or the configuration
+		// switch it on
+		publishLinkDialog: {url: 'publishLinkDialog', config: 'publishLinkDialog',
+			kennedy: Editor.featureOnline, simple: Editor.featureOnline, fusion: true, fixed: ['fusion'],
+			sketch: Editor.featureOnline, min: Editor.featureOnline,
+			atlas: Editor.featureOnline},
+		// Embed ▸ and the code to embed also in Classic, Sketch, Minimal and
+		// Atlas in the web app and the desktop app, as Simple has them (the
+		// driver, 16 December 2026: "Im PR 2302 nimm bitte noch den
+		// Embed-Dialog dazu", after the last dialogs of the list approved for
+		// Classic; the desktop app has the dialogs of the web app, the driver,
+		// 15 December 2026); embeds, Confluence and Jira keep the dialogs of
+		// before
+		embedDialog: {url: 'embedDialog', config: 'embedDialog',
+			kennedy: Editor.featureOnlineAndDesktop, simple: Editor.featureOnlineAndDesktop,
+			fusion: true, fixed: ['fusion'], sketch: Editor.featureOnlineAndDesktop,
+			min: Editor.featureOnlineAndDesktop, atlas: Editor.featureOnlineAndDesktop},
+		// Rename of files, pages and groups of pages on the Message template
+		// of Fusion: the headline with the file and where it is saved, the
+		// name on its own row (Editor.isRenameDialogEnabled,
+		// createPromptLayout in MessageTemplate.js) in the Classic skin in
+		// Simple, online first (the driver, 18 November 2026: Fusion's Rename
+		// in Simple, since 15 December 2026 also in the desktop app), and in
+		// Classic, Sketch, Minimal and Atlas online (the driver, 15 December
+		// 2026, "Wie empfohlen": the next four dialogs of Fusion in Classic,
+		// which keeps its menus), since 16 December 2026 also in their desktop
+		// app; embeds, Confluence and Jira keep the dialog of before; the
+		// other prompts keep theirs. Fusion is built on it, for
+		// all its prompts
+		renameDialog: {url: 'renameDialog', config: 'renameDialog',
+			kennedy: Editor.featureOnlineAndDesktop, simple: Editor.featureOnlineAndDesktop,
+			fusion: true, fixed: ['fusion'], sketch: Editor.featureOnlineAndDesktop,
+			min: Editor.featureOnlineAndDesktop, atlas: Editor.featureOnlineAndDesktop},
+		// The messages on the Message template of Fusion: errors and
+		// information (ErrorDialog: alert, showError, handleError) with their
+		// title as the headline and Got it for a single OK, confirmations
+		// (ConfirmDialog: confirm) with Confirm for OK and Remember this
+		// setting as a checkbox row, and the prompts without content of their
+		// own (FilenameDialog: custom zoom, prompt and the others) with their
+		// label as the headline, the message of a blocked pop-up (PopupDialog)
+		// and the warning about a custom GitLab server
+		// (CustomGitLabUrlWarningDialog) with Got it (Editor.isMessageDialogEnabled,
+		// installMessageLayout and installPromptLayout in MessageTemplate.js)
+		// in the Classic skin in Simple, Classic, Sketch, Minimal and Atlas in
+		// the web app and the desktop app (the driver, 16 December 2026:
+		// every theme has every dialog of Fusion); embeds, Confluence and
+		// Jira and the public build keep the dialogs of before, and so do the
+		// confirmations with images on their buttons. Fusion has its own
+		// (SimpleMessages.js)
+		messageDialogs: {url: 'messageDialogs', config: 'messageDialogs',
+			kennedy: Editor.featureOnlineAndDesktop, simple: Editor.featureOnlineAndDesktop,
+			fusion: true, fixed: ['fusion'], sketch: Editor.featureOnlineAndDesktop,
+			min: Editor.featureOnlineAndDesktop, atlas: Editor.featureOnlineAndDesktop},
+		// The sign-in to a storage as the Authorize dialog of Fusion: the
+		// headline, Remember Me, the Terms of Use, Cancel and Authorize with
+		// the logo of the storage, the end of a sign-in and the access to a
+		// file of Google Drive (Editor.isAuthDialogEnabled, AuthLayout.js) in
+		// the Classic skin in Classic and Simple (the driver, 18 November
+		// 2026), Sketch, Minimal and Atlas in the web app, the desktop app and
+		// the embed mode (the dialogs only show where the storages are
+		// offered), not in Confluence and Jira (atlas=1, which load the editor
+		// as kennedy or sketch), like newDialog; Fusion is built on it
+		authDialog: {url: 'authDialog', config: 'authDialog',
+			kennedy: Editor.featureNotAtlassian, simple: Editor.featureNotAtlassian,
+			fusion: true, fixed: ['fusion'], sketch: Editor.featureNotAtlassian,
+			min: Editor.featureNotAtlassian, atlas: Editor.featureNotAtlassian},
+		// Insert › Image and Edit Image on the layout of Fusion: the drop zone
+		// with Choose a File, the URL with Reset, a preview of the image, Crop
+		// and Embed on the left of the footer (Editor.isImageDialogEnabled,
+		// ImageDialog.createLayout in Dialogs.js) in the Classic skin in
+		// Simple (the driver, 18 November 2026: the image dialog of Simple
+		// replaced by the new one of Fusion), and in Classic, Sketch, Minimal
+		// and Atlas in the web app (the driver, 15 December 2026: the last
+		// dialogs of the list approved for Classic, together with Crop) and
+		// since 16 December 2026 in their desktop app (Choose a File is the
+		// file field, which Electron opens as its file picker); embeds,
+		// Confluence and Jira keep the dialog of before unless it is switched
+		// on; Fusion is built on it
+		imageDialog: {url: 'imageDialog', config: 'imageDialog',
+			kennedy: Editor.featureOnlineAndDesktop, simple: true, fusion: true, fixed: ['fusion'],
+			sketch: Editor.featureOnlineAndDesktop, min: Editor.featureOnlineAndDesktop,
+			atlas: Editor.featureOnlineAndDesktop},
+		// Crop (Edit › Crop and the crop step of Insert › Image and Edit
+		// Image) on the layout of Fusion: the picture with the crop handles
+		// and its zoom next to the shape, the aspect ratio, the position and
+		// the size (Editor.isCropDialogEnabled, CropImageDialog.createLayout
+		// in Dialogs.js) in the Classic skin in Simple (the driver, 18
+		// November 2026: the crop dialog of Simple replaced by the new one of
+		// Fusion), and in Classic, Sketch, Minimal and Atlas in the web app
+		// (the driver, 15 December 2026, together with the image dialog) and
+		// since 16 December 2026 in their desktop app; embeds, Confluence and
+		// Jira keep the dialog of before unless it is switched on; Fusion is
+		// built on it
+		cropDialog: {url: 'cropDialog', config: 'cropDialog',
+			kennedy: Editor.featureOnlineAndDesktop, simple: true, fusion: true, fixed: ['fusion'],
+			sketch: Editor.featureOnlineAndDesktop, min: Editor.featureOnlineAndDesktop,
+			atlas: Editor.featureOnlineAndDesktop},
+		// Edit Link and Insert Link on the Form template of Fusion: the kind of
+		// the link as a list with the field of the chosen kind (the URL, the
+		// page or the custom action) and Open in New Window
+		// (Editor.isLinkDialogEnabled, createLinkLayout in FormTemplate.js) in
+		// the Classic skin in Simple, online first (the driver, 18 November
+		// 2026: Fusion's Edit Link in Simple, since 15 December 2026 also in
+		// the desktop app), and in Classic, Sketch, Minimal and Atlas online
+		// (the driver, 15 December 2026, "Wie empfohlen": the next four dialogs
+		// of Fusion in Classic, which keeps its menus), since 16 December 2026
+		// also in their desktop app; embeds, Confluence and Jira keep the
+		// dialog of before; Fusion is built on it
+		linkDialog: {url: 'linkDialog', config: 'linkDialog',
+			kennedy: Editor.featureOnlineAndDesktop, simple: Editor.featureOnlineAndDesktop,
+			fusion: true, fixed: ['fusion'], sketch: Editor.featureOnlineAndDesktop,
+			min: Editor.featureOnlineAndDesktop, atlas: Editor.featureOnlineAndDesktop},
+		// Save as (also Make a Copy, Move to Folder and the place of an export)
+		// on the Form template of Fusion: the headline with the file, the name,
+		// the format and the places of the dialog (Editor.isSaveDialogEnabled,
+		// createSaveLayout in FormTemplate.js) in the Classic skin in Simple,
+		// online first (the driver, 18 November 2026: Fusion's Save as in
+		// Simple), and since 16 December 2026 online in Classic, Sketch,
+		// Minimal and Atlas too (the driver: every dialog of Fusion in every
+		// theme); embeds, Confluence and Jira keep the dialog of before, and
+		// the desktop app keeps its native Save dialog (the driver, 15
+		// December 2026: "der Save-Dialog ist ein Native-Dialog, also dort
+		// natürlich nicht"); Fusion is built on it
+		saveDialog: {url: 'saveDialog', config: 'saveDialog',
+			kennedy: Editor.featureOnline, simple: Editor.featureOnline, fusion: true, fixed: ['fusion'],
+			sketch: Editor.featureOnline, min: Editor.featureOnline,
+			atlas: Editor.featureOnline},
+		// Layers, Tags and the Text Outline as panels in the place of the
+		// Format panel (EditorUi.isSidePanelEnabled in PanelHost.js) instead
+		// of the floating windows, with Back, Escape and the shortcut in the
+		// title, as a sheet on phones (the driver, 20 November 2026: batch 14
+		// of the plan of 13 November, the panels as Fusion has them) in Simple,
+		// online first and since 15 December 2026 in the desktop app;
+		// Classic, Sketch, Minimal and Atlas keep the windows unless the
+		// switches turn the panels on (not in Sketch and Minimal, whose
+		// Format panel is a window); Fusion has its own panels
+		layersPanel: {url: 'layersPanel', config: 'layersPanel',
+			kennedy: false, simple: Editor.featureOnlineAndDesktop, fusion: false, fixed: ['fusion']},
+		tagsPanel: {url: 'tagsPanel', config: 'tagsPanel',
+			kennedy: false, simple: Editor.featureOnlineAndDesktop, fusion: false, fixed: ['fusion']},
+		textOutlinePanel: {url: 'textOutlinePanel', config: 'textOutlinePanel',
+			kennedy: false, simple: Editor.featureOnlineAndDesktop, fusion: false, fixed: ['fusion']},
+		// Generate (the chat of ChatWindow) as a panel in the place of the
+		// Format panel instead of the floating window, with the conversations
+		// as a menu in a bar above the conversation (decorateSidePanelChat in
+		// PanelHost.js), as Fusion shows it in its right panel (the driver, 25
+		// November 2026: "im simple den generate dialog mit dem panel
+		// ersetzen"), in every theme on every platform since the driver's "in
+		// classic, switch to the generate panel instead of the generate
+		// dialog, so that means no theme should now use the generate dialog"
+		// of 30 November 2026: Sketch and Minimal have it in the last column
+		// of the editor, which their Format window leaves empty; Fusion has
+		// its own host (SimpleGenerate.js). generatePanel=0 or the key false
+		// bring back the floating window
+		generatePanel: {url: 'generatePanel', config: 'generatePanel',
+			kennedy: true, simple: true, fusion: false, fixed: ['fusion'],
+			sketch: true, min: true, atlas: true},
+		// The width of the right panel (the Format panel and the panels of
+		// PanelHost.js) can be dragged on its left edge and is kept in the
+		// settings of the browser (EditorUi.updatePanelResizer, H33 of batch
+		// 19 of the plan of 13 November 2026) in Simple, online first; Fusion
+		// has its own panel
+		panelResize: {url: 'panelResize', config: 'panelResize',
+			kennedy: false, simple: Editor.featureOnline, fusion: false, fixed: ['fusion']},
+		// Touch as Fusion has it (TouchSupport.js, batch 20 of the plan of 13
+		// November 2026): a swipe scrolls menus and the shapes of the Shapes
+		// panel instead of choosing an item or dragging a shape, the click of
+		// the tap that closes a menu stays in the menu, the sheet of the
+		// panels on phones follows the finger, and buttons get larger hit
+		// areas with a coarse pointer; in Simple, online first; Fusion has its
+		// own code for its look
+		touchSupport: {url: 'touchSupport', config: 'touchSupport',
+			kennedy: false, simple: Editor.featureOnline, fusion: false, fixed: ['fusion']},
+		// The rubberband selects every cell that it intersects, not only the
+		// cells that it contains (Graph.isIntersectionSelect below), with
+		// the existing key intersectionSelect: on in Fusion on every platform,
+		// as in Figma and Miro (the driver, 25 November 2026: "sollen wir im
+		// fusion theme noch intersect rubberband default machen? es gibt einen
+		// schalter, kann also deaktiviert werden"), off in Classic, Simple,
+		// Sketch, Minimal and Atlas, where only a configured true intersects,
+		// as before. A configured false turns it off in Fusion. Alt inverts it
+		// in every theme (jgraph/drawio-desktop#2622): it contains where the
+		// rubberband intersects and intersects where it contains, as before.
+		// The public build, which has no Fusion, keeps the toggle of the key
+		intersectionSelect: {config: 'intersectionSelect',
+			kennedy: false, simple: false, fusion: true, publicBuild: true},
+		// The rubberband updates the selection while it is dragged, by the
+		// rules of its release (intersection or containment, Shift and Alt),
+		// and the release gives the selection of before
+		// (Graph.isInteractiveRubberband below) with the key
+		// interactiveRubberband: on in Fusion on every platform (the driver,
+		// 26 November 2026: "can we have a config switch that updates the
+		// selection as we drag the rubberband selection (interactiveRubberband
+		// or similar), which is true only in fusion for now?"), off in
+		// Classic, Simple, Sketch, Minimal and Atlas; the configuration
+		// switches it on or off in every theme. No URL parameter, as for
+		// intersectionSelect
+		interactiveRubberband: {config: 'interactiveRubberband',
+			kennedy: false, simple: false, fusion: true},
+		// Pen only and pen pressure of Freehand and Brush (jgraph/drawio#5875,
+		// mxFreehand.setPenOnly and setPenPressure): the options of the
+		// Freehand window (the menu of its gear in Classic and Simple, the
+		// switches of the Draw popover in Fusion) on a device with a touch
+		// screen or once a pen was used, kept in the settings of the browser
+		// (mxSettings penOnly and penPressure, both off by default). On in
+		// Fusion, which tries the new concepts first, off in Classic, Simple,
+		// Sketch, Minimal and Atlas; the URL parameter and the key penDrawing
+		// switch it on or off in every theme. No publicBuild, as Fusion
+		penDrawing: {url: 'penDrawing', config: 'penDrawing',
+			kennedy: false, simple: false, fusion: true},
+		// One box with resize and rotation handles for several selected
+		// shapes of the diagram (Graph.MultiSelectionHandler, read by
+		// Graph.isMultiSelectionHandlesEnabled below) with the existing key
+		// multiSelectionHandles: on in Fusion on every platform since batch
+		// 46 (the driver, 9 November 2026), in Simple online first (the
+		// driver, 23 November 2026: "fusion und simple theme sollen default
+		// multiSelectionHandles true haben"), off in Classic, Sketch, Minimal
+		// and Atlas, where only a configured true turns it on, as before
+		multiSelectionHandles: {config: 'multiSelectionHandles',
+			kennedy: false, simple: Editor.featureOnline, fusion: true},
+		// The colors of the canvas in the accent of the theme
+		// (Graph.getCanvasPalette below, Graph.canvasPalettes): selection
+		// borders (the box of several shapes over a casing), handles, the
+		// feedback of connections and drops in the accent instead of green,
+		// the drop targets of the shapes, Replace, the rubber band and the
+		// guides, in light and dark mode; the orange handles stay. On in
+		// Fusion on every platform (the driver, 25 November 2026: "wie
+		// empfohlen") and in Simple online first in its own accent (the same
+		// day: "in fusion und simple theme einbauen"), off in Classic,
+		// Sketch, Minimal and Atlas, which keep
+		// the light blues of before; the URL and the configuration only change
+		// the other themes
+		canvasAccent: {url: 'canvasAccent', config: 'canvasAccent',
+			kennedy: false, simple: Editor.featureOnline, fusion: true, fixed: ['fusion']},
+		// The adaptive grid of the canvas (mxGraphView.isAdaptiveGrid below,
+		// variant C of Fusion, #1708): crisp lines of one pixel, at 100 % only
+		// the major lines, the lines between them fading in from 100 to 200 %,
+		// the major lines doubled when zoomed out, for the canvas only (every
+		// export draws the grid of Classic, jgraph/drawio-desktop#2617); off in
+		// every theme, a fixed grid the standard (the driver, 17 December 2026,
+		// after Kym: "the grid shouldn't change"; it was on in Fusion), on
+		// where the URL, the configuration or the switch of Settings › Canvas
+		// of Fusion turn it on (the driver, 27 November 2026: "die neue
+		// grid-rendering option im fusion theme, ist das ein config switch, so
+		// dass die anderen themes das auch aktivieren können? wenn nein bitte
+		// adden"). The colors stay those of the grid of each theme (Fusion
+		// draws Classic's defaults in its colors, also with the row off)
+		adaptiveGrid: {url: 'adaptiveGrid', config: 'adaptiveGrid',
+			kennedy: false, simple: false, fusion: false},
+		// About draw.io as the version at the end of the Help menu, one dialog
+		// for every theme with the line of the update of the online app
+		// (EditorUi.showAboutDialog in MessageTemplate.js; the driver, 1
+		// December 2026: "in den anderen themes, ebenfalls nur in der online
+		// app, auch den about dialog verwenden (mit dem neuen update
+		// feature)"): in Classic, Simple, Sketch, Minimal and Atlas, where
+		// the version switched the debug output only (Shift still does),
+		// online and since 16 December 2026 in the desktop app as well (the
+		// driver, 15 December 2026: "sodass Desktop die gleichen Dialoge hat
+		// wie die Web-App ... wo das überhaupt möglich ist"), there without
+		// the line of the update, as the desktop app updates itself
+		// (checkForUpdates in ElectronApp.js) and the update of the online app
+		// is checked only online (App.prototype.isUpdateCheckEnabled); embeds,
+		// Confluence and Jira and the public build (copies that others host)
+		// keep the version. Fusion always has its About draw.io, likewise
+		// with the update only online
+		aboutDialog: {url: 'aboutDialog', config: 'aboutDialog',
+			kennedy: Editor.featureOnlineAndDesktop, simple: Editor.featureOnlineAndDesktop,
+			fusion: true, fixed: ['fusion'], sketch: Editor.featureOnlineAndDesktop,
+			min: Editor.featureOnlineAndDesktop, atlas: Editor.featureOnlineAndDesktop},
+		// Callouts instead of panels in Fusion (EditorUi.isSimpleCallouts,
+		// docs/claude/fusion-callouts.md; the driver, 9 December 2026: "less
+		// panel-based, more callout-based, controls at the object and in small
+		// bars; phones first"): on phones the bottom bar becomes a formatting
+		// bar for the selection with small popovers above it, the Format panel
+		// opens from the paintbrush of the top bar as a card, Done clears
+		// the selection and the tools float as round buttons; on desktops the
+		// inline toolbar of a shape has Fill, Line, Text and More, and the grid
+		// is dots in the phone layout (gridType changes it). Fusion only,
+		// chosen by the device (the driver, 9 December 2026: on by default on
+		// phones and tablets, an option on desktops): on with a window under
+		// 600, a touch screen or iOS and Android (an iPad with a trackpad too,
+		// the driver, 11 December 2026), off on desktops until fusionCallouts=1
+		// or the key true turn it on; fusionCallouts=0 or the key false turn it
+		// off everywhere (EditorUi.isSimpleCalloutsDevice). The other themes
+		// ignore it
+		fusionCallouts: {url: 'fusionCallouts', config: 'fusionCallouts',
+			kennedy: false, simple: false, fusion: true},
+		// The phone layout of Fusion (the bottom bar and the bottom sheets,
+		// EditorUi.getSimplePhoneLayout): a switch with three states (the
+		// driver, 9 December 2026), automatic by default, where a window
+		// under simplePhoneWidth (600) has it and tablets keep their side
+		// sheet; fusionPhoneLayout=1 or the key true force it on every
+		// device, also on a desktop, fusionPhoneLayout=0 or the key false
+		// never show it (a phone gets the side sheet of tablets), and
+		// fusionPhoneLayout=auto or the key auto keep the automatic choice
+		// (fusionPhoneLayout=auto also over the key). The Configuration dialog
+		// applies it without a restart (EditorUi.liveConfigKeys). On here
+		// means forced, so the default is off; the other themes ignore it
+		fusionPhoneLayout: {url: 'fusionPhoneLayout', config: 'fusionPhoneLayout',
+			kennedy: false, simple: false, fusion: false}
+	};
+
+	/**
+	 * Returns the palette of the colors of the canvas where the feature
+	 * canvasAccent is on: the tokens of Fusion in the theme Fusion, else the
+	 * accent of Simple (also where the URL or the configuration switch it on
+	 * in another theme), or null for the colors of before.
+	 */
+	Graph.getCanvasPalette = function()
+	{
+		return (Graph.canvasPalettes != null && Editor.isFeatureEnabled('canvasAccent')) ?
+			((Editor.getFeatureTheme() == 'fusion') ? Graph.canvasPalettes.fusion :
+			Graph.canvasPalettes.simple) : null;
+	};
+
+	/**
+	 * Returns true if the grid of the canvas is adaptive (see
+	 * grapheditor/Editor.js): the feature adaptiveGrid, read when the grid is
+	 * drawn, as the theme can change without a restart.
+	 */
+	mxGraphView.prototype.isAdaptiveGrid = function()
+	{
+		return Editor.isFeatureEnabled('adaptiveGrid');
+	};
+
+	/**
+	 * Returns fusion while the theme Fusion is shown (Editor.isSimpleModern in
+	 * FusionTheme.js, which some bundles do not have), else the theme of
+	 * grapheditor/Editor.js.
+	 */
+	var editorGetFeatureTheme = Editor.getFeatureTheme;
+
+	Editor.getFeatureTheme = function()
+	{
+		return (typeof Editor.isSimpleModern === 'function' && Editor.isSimpleModern()) ?
+			'fusion' : editorGetFeatureTheme.apply(this, arguments);
+	};
+
+	/**
+	 * Returns the platform of this session as named in Editor.featureDefaults:
+	 * desktop in the desktop app, atlassian in Confluence and Jira (atlas=1,
+	 * which they embed), embed with embed=1, else the platform of
+	 * grapheditor/Editor.js (online).
+	 */
+	var editorGetFeaturePlatform = Editor.getFeaturePlatform;
+
+	Editor.getFeaturePlatform = function()
+	{
+		return (window.mxIsElectron) ? 'desktop' :
+			((urlParams['atlas'] == '1') ? 'atlassian' :
+			((urlParams['embed'] == '1') ? 'embed' :
+			editorGetFeaturePlatform.apply(this, arguments)));
+	};
+
+	/**
+	 * Returns true if Tidy up and Style my diagram are offered in the current
+	 * theme: the feature tidy of Editor.featureDefaults, where tidy=1 and
+	 * tidy=0 in the URL win over enableTidy in the configuration, which wins
+	 * over the default of the theme (on in Classic, the Simple theme, Sketch,
+	 * Minimal and Atlas in the web app and in Fusion).
+	 */
+	Editor.isTidyOn = function()
+	{
+		return Editor.isFeatureEnabled('tidy');
+	};
+
+	/**
+	 * Returns true if changes that are applied at once show the toast with
+	 * Undo: the feature undoToast of Editor.featureDefaults, where undoToast=1
+	 * and undoToast=0 in the URL win over undoToast in the configuration (Undo
+	 * Notifications), which wins over the default of the theme (on in Fusion,
+	 * Simple, Sketch and Minimal; off in Classic, also dark, and in Atlas, so
+	 * that they delete as before unless the configuration switches it on).
+	 * The theme is named as in Editor.featureDefaults (default is the current
+	 * theme). Without the toast the changes run as before.
+	 */
+	Editor.isUndoToastOn = function(theme)
+	{
+		return Editor.isFeatureEnabled('undoToast', theme);
+	};
+
+	/**
+	 * Returns true if the rubberband selects the cells that it intersects
+	 * without a modifier: a configured intersectionSelect: true in every
+	 * theme, as before (Graph.js), else the feature intersectionSelect of
+	 * Editor.featureDefaults (on in Fusion), which a configured false turns
+	 * off. Alt inverts it (Graph.isIntersectionSelectEvent).
+	 */
+	var graphIsIntersectionSelect = Graph.prototype.isIntersectionSelect;
+
+	Graph.prototype.isIntersectionSelect = function()
+	{
+		return graphIsIntersectionSelect.apply(this, arguments) ||
+			Editor.isFeatureEnabled('intersectionSelect');
+	};
+
+	/**
+	 * Returns true in the themes whose rubberband intersects by default (the
+	 * defaults of the feature intersectionSelect, Fusion), also with Alt or
+	 * the key intersectionSelect: a rubberband that intersects selects a
+	 * connector only where it crosses its path, not its bounding box, and no
+	 * shape that it lies in (Graph.isRegionIntersectingState). The other
+	 * themes keep the bounding boxes.
+	 */
+	Graph.prototype.isPreciseIntersectionSelect = function()
+	{
+		return Editor.isFeatureInBuild('intersectionSelect') &&
+			Editor.getFeatureDefault(Editor.featureDefaults.intersectionSelect,
+				Editor.getFeatureTheme(), Editor.getFeaturePlatform());
+	};
+
+	/**
+	 * Returns true if the rubberband updates the selection while it is
+	 * dragged: the feature interactiveRubberband of Editor.featureDefaults
+	 * (on in Fusion), which the key interactiveRubberband of the
+	 * configuration turns on or off in every theme.
+	 */
+	Graph.prototype.isInteractiveRubberband = function()
+	{
+		return Editor.isFeatureEnabled('interactiveRubberband');
+	};
+
+	/**
+	 * Returns true if several selected shapes get one box with resize and
+	 * rotation handles (Graph.MultiSelectionHandler): a configured
+	 * multiSelectionHandles: true for every graph, also the graphs of
+	 * dialogs, as before (the field of Graph.js), else for the graph of the
+	 * editor (themeMultiSelectionHandles, set in EditorUi.init) the feature
+	 * multiSelectionHandles of Editor.featureDefaults (on in Fusion and in
+	 * Simple online), which a configured false turns off in every theme. Not
+	 * the graphs of dialogs by default: the box would scale the points of
+	 * Edit Connection Points without the CELLS_MOVED that drops their stored
+	 * constraints, so Apply would keep the old points.
+	 */
+	var graphIsMultiSelectionHandlesEnabled = Graph.prototype.isMultiSelectionHandlesEnabled;
+
+	Graph.prototype.isMultiSelectionHandlesEnabled = function()
+	{
+		return graphIsMultiSelectionHandlesEnabled.apply(this, arguments) ||
+			(this.themeMultiSelectionHandles == true &&
+			Editor.isFeatureEnabled('multiSelectionHandles'));
+	};
+
+	/**
+	 * The box of several selected shapes is faint and shows its handles only
+	 * near them (Nr. 11 of the stages of Fusion, Kym, 15 December 2026: "looks
+	 * grouped"; the concept: in Fusion and in Simple online, whose default
+	 * shows the box). Classic, Sketch, Minimal and Atlas keep the box of a
+	 * configured multiSelectionHandles with its handles, as before.
+	 */
+	Graph.prototype.isMultiSelectionHoverReveal = function()
+	{
+		return Editor.currentTheme == 'simple' ||
+			(typeof Editor.isSimpleModern === 'function' && Editor.isSimpleModern());
+	};
+
+	/**
+	 * Returns true if the editor shows the icons of links on the cells of
+	 * the diagram: link-icons=1 and link-icons=0 in the URL win over
+	 * showLinkIcons in the configuration, which wins over the default of the
+	 * theme (the feature showLinkIcons of Editor.featureDefaults, on in
+	 * Fusion only). Editor.showLinkIcons, which the configuration and
+	 * plugins set, turns them on unless link-icons=0, as before.
+	 */
+	Editor.isLinkIconsEnabled = function()
+	{
+		return Editor.isFeatureEnabled('showLinkIcons') ||
+			(Editor.showLinkIcons == true && urlParams['link-icons'] != '0');
+	};
+
+	/**
+	 * Returns true if the editor shows the icons of tooltips on the cells of
+	 * the diagram, as Editor.isLinkIconsEnabled with tooltip-icons in the
+	 * URL, showTooltipIcons in the configuration, the feature
+	 * showTooltipIcons and Editor.showTooltipIcons (also set for the retired
+	 * plugin tooltips, see App.applyRetiredPlugin).
+	 */
+	Editor.isTooltipIconsEnabled = function()
+	{
+		return Editor.isFeatureEnabled('showTooltipIcons') ||
+			(Editor.showTooltipIcons == true && urlParams['tooltip-icons'] != '0');
+	};
+
+	/**
+	 * The features of Editor.featureDefaults that the user switches in
+	 * Settings › Canvas of Fusion (Nr. 4 of the acceptance of Fusion,
+	 * SimpleSettings.js): the defaults of the canvas that differ between
+	 * Classic, Simple and Fusion. The choice is stored per browser in
+	 * canvasFeatures of mxSettings (Settings.js) and applies in Fusion only.
+	 */
+	Editor.canvasFeatures = ['adaptiveGrid', 'multiSelectionHandles', 'intersectionSelect',
+		'interactiveRubberband', 'shapeInlineToolbars', 'showLinkIcons', 'showTooltipIcons',
+		'undoToast'];
+
+	/**
+	 * Returns the choice of the user in Settings › Canvas for the given
+	 * feature in Fusion (mxSettings.getCanvasFeature), else null: Classic,
+	 * Simple and the other themes keep their defaults.
+	 */
+	Editor.getFeatureUserValue = function(name, theme)
+	{
+		return (theme == 'fusion' && typeof mxSettings !== 'undefined' &&
+			mxSettings.getCanvasFeature != null) ?
+			mxSettings.getCanvasFeature(name) : null;
+	};
+
+	/**
+	 * Returns true if the editor shows the comment icons on the cells that
+	 * have open comments (EditorUi.updateCommentOverlays), as the note icons:
+	 * Editor.showCommentIcons (showCommentIcons in the configuration) unless
+	 * comment-icons=0 is in the URL.
+	 */
+	Editor.isCommentIconsEnabled = function()
+	{
+		return Editor.showCommentIcons == true && urlParams['comment-icons'] != '0';
+	};
+
+	/**
 	 * Specifies if insert animations should be shown. Default is true.
 	 */
 	Editor.insertAnimations = true;
@@ -533,12 +1836,16 @@
 	Editor.fitDiagramOnPage = true;
 
 	/**
-	 * Specifies if link icons should be shown on shapes. Default is false.
+	 * Specifies if link icons should be shown on shapes in every theme.
+	 * Default is false. Fusion shows them by default, see
+	 * Editor.isLinkIconsEnabled.
 	 */
 	Editor.showLinkIcons = false;
 
 	/**
-	 * Specifies if tooltip icons should be shown on shapes. Default is false.
+	 * Specifies if tooltip icons should be shown on shapes in every theme.
+	 * Default is false. Fusion shows them by default, see
+	 * Editor.isTooltipIconsEnabled.
 	 */
 	Editor.showTooltipIcons = false;
 
@@ -549,9 +1856,63 @@
 	Editor.showNoteIcons = true;
 
 	/**
+	 * Specifies if icons should be shown on cells with open comments.
+	 * Default is true. See Editor.isCommentIconsEnabled.
+	 */
+	Editor.showCommentIcons = true;
+
+	/**
 	 * Specifies the tooltip font size in pixels. Default is null (uses CSS default of 11px).
 	 */
 	Editor.tooltipFontSize = null;
+
+	/**
+	 * Specifies the font size of the labels of the ruler in pixels
+	 * (rulerFontSize in the configuration). Default is 9. The ruler grows
+	 * with a larger font, see mxRuler.getThickness.
+	 */
+	Editor.rulerFontSize = 9;
+
+	/**
+	 * Specifies the largest font size of the labels of the ruler in pixels.
+	 * A larger rulerFontSize in the configuration is reduced to this size,
+	 * so that the ruler never takes up the diagram. Default is 32.
+	 */
+	Editor.rulerMaxFontSize = 32;
+
+	/**
+	 * Specifies the color of the labels of the ruler in light mode
+	 * (rulerFontColor in the configuration). Default is #BBBBBB.
+	 */
+	Editor.rulerFontColor = '#BBBBBB';
+
+	/**
+	 * Specifies the color of the labels of the ruler in dark mode
+	 * (rulerDarkFontColor in the configuration). Default is #BBBBBB.
+	 */
+	Editor.rulerDarkFontColor = '#BBBBBB';
+
+	/**
+	 * Specifies the look of the grid of the canvas in the theme Fusion
+	 * (gridType in the configuration): 'dots' or 'lines'. Default is null,
+	 * which keeps the default of Fusion (dots in the phone layout, Fusion
+	 * Mobile, lines on tablets and desktops). The other themes always draw
+	 * lines. See getGridType.
+	 */
+	Editor.gridType = null;
+
+	/**
+	 * Returns the look of the grid of the canvas that the URL parameter
+	 * gridType (dots or lines) or else the configuration (Editor.gridType)
+	 * asks for, or null for the default of the theme. Only Fusion reads it
+	 * (EditorUi.getSimpleGridStyle).
+	 */
+	Editor.getGridType = function()
+	{
+		var param = urlParams['gridType'];
+
+		return (param == 'dots' || param == 'lines') ? param : Editor.gridType;
+	};
 
 	/**
 	 * Specifies the tooltip max-width in pixels. Default is 360. 0 means no limit.
@@ -563,6 +1924,123 @@
 	 * print and PDF export to avoid rasterization. Default is true.
 	 */
 	Editor.expandPatternsForPrint = true;
+
+	/**
+	 * Returns true if Print shows the preview of its sheets with the paper
+	 * and its orientation (createPrintLayout in PreviewDialog.js): the
+	 * feature printPreview of Editor.featureDefaults (printPreview in the
+	 * configuration), on in Classic, Simple, Sketch, Minimal and Atlas in the
+	 * web app and the desktop app and off in Confluence and Jira and the
+	 * embed mode, which get new dialogs a release later. The theme Fusion
+	 * always has it.
+	 */
+	Editor.isPrintPreviewEnabled = function()
+	{
+		return Editor.isFeatureEnabled('printPreview');
+	};
+
+	/**
+	 * Returns true if the actions of the export formats open the Export
+	 * dialog with their format (createExportLayout in PreviewDialog.js): the
+	 * feature exportDialog of Editor.featureDefaults (exportDialog in the
+	 * configuration), on in Classic, Simple, Sketch, Minimal and Atlas in the
+	 * web app and the desktop app and off in Confluence and Jira and the
+	 * embed mode, which get new dialogs a release later. The theme Fusion
+	 * always has it.
+	 */
+	Editor.isExportDialogEnabled = function()
+	{
+		return Editor.isFeatureEnabled('exportDialog');
+	};
+
+	/**
+	 * Returns true if Insert › Image and Edit Image show the layout of Fusion
+	 * in the Classic skin (ImageDialog.createLayout in Dialogs.js): the
+	 * feature imageDialog of Editor.featureDefaults (imageDialog in the
+	 * configuration and the URL), on in Simple and in the web app and the
+	 * desktop app of Classic, Sketch, Minimal and Atlas; embeds, Confluence
+	 * and Jira keep the dialog of before. The theme Fusion always has it (in its
+	 * skin).
+	 */
+	Editor.isImageDialogEnabled = function()
+	{
+		return Editor.isFeatureEnabled('imageDialog');
+	};
+
+	/**
+	 * Returns true if Crop shows the layout of Fusion in the Classic skin
+	 * (CropImageDialog.createLayout in Dialogs.js): the feature cropDialog of
+	 * Editor.featureDefaults (cropDialog in the configuration and the URL),
+	 * on in Simple and in the web app and the desktop app of Classic,
+	 * Sketch, Minimal and Atlas; embeds, Confluence and Jira keep the dialog
+	 * of before. The theme Fusion always has it (in its skin).
+	 */
+	Editor.isCropDialogEnabled = function()
+	{
+		return Editor.isFeatureEnabled('cropDialog');
+	};
+
+	/**
+	 * Returns true if the menus have one entry where they had a submenu:
+	 * File › Export... instead of Export as ▸ (the feature shortMenus of
+	 * Editor.featureDefaults, shortMenus in the configuration), which needs
+	 * the Export dialog (Editor.isExportDialogEnabled): on in Simple in the
+	 * web app and in Fusion, off in Classic, which keeps Export as ▸ with the
+	 * Export dialog behind its entries.
+	 */
+	Editor.isShortMenusEnabled = function()
+	{
+		return Editor.isFeatureEnabled('shortMenus');
+	};
+
+	/**
+	 * Returns true if Revision History shows the layout of Fusion in the
+	 * Classic skin (RevisionDialog.createLayout in Dialogs.js): the feature
+	 * revisionDialog of Editor.featureDefaults (revisionDialog in the
+	 * configuration and the URL), on in Simple and, online and in the desktop
+	 * app, in Classic, Sketch, Minimal and Atlas (since 16 December 2026). The
+	 * theme Fusion always has it (in its skin).
+	 */
+	Editor.isRevisionDialogEnabled = function()
+	{
+		return Editor.isFeatureEnabled('revisionDialog');
+	};
+
+	/**
+	 * Returns true if More Shapes shows the layout of Fusion in the Classic
+	 * skin (MoreShapesDialog.createLayout in Dialogs.js): the feature
+	 * moreShapesDialog of Editor.featureDefaults, on in Simple and, online and
+	 * in the desktop app, in Classic, Sketch, Minimal and Atlas (since 16
+	 * December 2026). The theme Fusion always has it.
+	 */
+	Editor.isMoreShapesDialogEnabled = function()
+	{
+		return Editor.isFeatureEnabled('moreShapesDialog');
+	};
+
+	/**
+	 * Returns true if Create Shape and Edit Shape show the layout of Fusion in
+	 * the Classic skin (EditShapeDialog.createLayout in Dialogs.js): the
+	 * feature editShapeDialog of Editor.featureDefaults, on in Simple and,
+	 * online and in the desktop app, in Classic, Sketch, Minimal and Atlas
+	 * (since 16 December 2026). The theme Fusion always has it.
+	 */
+	Editor.isEditShapeDialogEnabled = function()
+	{
+		return Editor.isFeatureEnabled('editShapeDialog');
+	};
+
+	/**
+	 * Returns true if the background image dialog shows the layout of Fusion
+	 * in the Classic skin (BackgroundImageDialog.createLayout in Dialogs.js):
+	 * the feature backgroundDialog of Editor.featureDefaults, on in Simple and,
+	 * in the web app and the desktop app, in Classic, Sketch, Minimal and Atlas
+	 * (since 22 November and 15 December 2026). The theme Fusion always has it.
+	 */
+	Editor.isBackgroundDialogEnabled = function()
+	{
+		return Editor.isFeatureEnabled('backgroundDialog');
+	};
 
 	/**
 	 * Specifies the default text style.
@@ -578,17 +2056,42 @@
 		'direction=west;gradientDirection=north;gradientColor=#FFF2A1;shadow=1;size=20;autosizeText=1;'
 	
 	/**
+	 * True on the Cloudflare Pages project of drawio-dev: drawio-dev.pages.dev
+	 * and its subdomains (the previews of a branch or a commit), which only
+	 * the branches of this repository deploy to. Matched as the host or a
+	 * dotted suffix, never pages.dev itself: every Pages project of every
+	 * account is a subdomain of it.
+	 */
+	Editor.isDrawioDevPreview = /(^|\.)drawio-dev\.pages\.dev$/.test(window.location.hostname);
+
+	/**
 	 * Specifies if ChatGPT should be enabled. Default is true only
-	 * on app.diagrams.net (including test and preprod).
+	 * on app.diagrams.net (including test and preprod) and on the
+	 * previews of drawio-dev (Editor.isDrawioDevPreview). The hosted
+	 * service (GENERATE_URL) takes requests only from the origins of its
+	 * allow-list (ALLOWED_HOST_SUFFIXES in cf-workers/generate3/lib/security.js),
+	 * and the previews show Generate for testing only, without calling it
+	 * (EditorUi.isGeneratePreviewOnly).
 	 */
 	Editor.enableAi = (/test\.draw\.io$/.test(window.location.hostname)) ||
 		(/preprod\.diagrams\.net$/.test(window.location.hostname)) ||
-		(/app\.diagrams\.net$/.test(window.location.hostname));
+		(/app\.diagrams\.net$/.test(window.location.hostname)) ||
+		Editor.isDrawioDevPreview;
 	
 	/**
 	 * Available AI configurations.
 	 */
 	Editor.aiActions = ['createPublic', 'create', 'update', 'assist'];
+
+	/**
+	 * Specifies if the backend Clipboard of Generate is offered (the key
+	 * enableAiClipboard of the configuration; EditorUi.getGenerateBackends):
+	 * it copies the request for an AI outside of draw.io and pastes its
+	 * answer back. Default is false (the driver, 30 November 2026: "make the
+	 * clipboard option in the generate dialog optional in the config and
+	 * make it default to false").
+	 */
+	Editor.enableAiClipboard = false;
 
 	/**
 	 * Specifies the ChatGPT API key. Default is null. The API keys and the
@@ -737,9 +2240,10 @@
 	/**
 	 * Maximum number of characters (prompt, attached context and conversation
 	 * history combined) sent to the hosted AI service, which is free for the
-	 * user and paid for by draw.io. The conversation is truncated to the
-	 * newest turns that fit; a prompt/attachment that alone exceeds the limit
-	 * is rejected with the promptTooLarge error. 0 disables the limit.
+	 * user and paid for by draw.io. A chat whose message, attachment and
+	 * history exceed it is not sent and shows the chatTooLong error, the
+	 * text of a create link the promptTooLarge error; both name the length
+	 * and the excess. 0 disables the limit.
 	 * BYO-key models are not limited.
 	 */
 	Editor.maxPublicPromptLength = 10000;
@@ -884,7 +2388,7 @@
 		{
 			graph.refresh();
 		}},
-		{name: 'enumerateValue', dispName: 'Enumerate Value', type: 'string', defVal: '', isVisible: function(state, format)
+		{name: 'enumerateValue', dispName: 'Enumerate value', type: 'string', defVal: '', isVisible: function(state, format)
 		{
 			return mxUtils.getValue(state.style, 'enumerate', '0') == '1';
 		}},
@@ -897,17 +2401,17 @@
         	return mxUtils.getValue(state.style, 'comic', '0') == '1' ||
         		mxUtils.getValue(state.style, 'sketch', (urlParams['rough'] == '1') ? '1' : '0') == '1';
         }},
-        {name: 'fillWeight', dispName: 'Fill Weight', type: 'int', defVal: -1, isVisible: function(state, format)
+        {name: 'fillWeight', dispName: 'Fill weight', type: 'int', defVal: -1, isVisible: function(state, format)
         {
         	return (mxUtils.getValue(state.style, 'sketch', (urlParams['rough'] == '1') ? '1' : '0') == '1' ||
 				Editor.isPatternFillStyle(state.style)) && state.vertices.length > 0;
         }},
-        {name: 'hachureGap', dispName: 'Hachure Gap', type: 'int', defVal: -1, isVisible: function(state, format)
+        {name: 'hachureGap', dispName: 'Hachure gap', type: 'int', defVal: -1, isVisible: function(state, format)
         {
         	return (mxUtils.getValue(state.style, 'sketch', (urlParams['rough'] == '1') ? '1' : '0') == '1' ||
 				Editor.isPatternFillStyle(state.style)) && state.vertices.length > 0;
         }},
-        {name: 'hachureAngle', dispName: 'Hachure Angle', type: 'int', defVal: -41, isVisible: function(state, format)
+        {name: 'hachureAngle', dispName: 'Hachure angle', type: 'int', defVal: -41, isVisible: function(state, format)
         {
         	// The dots pattern ignores the hachure angle in normal mode
         	return (mxUtils.getValue(state.style, 'sketch', (urlParams['rough'] == '1') ? '1' : '0') == '1' ||
@@ -915,7 +2419,7 @@
 				mxUtils.getValue(state.style, 'fillStyle', 'auto') != 'dots')) &&
 				state.vertices.length > 0;
         }},
-        {name: 'curveFitting', dispName: 'Curve Fitting', type: 'float', defVal: 0.95, isVisible: function(state, format)
+        {name: 'curveFitting', dispName: 'Curve fitting', type: 'float', defVal: 0.95, isVisible: function(state, format)
         {
         	return mxUtils.getValue(state.style, 'sketch', (urlParams['rough'] == '1') ? '1' : '0') == '1';
         }},
@@ -923,37 +2427,37 @@
         {
         	return mxUtils.getValue(state.style, 'sketch', (urlParams['rough'] == '1') ? '1' : '0') == '1';
         }},
-        {name: 'disableMultiStroke', dispName: 'Disable Multi Stroke', type: 'bool', defVal: false, isVisible: function(state, format)
+        {name: 'disableMultiStroke', dispName: 'Disable multi stroke', type: 'bool', defVal: false, isVisible: function(state, format)
         {
         	return mxUtils.getValue(state.style, 'sketch', (urlParams['rough'] == '1') ? '1' : '0') == '1';
         }},
-        {name: 'disableMultiStrokeFill', dispName: 'Disable Multi Stroke Fill', type: 'bool', defVal: false, isVisible: function(state, format)
+        {name: 'disableMultiStrokeFill', dispName: 'Disable multi stroke fill', type: 'bool', defVal: false, isVisible: function(state, format)
         {
         	return mxUtils.getValue(state.style, 'sketch', (urlParams['rough'] == '1') ? '1' : '0') == '1' &&
 				state.vertices.length > 0;
         }},
-        {name: 'dashOffset', dispName: 'Dash Offset', type: 'int', defVal: -1, isVisible: function(state, format)
+        {name: 'dashOffset', dispName: 'Dash offset', type: 'int', defVal: -1, isVisible: function(state, format)
         {
         	return mxUtils.getValue(state.style, 'sketch', (urlParams['rough'] == '1') ? '1' : '0') == '1' &&
 				state.vertices.length > 0;
         }},
-        {name: 'dashGap', dispName: 'Dash Gap', type: 'int', defVal: -1, isVisible: function(state, format)
+        {name: 'dashGap', dispName: 'Dash gap', type: 'int', defVal: -1, isVisible: function(state, format)
         {
         	return mxUtils.getValue(state.style, 'sketch', (urlParams['rough'] == '1') ? '1' : '0') == '1' &&
 				state.vertices.length > 0;
         }},
-        {name: 'zigzagOffset', dispName: 'Zigzag Offset', type: 'int', defVal: -1, isVisible: function(state, format)
+        {name: 'zigzagOffset', dispName: 'Zigzag offset', type: 'int', defVal: -1, isVisible: function(state, format)
         {
         	return mxUtils.getValue(state.style, 'sketch', (urlParams['rough'] == '1') ? '1' : '0') == '1' &&
 				state.vertices.length > 0;
         }},
-        {name: 'sketchStyle', dispName: 'Sketch Style', type: 'enum', defVal: 'rough',
+        {name: 'sketchStyle', dispName: 'Sketch style', type: 'enum', defVal: 'rough',
         	enumList: [{val: 'rough', dispName: 'Rough'}, {val: 'comic', dispName: 'Comic'}],
         	isVisible: function(state, format)
         {
         	return mxUtils.getValue(state.style, 'sketch', (urlParams['rough'] == '1') ? '1' : '0') == '1';
         }},
-		{name: mxConstants.STYLE_SHADOWCOLOR, dispName: 'Shadow Color', type: 'color', getDefaultValue: function()
+		{name: mxConstants.STYLE_SHADOWCOLOR, dispName: 'Shadow color', type: 'color', getDefaultValue: function()
 		{
 			return mxConstants.SHADOWCOLOR;
 		}, isVisible: function(state, format)
@@ -961,7 +2465,7 @@
 			return mxUtils.getValue(state.style, mxConstants.STYLE_SHADOW, '0') == '1' ||
 				mxUtils.getValue(state.style, mxConstants.STYLE_TEXT_SHADOW, '0') == '1';
 		}},
-		{name: mxConstants.STYLE_SHADOW_OPACITY, dispName: 'Shadow Opacity', type: 'int', min: 0, max: 100, getDefaultValue: function()
+		{name: mxConstants.STYLE_SHADOW_OPACITY, dispName: 'Shadow opacity', type: 'int', min: 0, max: 100, getDefaultValue: function()
 		{
 			return mxConstants.SHADOW_OPACITY * 100;
 		}, isVisible: function(state, format)
@@ -969,7 +2473,7 @@
 			return mxUtils.getValue(state.style, mxConstants.STYLE_SHADOW, '0') == '1' ||
 				mxUtils.getValue(state.style, mxConstants.STYLE_TEXT_SHADOW, '0') == '1';
 		}},
-		{name: mxConstants.STYLE_SHADOW_OFFSET_X, dispName: 'Shadow Offset X', type: 'int', getDefaultValue: function()
+		{name: mxConstants.STYLE_SHADOW_OFFSET_X, dispName: 'Shadow offset X', type: 'int', getDefaultValue: function()
 		{
 			return mxConstants.SHADOW_OFFSET_X;
 		}, isVisible: function(state, format)
@@ -977,7 +2481,7 @@
 			return mxUtils.getValue(state.style, mxConstants.STYLE_SHADOW, '0') == '1' ||
 				mxUtils.getValue(state.style, mxConstants.STYLE_TEXT_SHADOW, '0') == '1';
 		}},
-		{name: mxConstants.STYLE_SHADOW_OFFSET_Y, dispName: 'Shadow Offset Y', type: 'int', getDefaultValue: function()
+		{name: mxConstants.STYLE_SHADOW_OFFSET_Y, dispName: 'Shadow offset Y', type: 'int', getDefaultValue: function()
 		{
 			return mxConstants.SHADOW_OFFSET_Y;
 		}, isVisible: function(state, format)
@@ -985,7 +2489,7 @@
 			return mxUtils.getValue(state.style, mxConstants.STYLE_SHADOW, '0') == '1' ||
 				mxUtils.getValue(state.style, mxConstants.STYLE_TEXT_SHADOW, '0') == '1';
 		}},
-		{name: mxConstants.STYLE_SHADOW_BLUR, dispName: 'Shadow Blur', type: 'int', min: 0, getDefaultValue: function()
+		{name: mxConstants.STYLE_SHADOW_BLUR, dispName: 'Shadow blur', type: 'int', min: 0, getDefaultValue: function()
 		{
 			return mxConstants.SHADOW_BLUR;
 		}, isVisible: function(state, format)
@@ -993,14 +2497,14 @@
 			return mxUtils.getValue(state.style, mxConstants.STYLE_SHADOW, '0') == '1' ||
 				mxUtils.getValue(state.style, mxConstants.STYLE_TEXT_SHADOW, '0') == '1';
 		}},
-        {name: 'linecap', dispName: 'Line Cap', type: 'enum', defVal: null,
+        {name: 'linecap', dispName: 'Line cap', type: 'enum', defVal: null,
         	enumList: [{val: null, dispName: 'Flat'}, {val: 'round', dispName: 'Round'}, {val: 'square', dispName: 'Square'}]
         },
-		{name: 'linejoin', dispName: 'Line Join', type: 'enum', defVal: null,
+		{name: 'linejoin', dispName: 'Line join', type: 'enum', defVal: null,
         	enumList: [{val: null, dispName: 'Miter'}, {val: 'arcs', dispName: 'Arcs'}, {val: 'bevel', dispName: 'Bevel'},
-			{val: 'miter-clip', dispName: 'Miter-Clip'}, {val: 'round', dispName: 'Round'}]
+			{val: 'miter-clip', dispName: 'Miter-clip'}, {val: 'round', dispName: 'Round'}]
         },
-		{name: 'miterlimit', dispName: 'Miter Limit', type: 'int', min: 1, defVal: 4, isVisible: function(state, format)
+		{name: 'miterlimit', dispName: 'Miter limit', type: 'int', min: 1, defVal: 4, isVisible: function(state, format)
 		{
 			var linejoin = mxUtils.getValue(state.style, 'linejoin', 'miter');
 
@@ -1025,12 +2529,12 @@
 	 */
 	Editor.commonEdgeProperties = [
         {type: 'separator'},
-        {name: 'arcSize', dispName: 'Arc Size', type: 'float', min:0, defVal: mxConstants.LINE_ARCSIZE},
+        {name: 'arcSize', dispName: 'Arc size', type: 'float', min:0, defVal: mxConstants.LINE_ARCSIZE},
         {name: 'bezier', dispName: 'Bezier', type: 'bool', defVal: false, isVisible: function(state)
         {
     		return mxUtils.getValue(state.style, 'curved', '0') == '1';
         }},
-        {name: 'trimCurve', dispName: 'Trim Curve', type: 'bool', defVal: false, isVisible: function(state)
+        {name: 'trimCurve', dispName: 'Trim curve', type: 'bool', defVal: false, isVisible: function(state)
         {
 			// Shapes that paint curves with mxConnector.paintCutCurve
 			var shape = mxUtils.getValue(state.style, mxConstants.STYLE_SHAPE, 'connector');
@@ -1039,51 +2543,86 @@
 				mxUtils.getValue(state.style, 'bezier', '0') == '1') &&
 				(shape == 'connector' || shape == 'filledEdge' || shape == 'wire' || shape == 'pipe');
         }},
-        {name: 'sourcePortConstraint', dispName: 'Source Constraint', type: 'enum', defVal: 'none',
+        {name: 'sourcePortConstraint', dispName: 'Source constraint', type: 'enum', defVal: 'none',
         	enumList: [{val: 'none', dispName: 'None'}, {val: 'north', dispName: 'North'}, {val: 'east', dispName: 'East'}, {val: 'south', dispName: 'South'}, {val: 'west', dispName: 'West'},
         		{val: 'northsouth', dispName: 'North + South'}, {val: 'eastwest', dispName: 'East + West'}]
         },
-        {name: 'targetPortConstraint', dispName: 'Target Constraint', type: 'enum', defVal: 'none',
+        {name: 'targetPortConstraint', dispName: 'Target constraint', type: 'enum', defVal: 'none',
         	enumList: [{val: 'none', dispName: 'None'}, {val: 'north', dispName: 'North'}, {val: 'east', dispName: 'East'}, {val: 'south', dispName: 'South'}, {val: 'west', dispName: 'West'},
         		{val: 'northsouth', dispName: 'North + South'}, {val: 'eastwest', dispName: 'East + West'}]
         },
-        {name: 'jettySize', dispName: 'Jetty Size', type: 'int', min: 0, defVal: 'auto', allowAuto: true, isVisible: function(state)
+        {name: 'jettySize', dispName: 'Jetty size', type: 'int', min: 0, defVal: 'auto', allowAuto: true, isVisible: function(state)
         {
     		return mxUtils.getValue(state.style, mxConstants.STYLE_EDGE, null) == 'orthogonalEdgeStyle';
         }},
-        {name: 'segment', dispName: 'Segment Size', type: 'int', min: 0, defVal: mxConstants.ENTITY_SEGMENT, isVisible: function(state)
+        {name: 'segment', dispName: 'Segment size', type: 'int', min: 0, defVal: mxConstants.ENTITY_SEGMENT, isVisible: function(state)
         {
     		return mxUtils.getValue(state.style, mxConstants.STYLE_EDGE, null) == 'entityRelationEdgeStyle';
         }},
-        {name: 'fillOpacity', dispName: 'Fill Opacity', type: 'int', min: 0, max: 100, defVal: 100},
-        {name: 'strokeOpacity', dispName: 'Stroke Opacity', type: 'int', min: 0, max: 100, defVal: 100},
-        {name: 'startFill', dispName: 'Start Fill', type: 'bool', defVal: true},
-		{name: 'startFillColor', dispName: 'Start Fill Color', type: 'color', defVal: null},
-		{name: 'startStrokeColor', dispName: 'Start Stroke Color', type: 'color', defVal: null},
-        {name: 'endFill', dispName: 'End Fill', type: 'bool', defVal: true},
-		{name: 'endFillColor', dispName: 'End Fill Color', type: 'color', defVal: null},
-		{name: 'endStrokeColor', dispName: 'End Stroke Color', type: 'color', defVal: null},
-        {name: 'perimeterSpacing', dispName: 'Terminal Spacing', type: 'float', defVal: 0},
-        {name: 'anchorPointDirection', dispName: 'Anchor Direction', type: 'bool', defVal: true},
-        {name: 'snapToPoint', dispName: 'Snap to Point', type: 'bool', defVal: false},
-        {name: 'fixedPointSpacing', dispName: 'Fixed Point Spacing', type: 'bool', defVal: false},
-        {name: 'dashPattern', dispName: 'Dash Pattern', type: 'numbers', defVal: ''},
-        {name: 'fixDash', dispName: 'Fixed Dash', type: 'bool', defVal: false},
-		{name: 'flowAnimationType', dispName: 'Flow Type', type: 'enum', defVal: 'dash',
+		// Separate parallel connectors (libavoidLanes) of auto-routed
+		// connectors, as the switch in Waypoints of the inline toolbar and the
+		// option of the Format panel: one step that routes them, 1 or 0
+		// (EditorUi.setAutoRouteLanes). dispKey and dispHint are the resources
+		// of its label and tooltip, dispName stays the English name (Edit Style)
+		{name: 'libavoidLanes', dispName: 'Separate parallel connectors', dispKey: 'separateParallelConnectors',
+			dispHint: 'separateParallelConnectorsHint', type: 'bool', defVal: false, isVisible: function(state, format)
+		{
+			return state.vertices.length == 0 && format.editorUi.isAutoRoutedEdges(state.edges);
+		}, getValue: function(state, format)
+		{
+			return (format.editorUi.getAutoRouteLanes(state.edges) == '1') ? '1' : '0';
+		}, valueChanged: function(newVal, input, state, format)
+		{
+			format.editorUi.setAutoRouteLanes(state.edges, newVal == '1');
+		}},
+		// Distance of the lanes (libavoidEdgeSpacing, model px) of auto-routed
+		// connectors whose lanes are on, right after their switch. defVal is
+		// LibavoidRouting.defaultEdgeSpacing, an empty field removes the key
+		// (clearToDefault) and min and max are the range of the routing, which
+		// takes the default for a value that is no number or not above 0
+		// (LibavoidRouting.edgeSpacingFor). The edit fires styleChanged, so
+		// the routing re-routes the lanes in the same step of Undo, and turns
+		// the lanes on explicitly where the distance alone turned them on
+		// (EditorUi.setAutoRouteLaneSpacing): an empty field kept no lanes
+		{name: 'libavoidEdgeSpacing', dispName: 'Spacing', dispKey: 'spacing',
+			dispHint: 'parallelConnectorSpacingHint', type: 'int', min: 1, max: 999,
+			defVal: 14, clearToDefault: true, isVisible: function(state, format)
+		{
+			return state.vertices.length == 0 && format.editorUi.isAutoRoutedEdges(state.edges) &&
+				format.editorUi.getAutoRouteLanes(state.edges) == '1';
+		}, valueChanged: function(newVal, input, state, format)
+		{
+			format.editorUi.setAutoRouteLaneSpacing(state.edges, newVal);
+		}},
+        {name: 'fillOpacity', dispName: 'Fill opacity', type: 'int', min: 0, max: 100, defVal: 100},
+        {name: 'strokeOpacity', dispName: 'Stroke opacity', type: 'int', min: 0, max: 100, defVal: 100},
+        {name: 'startFill', dispName: 'Start fill', type: 'bool', defVal: true},
+		{name: 'startFillColor', dispName: 'Start fill color', type: 'color', defVal: null},
+		{name: 'startStrokeColor', dispName: 'Start stroke color', type: 'color', defVal: null},
+        {name: 'endFill', dispName: 'End fill', type: 'bool', defVal: true},
+		{name: 'endFillColor', dispName: 'End fill color', type: 'color', defVal: null},
+		{name: 'endStrokeColor', dispName: 'End stroke color', type: 'color', defVal: null},
+        {name: 'perimeterSpacing', dispName: 'Terminal spacing', type: 'float', defVal: 0},
+        {name: 'anchorPointDirection', dispName: 'Anchor direction', type: 'bool', defVal: true},
+        {name: 'snapToPoint', dispName: 'Snap to point', type: 'bool', defVal: false},
+        {name: 'fixedPointSpacing', dispName: 'Fixed point spacing', type: 'bool', defVal: false},
+        {name: 'dashPattern', dispName: 'Dash pattern', type: 'numbers', defVal: ''},
+        {name: 'fixDash', dispName: 'Fixed dash', type: 'bool', defVal: false},
+		{name: 'flowAnimationType', dispName: 'Flow type', type: 'enum', defVal: 'dash',
 			enumList: [{val: 'dash', dispName: 'Dashes'}, {val: 'ring', dispName: 'Ring'},
 			{val: 'dot', dispName: 'Dot'}], isVisible: function(state)
 			{
 				return mxUtils.getValue(state.style, 'flowAnimation', null) == '1';
 			}
 		},
-		{name: 'flowAnimationDuration', dispName: 'Flow Duration', type: 'int', getDefaultValue: function(state)
+		{name: 'flowAnimationDuration', dispName: 'Flow duration', type: 'int', getDefaultValue: function(state)
 		{
 			return (Editor.isFlowRingsAnimation(state)) ? Graph.defaultFlowRingDuration : 500;
 		}, isVisible: function(state)
 		{
 			return mxUtils.getValue(state.style, 'flowAnimation', null) == '1';
 		}},
-		{name: 'flowAnimationSize', dispName: 'Flow Size', type: 'float', min: 0, getDefaultValue: function(state)
+		{name: 'flowAnimationSize', dispName: 'Flow size', type: 'float', min: 0, getDefaultValue: function(state)
 		{
 			var sw = mxUtils.getNumber(state.style, mxConstants.STYLE_STROKEWIDTH, 1);
 
@@ -1094,43 +2633,54 @@
 		{
 			return Editor.isFlowRingsAnimation(state);
 		}},
-		{name: 'flowAnimationCount', dispName: 'Flow Count', type: 'int', min: 1,
+		{name: 'flowAnimationCount', dispName: 'Flow count', type: 'int', min: 1,
 			max: Graph.maxFlowRingCount, defVal: 1, isVisible: function(state)
 		{
 			return Editor.isFlowRingsAnimation(state);
 		}},
-		{name: 'flowAnimationLoop', dispName: 'Flow Loop', type: 'bool', defVal: true, isVisible: function(state)
+		{name: 'flowAnimationLoop', dispName: 'Flow loop', type: 'bool', defVal: true, isVisible: function(state)
 		{
 			return Editor.isFlowRingsAnimation(state);
 		}},
-		{name: 'flowAnimationTimingFunction', dispName: 'Flow Timing', type: 'enum', defVal: 'linear',
+		// The slot in the flow cycle of the page, 0 for none (Graph.getFlowSlotCycle)
+		{name: 'flowAnimationSlot', dispName: 'Flow slot', type: 'int', min: 0,
+			max: Graph.maxFlowSlotCount, defVal: 0, isVisible: function(state)
+		{
+			return Editor.isFlowRingsAnimation(state);
+		}},
+		{name: 'flowAnimationSlotCount', dispName: 'Flow slots', type: 'int', min: 0,
+			max: Graph.maxFlowSlotCount, defVal: 0, isVisible: function(state)
+		{
+			return Editor.isFlowRingsAnimation(state);
+		}},
+		{name: 'flowAnimationTimingFunction', dispName: 'Flow timing', type: 'enum', defVal: 'linear',
 			enumList: [{val: 'linear', dispName: 'Linear'}, {val: 'ease', dispName: 'Ease'}, {val: 'ease-in', dispName: 'Ease-in'},
 			{val: 'ease-out', dispName: 'Ease-out'}, {val: 'ease-in-out', dispName: 'Ease-in-out'}], isVisible: function(state)
 			{
 				return mxUtils.getValue(state.style, 'flowAnimation', null) == '1';
 			}
 		},
-		{name: 'flowAnimationDirection', dispName: 'Flow Direction', type: 'enum', defVal: 'normal',
+		{name: 'flowAnimationDirection', dispName: 'Flow direction', type: 'enum', defVal: 'normal',
 			enumList: [{val: 'normal', dispName: 'Normal'}, {val: 'reverse', dispName: 'Reverse'},
-			{val: 'alternate', dispName: 'Alternate'}, {val: 'alternate-reverse', dispName: 'Alternate-Reverse'}],
+			{val: 'alternate', dispName: 'Alternate'}, {val: 'alternate-reverse', dispName: 'Alternate-reverse'}],
 			isVisible: function(state)
 			{
 				return mxUtils.getValue(state.style, 'flowAnimation', null) == '1';
 			}
 		},
 		{name: 'editable', dispName: 'Editable', type: 'bool', defVal: true},
-        {name: 'metaEdit', dispName: 'Edit Dialog', type: 'bool', defVal: false},
-        {name: 'backgroundOutline', dispName: 'Background Outline', type: 'bool', defVal: false},
+        {name: 'metaEdit', dispName: 'Edit dialog', type: 'bool', defVal: false},
+        {name: 'backgroundOutline', dispName: 'Background outline', type: 'bool', defVal: false},
         {name: 'bendable', dispName: 'Bendable', type: 'bool', defVal: true},
-        {name: 'collapsedPoints', dispName: 'Collapsed Waypoints', type: 'bool', defVal: true},
+        {name: 'collapsedPoints', dispName: 'Collapsed waypoints', type: 'bool', defVal: true},
         {name: 'movable', dispName: 'Movable', type: 'bool', defVal: true},
         {name: 'cloneable', dispName: 'Cloneable', type: 'bool', defVal: true},
         {name: 'deletable', dispName: 'Deletable', type: 'bool', defVal: true},
-        {name: 'noJump', dispName: 'No Jumps', type: 'bool', defVal: false},
-        {name: 'jumpLayers', dispName: 'Jump Other Layers', type: 'bool', defVal: true},
-		{name: 'ignoreEdge', dispName: 'Ignore Edge', type: 'bool', defVal: false},
-        {name: 'orthogonalLoop', dispName: 'Loop Routing', type: 'bool', defVal: false},
-		{name: 'orthogonal', dispName: 'Orthogonal Ends', type: 'bool', defVal: false, isVisible: function(state, format)
+        {name: 'noJump', dispName: 'No jumps', type: 'bool', defVal: false},
+        {name: 'jumpLayers', dispName: 'Jump other layers', type: 'bool', defVal: true},
+		{name: 'ignoreEdge', dispName: 'Ignore edge', type: 'bool', defVal: false},
+        {name: 'orthogonalLoop', dispName: 'Loop routing', type: 'bool', defVal: false},
+		{name: 'orthogonal', dispName: 'Orthogonal ends', type: 'bool', defVal: false, isVisible: function(state, format)
 		{
 			// Orthogonal routings already imply orthogonal ends and isometric routings
 			// ignore them (see Graph.isOrthogonal and the Orthogonal Ends option in
@@ -1161,7 +2711,7 @@
 	 * Property for the rounded outline of rectangles and labels (connection points
 	 * and floating edges, see Graph.isRoundedPerimeter).
 	 */
-	Editor.roundedPerimeterProperty = {name: 'roundedPerimeter', dispName: 'Rounded Perimeter',
+	Editor.roundedPerimeterProperty = {name: 'roundedPerimeter', dispName: 'Rounded perimeter',
 		type: 'bool', defVal: false, isVisible: function(state, format)
 		{
 			return mxUtils.getValue(state.style, mxConstants.STYLE_ROUNDED, '0') == '1';
@@ -1184,7 +2734,7 @@
     		return state.vertices.length == 1 && state.edges.length == 0 && graph.isTableCell(state.vertices[0]);
         }},
         {type: 'separator'},
-        {name: 'resizeLastRow', dispName: 'Resize Last Row', type: 'bool', getDefaultValue: function(state, format)
+        {name: 'resizeLastRow', dispName: 'Resize last row', type: 'bool', getDefaultValue: function(state, format)
         {
         	var cell = (state.vertices.length == 1 && state.edges.length == 0) ? state.vertices[0] : null;
         	var graph = format.editorUi.editor.graph;
@@ -1198,7 +2748,7 @@
     		return state.vertices.length == 1 && state.edges.length == 0 &&
     			graph.isTable(state.vertices[0]);
         }},
-        {name: 'resizeLast', dispName: 'Resize Last Column', type: 'bool', getDefaultValue: function(state, format)
+        {name: 'resizeLast', dispName: 'Resize last column', type: 'bool', getDefaultValue: function(state, format)
         {
         	var cell = (state.vertices.length == 1 && state.edges.length == 0) ? state.vertices[0] : null;
         	var graph = format.editorUi.editor.graph;
@@ -1212,35 +2762,35 @@
     		return state.vertices.length == 1 && state.edges.length == 0 &&
     			graph.isTable(state.vertices[0]);
         }},
-        {name: 'fillOpacity', dispName: 'Fill Opacity', type: 'int', min: 0, max: 100, defVal: 100},
-        {name: 'strokeOpacity', dispName: 'Stroke Opacity', type: 'int', min: 0, max: 100, defVal: 100},
-		{name: 'multipleCount', dispName: 'Multiple Count', type: 'int', min: 1, max: Graph.maxMultipleCount, getDefaultValue: function()
+        {name: 'fillOpacity', dispName: 'Fill opacity', type: 'int', min: 0, max: 100, defVal: 100},
+        {name: 'strokeOpacity', dispName: 'Stroke opacity', type: 'int', min: 0, max: 100, defVal: 100},
+		{name: 'multipleCount', dispName: 'Multiple count', type: 'int', min: 1, max: Graph.maxMultipleCount, getDefaultValue: function()
 		{
 			return Graph.defaultMultipleCount;
 		}, isVisible: function(state, format)
 		{
 			return mxUtils.getValue(state.style, 'multiple', '0') == '1';
 		}},
-		{name: 'multipleDx', dispName: 'Multiple Offset X', type: 'float', getDefaultValue: function()
+		{name: 'multipleDx', dispName: 'Multiple offset X', type: 'float', getDefaultValue: function()
 		{
 			return Graph.defaultMultipleDx;
 		}, isVisible: function(state, format)
 		{
 			return mxUtils.getValue(state.style, 'multiple', '0') == '1';
 		}},
-		{name: 'multipleDy', dispName: 'Multiple Offset Y', type: 'float', getDefaultValue: function()
+		{name: 'multipleDy', dispName: 'Multiple offset Y', type: 'float', getDefaultValue: function()
 		{
 			return Graph.defaultMultipleDy;
 		}, isVisible: function(state, format)
 		{
 			return mxUtils.getValue(state.style, 'multiple', '0') == '1';
 		}},
-        {name: 'overflow', dispName: 'Text Overflow', defVal: 'visible', type: 'enum',
+        {name: 'overflow', dispName: 'Text overflow', defVal: 'visible', type: 'enum',
         	enumList: [{val: 'visible', dispName: 'Visible'}, {val: 'hidden', dispName: 'Hidden'}, {val: 'block', dispName: 'Block'},
         		{val: 'fill', dispName: 'Fill'}, {val: 'width', dispName: 'Width'}]
         },
-		{name: 'shapeInsideShape', dispName: 'Text Flow Shape', type: 'enum', defVal: null,
-			enumList: [{val: null, dispName: 'Automatic'}, {val: 'dataStorage', dispName: 'Data Storage'},
+		{name: 'shapeInsideShape', dispName: 'Text flow shape', type: 'enum', defVal: null,
+			enumList: [{val: null, dispName: 'Automatic'}, {val: 'dataStorage', dispName: 'Data storage'},
 				{val: 'ellipse', dispName: 'Ellipse'}, {val: 'hexagon', dispName: 'Hexagon'},
 				{val: 'or', dispName: 'Or'}, {val: 'parallelogram', dispName: 'Parallelogram'},
 				{val: 'rhombus', dispName: 'Rhombus'}, {val: 'step', dispName: 'Step'},
@@ -1269,8 +2819,8 @@
 					}
 				}
 			}},
-		{name: 'shapeInsidePadding', dispName: 'Text Flow Padding', type: 'float', min: 0, defVal: 2},
-        {name: 'noLabel', dispName: 'Hide Label', type: 'bool', defVal: false},
+		{name: 'shapeInsidePadding', dispName: 'Text flow padding', type: 'float', min: 0, defVal: 2},
+        {name: 'noLabel', dispName: 'Hide label', type: 'bool', defVal: false},
         {name: 'direction', dispName: 'Direction', type: 'enum', defVal: 'east',
         	enumList: [{val: 'north', dispName: 'North'}, {val: 'east', dispName: 'East'}, {val: 'south', dispName: 'South'}, {val: 'west', dispName: 'West'}]
         },
@@ -1278,7 +2828,7 @@
         	enumList: [{val: 'none', dispName: 'None'}, {val: 'north', dispName: 'North'}, {val: 'east', dispName: 'East'}, {val: 'south', dispName: 'South'}, {val: 'west', dispName: 'West'},
         		{val: 'northsouth', dispName: 'North + South'}, {val: 'eastwest', dispName: 'East + West'}]
         },
-        {name: 'portConstraintRotation', dispName: 'Rotate Constraint', type: 'bool', defVal: false},
+        {name: 'portConstraintRotation', dispName: 'Rotate constraint', type: 'bool', defVal: false},
         {name: 'connectable', dispName: 'Connectable', type: 'bool', getDefaultValue: function(state, format)
         {
         	var cell = (state.vertices.length > 0 && state.edges.length == 0) ? state.vertices[0] : null;
@@ -1289,9 +2839,9 @@
         {
     		return state.vertices.length > 0 && state.edges.length == 0;
         }},
-        {name: 'allowArrows', dispName: 'Allow Arrows', type: 'bool', defVal: true},
-        {name: 'snapToPoint', dispName: 'Snap to Point', type: 'bool', defVal: false},
-        {name: 'outlineConnect', dispName: 'Outline Connect', defVal: '1', type: 'enum',
+        {name: 'allowArrows', dispName: 'Allow arrows', type: 'bool', defVal: true},
+        {name: 'snapToPoint', dispName: 'Snap to point', type: 'bool', defVal: false},
+        {name: 'outlineConnect', dispName: 'Outline connect', defVal: '1', type: 'enum',
         	enumList: [{val: '1', dispName: 'Default'}, {val: '0', dispName: 'Delayed'},
         		{val: '2', dispName: 'Always'}, {val: '3', dispName: 'Never'}]
         },
@@ -1306,7 +2856,7 @@
         			{val: 'centerPerimeter', dispName: 'Center'}, {val: 'cloudPerimeter', dispName: 'Cloud'},
         			{val: 'outlinePerimeter', dispName: 'Outline'}]
         },
-        {name: 'labelPerimeter', dispName: 'Label Perimeter', type: 'bool', defVal: false,
+        {name: 'labelPerimeter', dispName: 'Label perimeter', type: 'bool', defVal: false,
         	isVisible: function(state, format)
         	{
         		// Edges end at a label outside the shape on one side (mxGraphView.getLabelPerimeterSide)
@@ -1315,7 +2865,7 @@
         		return state.vertices.length > 0 && state.edges.length == 0 &&
         			Graph.isLabelOutsideOnSide(graph.getCellStyle(state.vertices[0]));
         	}},
-        {name: 'fixDash', dispName: 'Fixed Dash', type: 'bool', defVal: false},
+        {name: 'fixDash', dispName: 'Fixed dash', type: 'bool', defVal: false},
         {name: 'container', dispName: 'Container', type: 'bool', getDefaultValue: function(state, format)
         {
         	var cell = (state.vertices.length > 0 && state.edges.length == 0) ? state.vertices[0] : null;
@@ -1326,7 +2876,7 @@
         {
     		return state.vertices.length > 0 && state.edges.length == 0;
         }},
-        {name: 'containerType', dispName: 'Container Type', type: 'enum', defVal: null,
+        {name: 'containerType', dispName: 'Container type', type: 'enum', defVal: null,
         	enumList: [{val: null, dispName: 'Default'}, {val: 'tree', dispName: 'Tree'}],
         	isVisible: function(state, format)
         {
@@ -1336,7 +2886,7 @@
         	return cell != null && (graph.isSwimlane(cell) || graph.isContainer(cell) ||
         		graph.model.getChildCount(cell) > 0 || state.style['containerType'] != null);
         }},
-        {name: 'dropTarget', dispName: 'Drop Target', type: 'bool', getDefaultValue: function(state, format)
+        {name: 'dropTarget', dispName: 'Drop target', type: 'bool', getDefaultValue: function(state, format)
         {
         	var cell = (state.vertices.length == 1 && state.edges.length == 0) ? state.vertices[0] : null;
         	var graph = format.editorUi.editor.graph;
@@ -1357,7 +2907,7 @@
         {
     		return state.vertices.length == 1 && state.edges.length == 0;
         }},
-        {name: 'foldingIconSize', dispName: 'Folding Icon Size', type: 'int', min: 1, getDefaultValue: function(state, format)
+        {name: 'foldingIconSize', dispName: 'Folding icon size', type: 'int', min: 1, getDefaultValue: function(state, format)
         {
         	return format.editorUi.editor.graph.expandedImage.width;
         }, isVisible: function(state, format)
@@ -1367,7 +2917,7 @@
     		return state.vertices.length == 1 && state.edges.length == 0 &&
     			graph.isCellFoldable(state.vertices[0]);
         }},
-        {name: 'recursiveResize', dispName: 'Resize Children', type: 'bool', defVal: true, isVisible: function(state, format)
+        {name: 'recursiveResize', dispName: 'Resize children', type: 'bool', defVal: true, isVisible: function(state, format)
         {
     		return state.vertices.length == 1 && state.edges.length == 0 &&
     			!format.editorUi.editor.graph.isSwimlane(state.vertices[0]) &&
@@ -1375,7 +2925,7 @@
         }},
         {name: 'expand', dispName: 'Expand', type: 'bool', defVal: true},
 		{name: 'contract', dispName: 'Contract', type: 'bool', defVal: false},
-		{name: 'selectParentFirst', dispName: 'Select Parent First', type: 'bool',
+		{name: 'selectParentFirst', dispName: 'Select parent first', type: 'bool',
 			defVal: false, isVisible: function(state, format)
 			{
 				if (state.vertices.length != 1 || state.edges.length > 0)
@@ -1396,8 +2946,8 @@
         	return (state.vertices.length > 0) ? model.isVertex(model.getParent(state.vertices[0])) : false;
         }},
         {name: 'editable', dispName: 'Editable', type: 'bool', defVal: true},
-        {name: 'editIcon', dispName: 'Edit Icon', type: 'bool', defVal: false},
-        {name: 'moveIcon', dispName: 'Move Icon', type: 'bool', defVal: false,
+        {name: 'editIcon', dispName: 'Edit icon', type: 'bool', defVal: false},
+        {name: 'moveIcon', dispName: 'Move icon', type: 'bool', defVal: false,
         	getDefaultValue: function(state, format)
         	{
         		var cell = (state.vertices.length == 1 && state.edges.length == 0) ?
@@ -1407,50 +2957,50 @@
         		return cell != null && graph.isTransparentBounds != null &&
         			graph.isTransparentBounds(cell);
         	}},
-        {name: 'connectIcon', dispName: 'Connect Icon', type: 'bool',
+        {name: 'connectIcon', dispName: 'Connect icon', type: 'bool',
         	getDefaultValue: function(state, format)
         	{
         		return Editor.showConnectHandle === true;
         	}},
-        {name: 'lockedGroup', dispName: 'Locked Group', type: 'enum', defVal: null,
+        {name: 'lockedGroup', dispName: 'Locked group', type: 'enum', defVal: null,
         	enumList: [{val: null, dispName: 'Default'}, {val: '0', dispName: 'Unlocked'}, {val: '1', dispName: 'Locked'}], isVisible: function(state, format)
 			{
 				return state.vertices.length > 0 && state.edges.length == 0;
 			}
         },
-        {name: 'lockedGroupIcon', dispName: 'Lock Icon', type: 'enum', defVal: null,
+        {name: 'lockedGroupIcon', dispName: 'Lock icon', type: 'enum', defVal: null,
         	enumList: [{val: null, dispName: 'Default'}, {val: '0', dispName: 'Disabled'}, {val: '1', dispName: 'Visible'}], isVisible: function(state, format)
 			{
 				return state.vertices.length > 0 && state.edges.length == 0;
 			}
         },
-        {name: 'metaEdit', dispName: 'Edit Dialog', type: 'bool', defVal: false},
-        {name: 'backgroundOutline', dispName: 'Background Outline', type: 'bool', defVal: false},
+        {name: 'metaEdit', dispName: 'Edit dialog', type: 'bool', defVal: false},
+        {name: 'backgroundOutline', dispName: 'Background outline', type: 'bool', defVal: false},
         {name: 'movable', dispName: 'Movable', type: 'bool', defVal: true},
-        {name: 'movableLabel', dispName: 'Movable Label', type: 'bool', defVal: false, isVisible: function(state, format)
+        {name: 'movableLabel', dispName: 'Movable label', type: 'bool', defVal: false, isVisible: function(state, format)
         {
     		var geo = (state.vertices.length > 0) ? format.editorUi.editor.graph.getCellGeometry(state.vertices[0]) : null;
     		
     		return geo != null && !geo.relative;
         }},
         {name: 'autosize', dispName: 'Autosize', type: 'bool', defVal: false},
-		{name: 'autosizeGrid', dispName: 'Autosize Grid', type: 'enum', defVal: null,
+		{name: 'autosizeGrid', dispName: 'Autosize grid', type: 'enum', defVal: null,
         	enumList: [{val: null, dispName: 'Default'}, {val: '1', dispName: 'Enabled'}, {val: '0', dispName: 'Disabled'}], isVisible: function(state, format)
 			{
 				return state.vertices.length > 0 && format.editorUi.editor.graph.isAutoSizeCell(state.vertices[0]);
 			}
         },
-        {name: 'fixedWidth', dispName: 'Fixed Width', type: 'bool', defVal: false},
+        {name: 'fixedWidth', dispName: 'Fixed width', type: 'bool', defVal: false},
         {name: 'resizable', dispName: 'Resizable', type: 'bool', defVal: true},
-        {name: 'resizeWidth', dispName: 'Resize Width', type: 'bool', defVal: false},
-        {name: 'resizeHeight', dispName: 'Resize Height', type: 'bool', defVal: false},
-        {name: 'resizeCentered', dispName: 'Resize Centered', type: 'bool', defVal: false},
+        {name: 'resizeWidth', dispName: 'Resize width', type: 'bool', defVal: false},
+        {name: 'resizeHeight', dispName: 'Resize height', type: 'bool', defVal: false},
+        {name: 'resizeCentered', dispName: 'Resize centered', type: 'bool', defVal: false},
         {name: 'rotatable', dispName: 'Rotatable', type: 'bool', defVal: true},
         {name: 'cloneable', dispName: 'Cloneable', type: 'bool', defVal: true},
         {name: 'deletable', dispName: 'Deletable', type: 'bool', defVal: true},
-        {name: 'treeFolding', dispName: 'Tree Folding', type: 'bool', defVal: false},
-        {name: 'treeMoving', dispName: 'Tree Moving', type: 'bool', defVal: false},
-        {name: 'pointerEvents', dispName: 'Pointer Events', type: 'bool', defVal: true, isVisible: function(state, format)
+        {name: 'treeFolding', dispName: 'Tree folding', type: 'bool', defVal: false},
+        {name: 'treeMoving', dispName: 'Tree moving', type: 'bool', defVal: false},
+        {name: 'pointerEvents', dispName: 'Pointer events', type: 'bool', defVal: true, isVisible: function(state, format)
         {
         	var fillColor = mxUtils.getValue(state.style, mxConstants.STYLE_FILLCOLOR, null);
         	
@@ -1461,11 +3011,11 @@
 				mxUtils.getValue(state.style, mxConstants.STYLE_OPACITY, 100) == 0 ||
 				state.style['pointerEvents'] != null);
         }},
-        {name: 'moveCells', dispName: 'Move Cells on Fold', type: 'bool', defVal: false, isVisible: function(state, format)
+        {name: 'moveCells', dispName: 'Move cells on fold', type: 'bool', defVal: false, isVisible: function(state, format)
         {
         	return state.vertices.length > 0 && format.editorUi.editor.graph.isContainer(state.vertices[0]);
         }},
-		{name: 'expandToFront', dispName: 'Expand to Front', type: 'bool', defVal: false, isVisible: function(state, format)
+		{name: 'expandToFront', dispName: 'Expand to front', type: 'bool', defVal: false, isVisible: function(state, format)
         {
         	return state.vertices.length > 0 && format.editorUi.editor.graph.isContainer(state.vertices[0]);
         }},
@@ -2888,6 +4438,25 @@
 				shapePaintGlassEffect.apply(this, arguments);
 			}
 		};
+
+		// Same for the glass of swimlanes on corners that cross the title or are
+		// larger than its arc (swimlaneCorners=1), which restores the previous
+		// state as the plain pass of mxShape.paint also paints the glass
+		var swimlanePaintSplitGlassEffect = mxSwimlane.prototype.paintSplitGlassEffect;
+		mxSwimlane.prototype.paintSplitGlassEffect = function(c, x, y, w, h, arc)
+		{
+			if (c.handJiggle != null && c.handJiggle.constructor == RoughCanvas)
+			{
+				var passThrough = c.handJiggle.passThrough;
+				c.handJiggle.passThrough = true;
+				swimlanePaintSplitGlassEffect.apply(this, arguments);
+				c.handJiggle.passThrough = passThrough;
+			}
+			else
+			{
+				swimlanePaintSplitGlassEffect.apply(this, arguments);
+			}
+		};
 	})();
 
 	/**
@@ -3554,7 +5123,7 @@
 				if (typeof config.resources === 'object' &&
 					!Array.isArray(config.resources))
 				{
-					Editor.customResources = config.resources;
+					Editor.customResources = Editor.getRenamedResources(config.resources);
 					Editor.applyCustomResources();
 				}
 				else
@@ -3739,6 +5308,20 @@
 				Editor.enableTidy = config.enableTidy === true;
 			}
 
+			// The keys of the switches of features (Editor.featureDefaults),
+			// which the URL parameters of the features win over at the time
+			// of the check (Editor.isFeatureEnabled)
+			for (var name in Editor.featureDefaults)
+			{
+				var row = Editor.featureDefaults[name];
+
+				if (Object.prototype.hasOwnProperty.call(Editor.featureDefaults, name) &&
+					row.config != null && config[row.config] != null)
+				{
+					Editor.setFeatureConfig(row.config, config[row.config]);
+				}
+			}
+
 			if (config.experimentalHtmlInCanvasExport != null &&
 				urlParams['htmlInCanvas'] != '1' && urlParams['htmlInCanvas'] != '0')
 			{
@@ -3798,6 +5381,11 @@
 				Editor.showNoteIcons = config.showNoteIcons;
 			}
 
+			if (config.showCommentIcons != null)
+			{
+				Editor.showCommentIcons = config.showCommentIcons;
+			}
+
 			if (config.tooltipFontSize != null)
 			{
 				var val = parseInt(config.tooltipFontSize);
@@ -3810,6 +5398,42 @@
 				{
 					EditorUi.debug('Configuration Error: Int > 0 expected for tooltipFontSize');
 				}
+			}
+
+			if (config.rulerFontSize != null)
+			{
+				// Number instead of parseFloat, which accepts 12garbage, and
+				// finite, as JSON parses 1e309 as Infinity
+				var val = (typeof config.rulerFontSize === 'number' ||
+					typeof config.rulerFontSize === 'string') ?
+					Number(config.rulerFontSize) : NaN;
+
+				if (isFinite(val) && val > 0)
+				{
+					if (val > Editor.rulerMaxFontSize)
+					{
+						EditorUi.debug('Configuration Error: rulerFontSize reduced to ' +
+							Editor.rulerMaxFontSize);
+					}
+
+					Editor.rulerFontSize = Math.min(val, Editor.rulerMaxFontSize);
+				}
+				else
+				{
+					EditorUi.debug('Configuration Error: Number > 0 expected for rulerFontSize');
+				}
+			}
+
+			// Fill styles of the canvas of the ruler, which draws an invalid
+			// color in the default color (see mxRuler)
+			if (typeof config.rulerFontColor === 'string')
+			{
+				Editor.rulerFontColor = config.rulerFontColor;
+			}
+
+			if (typeof config.rulerDarkFontColor === 'string')
+			{
+				Editor.rulerDarkFontColor = config.rulerDarkFontColor;
 			}
 
 			if (config.tooltipMaxWidth != null)
@@ -3836,6 +5460,11 @@
 				Editor.showConnectHandle = config.showConnectHandle;
 			}
 
+			// Two switches as in release 32.7.5, each applied on its own, so that
+			// a later configuration, such as the stored one of the Configuration
+			// dialog after DRAWIO_CONFIG, wins key by key (the driver, 22
+			// November 2026; replaces the resolution of the alias of the Codex
+			// review of #1490)
 			if (config.enableInlineToolbar != null)
 			{
 				Editor.enableInlineToolbar = config.enableInlineToolbar;
@@ -4001,7 +5630,7 @@
 			{
 				Sidebar.prototype.expandLibraries = config.expandLibraries;
 			}
-			
+
 			if (config.appendCustomLibraries != null)
 			{
 				Sidebar.prototype.appendCustomLibraries = config.appendCustomLibraries;
@@ -4193,6 +5822,19 @@
 				}
 			}
 
+			// The look of the grid of Fusion (dots or lines, see getGridType)
+			if (config.gridType != null)
+			{
+				if (config.gridType === 'dots' || config.gridType === 'lines')
+				{
+					Editor.gridType = config.gridType;
+				}
+				else
+				{
+					EditorUi.debug('Configuration Error: dots or lines expected for gridType');
+				}
+			}
+
 			if (config.pageFormat != null)
 			{
 				var w = parseInt(config.pageFormat.width);
@@ -4266,6 +5908,24 @@
 				else
 				{
 					EditorUi.debug('Configuration Error: Int > 0 expected for sidebarTitleSize');
+				}
+			}
+
+			// The maximum number of entries of the library In This Diagram
+			// (UsedShapes.js, the kinds used most), 0 for no limit
+			if (config.usedShapesMax != null)
+			{
+				var val = (typeof config.usedShapesMax === 'number' ||
+					typeof config.usedShapesMax === 'string') ?
+					parseInt(config.usedShapesMax) : NaN;
+
+				if (!isNaN(val) && val >= 0)
+				{
+					EditorUi.usedShapesMax = val;
+				}
+				else
+				{
+					EditorUi.debug('Configuration Error: Int >= 0 expected for usedShapesMax');
 				}
 			}
 			
@@ -4474,6 +6134,11 @@
 				Editor.aiActions = config.aiActions;
 			}
 
+			if (config.enableAiClipboard != null)
+			{
+				Editor.enableAiClipboard = config.enableAiClipboard === true;
+			}
+
 			if (config.aiGlobals != null)
 			{
 				Editor.aiGlobals = config.aiGlobals;
@@ -4492,29 +6157,125 @@
 	};
 
 	/**
-	 * Applies Editor.customResources to mxResources, see Editor.configure.
-	 * Values with one entry per language are resolved using the lowercase
-	 * current language, the part before the dash (eg. de for de-ch) or
-	 * main, in this order.
+	 * Returns the text that a configuration gives for retired, a resource key
+	 * that was removed from the resource files as a copy of another key that
+	 * differed only in case (resources of Editor.configure, applied by
+	 * Editor.applyCustomResources), else fallback. The places of a removed
+	 * key show the kept key as it is written, and the text of a configuration
+	 * of before for the removed key, so that existing configurations keep
+	 * working.
 	 */
-	Editor.applyCustomResources = function()
+	Editor.getRetiredResource = function(retired, params, fallback)
 	{
-		if (Editor.customResources != null)
+		return (mxResources.resources[retired] != null) ?
+			mxResources.get(retired, params) : fallback;
+	};
+
+	/**
+	 * Returns the text of key with params, a resource of its own for a label
+	 * that code joined of the resources in parts before (written in sentence
+	 * case, which a join cannot be), or fallback, the join of before, where
+	 * the resources of a configuration (Editor.configure) give a text for one
+	 * of parts in the current language and none for key, so that existing
+	 * configurations keep their texts there. Resources passed in params are
+	 * shown either way.
+	 */
+	Editor.getComposedResource = function(key, params, parts, fallback)
+	{
+		if (!Editor.isCustomResource(key))
+		{
+			for (var i = 0; i < parts.length; i++)
+			{
+				if (Editor.isCustomResource(parts[i]))
+				{
+					return fallback;
+				}
+			}
+		}
+
+		return mxResources.get(key, params, fallback);
+	};
+
+	/**
+	 * Returns true if Editor.customResources give a text for key in the
+	 * current language that Editor.applyCustomResources applies.
+	 */
+	Editor.isCustomResource = function(key)
+	{
+		var value = (Editor.customResources != null) ?
+			Editor.resolveCustomResource(Editor.customResources[key]) : null;
+
+		return typeof value === 'string' && value.indexOf('<') < 0;
+	};
+
+	/**
+	 * Returns the given value of Editor.customResources for the current
+	 * language: the value itself, or of a value with one entry per language
+	 * the entry of the lowercase current language, of the part before the
+	 * dash (eg. de for de-ch) or main, in this order.
+	 */
+	Editor.resolveCustomResource = function(value)
+	{
+		if (value != null && typeof value === 'object')
 		{
 			var lan = (mxClient.language != null) ?
 				mxClient.language.toLowerCase() : null;
 			var dash = (lan != null) ? lan.indexOf('-') : -1;
 
+			value = ((lan != null) ? value[lan] : null) ||
+				((dash > 0) ? value[lan.substring(0, dash)] : null) ||
+				value['main'];
+		}
+
+		return value;
+	};
+
+	/**
+	 * The resource keys that one name per command renamed (17 December 2026,
+	 * docs/fusion-glossary.md) and the keys that show their names now, so that
+	 * the texts of existing configurations for the old keys are kept. Not here
+	 * are extras (now settings) and selectVertices (now selectShapes), as their
+	 * new keys are also shown where the old ones never were (the Settings
+	 * dialog, the tooltip of a data source): the title of their menu or action
+	 * reads the text of the old key (Menus.getMenuTitle, Actions.js).
+	 */
+	Editor.renamedResources = {revisionHistory: 'versionHistory', presentToEveryone: 'followMe',
+		selectEdges: 'selectConnectors'};
+
+	/**
+	 * Returns a copy of the given resources of a configuration where the new
+	 * keys of Editor.renamedResources have the texts of the old ones. A new key
+	 * with a text of its own wins over the old one.
+	 */
+	Editor.getRenamedResources = function(resources)
+	{
+		var result = Object.assign({}, resources);
+
+		for (var key in Editor.renamedResources)
+		{
+			var name = Editor.renamedResources[key];
+
+			if (result[key] != null && result[name] == null)
+			{
+				result[name] = result[key];
+			}
+		}
+
+		return result;
+	};
+
+	/**
+	 * Applies Editor.customResources to mxResources, see Editor.configure.
+	 * Values with one entry per language are resolved by
+	 * Editor.resolveCustomResource.
+	 */
+	Editor.applyCustomResources = function()
+	{
+		if (Editor.customResources != null)
+		{
 			for (var key in Editor.customResources)
 			{
-				var value = Editor.customResources[key];
-
-				if (value != null && typeof value === 'object')
-				{
-					value = ((lan != null) ? value[lan] : null) ||
-						((dash > 0) ? value[lan.substring(0, dash)] : null) ||
-						value['main'];
-				}
+				var value = Editor.resolveCustomResource(Editor.customResources[key]);
 
 				// Configured values are plain text since some resources
 				// are written as HTML, eg. menu items and alert links
@@ -4965,12 +6726,34 @@
 	};
 			
 	/**
-	 * Strips leading and trailing quotes and spaces
+	 * Strips leading and trailing quotes and spaces. The ends are found with
+	 * loops: [\s"']+$ read a run of spaces inside the string again from each
+	 * of its positions, which is quadratic in the run (a font URL with 40,000
+	 * spaces from a cell style took 1.3 s in the SVG export with Embed Fonts
+	 * and as long in the size estimate of its dialog).
 	 */
     Editor.trimCssUrl = function(str)
     {
-    	return str.replace(new RegExp("^[\\s\"']+", "g"), "").replace(new RegExp("[\\s\"']+$", "g"), "");
-    }
+		var start = 0;
+		var end = str.length;
+
+		while (start < end && Editor.cssUrlTrimChar.test(str.charAt(start)))
+		{
+			start++;
+		}
+
+		while (end > start && Editor.cssUrlTrimChar.test(str.charAt(end - 1)))
+		{
+			end--;
+		}
+
+		return str.substring(start, end);
+    };
+
+	/**
+	 * The characters that trimCssUrl strips: white space and quotes.
+	 */
+	Editor.cssUrlTrimChar = /[\s"']/;
     
     /**
      * Prefix for URLs that reference Google fonts.
@@ -5789,7 +7572,7 @@
 
 				// Clears MathJax state attached by previous typeset
 				DrawioMathJax.typesetClear([measureDiv]);
-				measureDiv.innerHTML = Graph.sanitizeHtml(text);
+				measureDiv.innerHTML = Graph.scopeHtmlStyles(Graph.sanitizeHtml(text));
 
 				try
 				{
@@ -5801,6 +7584,23 @@
 				{
 					// Falls back to text measurement if typesetting fails
 					return origGetSizeForString.apply(this, arguments);
+				}
+				finally
+				{
+					// Removes the label after measuring, as the element stays in
+					// the page, where an element of the label with a fixed
+					// position and visibility:visible would cover the page (see
+					// mxUtils.getSizeForString)
+					try
+					{
+						DrawioMathJax.typesetClear([measureDiv]);
+					}
+					catch (e)
+					{
+						// ignore
+					}
+
+					measureDiv.innerHTML = '';
 				}
 			};
 
@@ -6144,8 +7944,9 @@
 			this.corsRegExp = new RegExp(decodeURIComponent(urlParams['cors']));
 		}
 		
-		// No access-control-allow-origin for some Iconfinder images, add this when fixed:
-		// /^https?:\/\/[^\/]*\.iconfinder.com\//.test(url) ||
+		// Iconfinder images have CORS headers (only its 404s lack them), but the
+		// CSP does not allow Iconfinder: its image URLs are loaded from the icon
+		// cache (Editor.getIconfinderCacheUrl) or through the proxy
 		return (this.corsRegExp != null && this.corsRegExp.test(url)) ||
 			url.substring(0, 34) === 'https://raw.githubusercontent.com/' ||
 			url.substring(0, 27) === 'https://icons.diagrams.net/' ||
@@ -6197,6 +7998,124 @@
 	};
 
 	/**
+	 * Returns true if the given URL, resolved against the page, is an http or
+	 * https URL.
+	 */
+	Editor.isHttpUrl = function(url)
+	{
+		try
+		{
+			var protocol = new URL(url, window.location.href).protocol;
+
+			return protocol == 'http:' || protocol == 'https:';
+		}
+		catch (e)
+		{
+			return false;
+		}
+	};
+
+	/**
+	 * Returns the text of the given answer (an ArrayBuffer) as XMLHttpRequest
+	 * decodes its responseText: by its byte order mark, else the charset of
+	 * the given Content-Type, else for XML types the encoding of the XML
+	 * declaration, else UTF-8. A label that the browser does not know decodes
+	 * as UTF-8.
+	 */
+	Editor.decodeText = function(buffer, contentType)
+	{
+		var bytes = new Uint8Array(buffer);
+		var type = (contentType != null) ? String(contentType) : '';
+		var label = null;
+
+		if (bytes.length >= 3 && bytes[0] == 0xef && bytes[1] == 0xbb && bytes[2] == 0xbf)
+		{
+			label = 'utf-8';
+		}
+		else if (bytes.length >= 2 && bytes[0] == 0xfe && bytes[1] == 0xff)
+		{
+			label = 'utf-16be';
+		}
+		else if (bytes.length >= 2 && bytes[0] == 0xff && bytes[1] == 0xfe)
+		{
+			label = 'utf-16le';
+		}
+		else
+		{
+			var charset = /;\s*charset\s*=\s*"?([^";\s]+)/i.exec(type);
+
+			if (charset != null)
+			{
+				label = charset[1];
+			}
+			else if (/^[^;]*[\/+]xml\s*(;|$)/i.test(type))
+			{
+				var decl = /^<\?xml[^>]*?\sencoding\s*=\s*["']([^"']+)["']/.exec(
+					Graph.arrayBufferToString(bytes.subarray(0, 1024)));
+
+				if (decl != null)
+				{
+					label = decl[1];
+				}
+			}
+		}
+
+		try
+		{
+			return new TextDecoder(label || 'utf-8').decode(bytes);
+		}
+		catch (e)
+		{
+			return new TextDecoder('utf-8').decode(bytes);
+		}
+	};
+
+	/**
+	 * Returns true if the given text is an XML document whose root is an SVG
+	 * element, such as the answer for an SVG image.
+	 */
+	Editor.isSvgText = function(text)
+	{
+		try
+		{
+			var doc = mxUtils.parseXml(text);
+			var root = (doc != null) ? doc.documentElement : null;
+
+			return root != null && root.localName == 'svg' &&
+				doc.getElementsByTagName('parsererror').length == 0;
+		}
+		catch (e)
+		{
+			return false;
+		}
+	};
+
+	/**
+	 * Glyphs that Fusion shares with the other themes, as the content of an
+	 * SVG on a 24 px grid (Editor.createGlyphImage): the libraries (books on a
+	 * shelf) and the chevron of Libraries at the bottom of the shapes
+	 * (Sidebar.createLibrariesButton), in Fusion SimpleUi.icons.library and
+	 * SimpleUi.icons.chevronRight.
+	 */
+	Editor.glyphs = {
+		library: '<path d="M4.5 4.5h4v15h-4zM10.5 4.5h4v15h-4zM16 6l3.4-.9 3 13.8-3.4.9z"/>',
+		chevronRight: '<path d="M9.5 6l6 6-6 6"/>'
+	};
+
+	/**
+	 * Returns the given glyph (the content of an SVG on a 24 px grid, eg. of
+	 * Editor.glyphs) as a data URI, drawn as Fusion draws its icons (an
+	 * outline with a stroke of 1.8 px and round caps, SimpleUi.createSvgIcon),
+	 * to be used as a mask in the color of the text.
+	 */
+	Editor.createGlyphImage = function(content)
+	{
+		return Editor.createSvgDataUri('<svg xmlns="http://www.w3.org/2000/svg" ' +
+			'viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8" ' +
+			'stroke-linecap="round" stroke-linejoin="round">' + content + '</svg>');
+	};
+
+	/**
 	 * 
 	 */
 	Editor.prototype.convertImageToDataUri = function(url, callback, error, convertScale, forceConvert)
@@ -6226,25 +8145,27 @@
 	
 			if (/(\.svg)$/i.test(url) && !forceConvert)
 			{
-				mxUtils.get(url, mxUtils.bind(this, function(req)
+				var svgLoaded = mxUtils.bind(this, function(text)
 				{
 			    	window.clearTimeout(timeoutThread);
 
 					if (acceptResponse)
 					{
-						if (req.getStatus() < 200 || req.getStatus() > 299)
+						// An answer that is not an SVG, such as the page to sign in
+						// of a proxy that wants its cookie, takes the raster
+						// fallback, which sends the cookie but only reads an image
+						if (Editor.isSvgText(text))
 						{
-							svgError();
+							callback(Editor.createSvgDataUri(text));
 						}
 						else
 						{
-							callback(Editor.createSvgDataUri(req.getText()));
+							svgError();
 						}
-
-						
 					}
-				}),
-				mxUtils.bind(this, function()
+				});
+
+				var svgFailed = mxUtils.bind(this, function()
 				{
 			    	window.clearTimeout(timeoutThread);
 
@@ -6252,7 +8173,30 @@
 					{
 						svgError();
 					}
-				}));
+				});
+
+				// The text goes into the export, so an http(s) URL is loaded
+				// without the cookies of this host (see loadUrlWithoutCookies).
+				// Other schemes keep the XHR, which the desktop app limits to
+				// the files of the app (not its loadUrl, which reads any file).
+				if (Editor.isHttpUrl(url))
+				{
+					this.loadUrlWithoutCookies(url, svgLoaded, svgFailed);
+				}
+				else
+				{
+					mxUtils.get(url, function(req)
+					{
+						if (req.getStatus() >= 200 && req.getStatus() <= 299)
+						{
+							svgLoaded(req.getText());
+						}
+						else
+						{
+							svgFailed();
+						}
+					}, svgFailed);
+				}
 			}
 			else
 			{
@@ -6416,6 +8360,31 @@
 		// with cssVars, into local symbols with the theming per use tag
 		var symbolCache = new Object();
 
+		// Returns the given SVG data URI with the scheme of the light or dark
+		// export or page of the given use tag written into it, as a symbol
+		// keeps the color-scheme of the image root (see
+		// writeSvgImageColorSchemes), once per image and scheme
+		// [jgraph/drawio#5869]
+		var schemeImages = {light: Object.create(null), dark: Object.create(null)};
+		var useSchemes = new Map();
+
+		var getSchemeImage = function(uri, use)
+		{
+			var scheme = (uri != null) ? Graph.getSvgNodeColorScheme(use, useSchemes) : null;
+
+			if (scheme != null)
+			{
+				if (schemeImages[scheme][uri] == null)
+				{
+					schemeImages[scheme][uri] = Graph.getSvgDataUriColorScheme(uri, scheme);
+				}
+
+				uri = schemeImages[scheme][uri];
+			}
+
+			return uri;
+		};
+
 		// Adds definitions to the defs of the root, which are not in a page
 		// that is hidden in an SVG of all pages (see Graph.createSvgWithViews)
 		var getDefs = function()
@@ -6468,8 +8437,8 @@
 
 								var inlineSymbol = function(uri)
 								{
-									var id = Graph.createSvgImageSymbol(
-										getDefs(), symbolCache, uri, true);
+									var id = Graph.createSvgImageSymbol(getDefs(),
+										symbolCache, getSchemeImage(uri, use), true);
 
 									if (id != null)
 									{
@@ -6868,11 +8837,33 @@
 			}));
 		});
 
+		// Embedded SVG files show the scheme of the export or the page that
+		// they are in (see getSvg and createSvgWithViews), which is written
+		// into them before images that are shared by pages move to the defs
+		// of the root (see dedupImageDefs) [jgraph/drawio#5869]
+		var writeColorSchemes = function()
+		{
+			pending.push(function()
+			{
+				try
+				{
+					Graph.writeSvgImageColorSchemes(svgRoot, null);
+				}
+				catch (e)
+				{
+					// Keeps the images as they are
+				}
+
+				next();
+			});
+		};
+
 		// Converts all known image tags in output
 		// LATER: Add support for images in CSS
 		convertImages('image', 'xlink:href');
 		convertImages('img', 'src');
 		convertUses();
+		writeColorSchemes();
 		dedupImageDefs();
 		next();
 	};
@@ -6999,6 +8990,117 @@
 	};
 
 	/**
+	 * Loads the given URL as loadUrl does, but never with the cookies of this
+	 * host (GHSA-4q7r-4c32-hxqp). For data whose answer goes into the diagram
+	 * or into an export (images and fonts of an export, the url of a
+	 * descriptor): a page that embeds the editor reads both, and embed mode
+	 * takes any embedder on hosts that are not hosts of the app (self-hosted
+	 * installs, see EditorUi.sameOriginEmbedHosts), so the answer must not
+	 * depend on a sign-in to this host, such as the token renewal of the
+	 * storages. loadUrl sends no cookies to other origins either, so only the
+	 * answers of this host change. The HTTP cache is not used: it would give
+	 * an answer that a request with the cookies stored, such as an image of
+	 * the diagram on the screen. Other schemes than http and https (file:,
+	 * data:, blob:, the local files of the desktop app) have no cookies and
+	 * use loadUrl. success gets the text (see Editor.decodeText), or a data
+	 * URI with dataUriPrefix (default PNG) for binary data (forceBinary, or a
+	 * PNG, JPEG, GIF or PDF URL as in loadUrl).
+	 */
+	Editor.prototype.loadUrlWithoutCookies = function(url, success, error, forceBinary, dataUriPrefix)
+	{
+		if (!Editor.isHttpUrl(url))
+		{
+			this.loadUrl(url, success, error, forceBinary, null, dataUriPrefix);
+		}
+		else
+		{
+			var binary = forceBinary || /(\.png)($|\?)/i.test(url) ||
+				/(\.jpe?g)($|\?)/i.test(url) || /(\.gif)($|\?)/i.test(url) ||
+				/(\.pdf)($|\?)/i.test(url);
+			var controller = new AbortController();
+			var done = false;
+			var thread = null;
+
+			var fail = function(err)
+			{
+				if (!done)
+				{
+					done = true;
+					window.clearTimeout(thread);
+					controller.abort();
+
+					if (error != null)
+					{
+						error(err);
+					}
+				}
+			};
+
+			thread = window.setTimeout(mxUtils.bind(this, function()
+			{
+				fail({code: 'timeout', retry: mxUtils.bind(this, function()
+				{
+					this.loadUrlWithoutCookies(url, success, error, forceBinary, dataUriPrefix);
+				})});
+			}), this.timeout);
+
+			try
+			{
+				fetch(url, {credentials: 'omit', cache: 'no-store',
+					signal: controller.signal}).then(function(res)
+				{
+					if (!res.ok)
+					{
+						throw (res.status == 404) ? {message: mxResources.get('fileNotFound'), code: 404} :
+							{message: mxResources.get('error') + ' ' + res.status, code: res.status};
+					}
+
+					// Text in the charset of the answer, as loadUrl (res.text()
+					// would always decode UTF-8)
+					var type = res.headers.get('Content-Type');
+
+					return (binary) ? res.arrayBuffer() : res.arrayBuffer().then(function(buffer)
+					{
+						return Editor.decodeText(buffer, type);
+					});
+				}).then(function(data)
+				{
+					if (!done)
+					{
+						done = true;
+						window.clearTimeout(thread);
+
+						if (binary)
+						{
+							data = ((dataUriPrefix != null) ? dataUriPrefix : 'data:image/png;base64,') +
+								btoa(Graph.arrayBufferToString(data));
+						}
+
+						// Outside the promise, so that an error in success reaches
+						// window.onerror as with loadUrl, not the error handler
+						if (success != null)
+						{
+							window.setTimeout(function()
+							{
+								success(data);
+							}, 0);
+						}
+					}
+				}, function(e)
+				{
+					// Fetch fails with a TypeError if the host cannot be reached
+					// or the answer of another origin has no CORS headers
+					fail((e != null && e.code != null) ? e : {message: mxResources.get('accessDenied')});
+				});
+			}
+			catch (e)
+			{
+				fail(e);
+			}
+		}
+	};
+
+	/**
 	 * Adds the listener for automatically saving the diagram for local changes.
 	 */
 	Editor.prototype.getErrorMessage = function(req)
@@ -7089,11 +9191,66 @@
 	};
 	
 	/**
+	 * Returns true if the given font URL can only be loaded through the
+	 * proxy (see mapFontUrl).
+	 */
+	Editor.prototype.isProxyFontUrl = function(url)
+	{
+		return (/^https?:\/\//.test(url)) && !this.isCorsEnabledForUrl(url);
+	};
+
+	/**
+	 * Returns true if the given URL points to the proxy (PROXY_URL) in any
+	 * spelling: resolved against the page (relative URLs, dot segments,
+	 * capitals in the scheme or host), its path compared without doubled
+	 * or trailing slashes, escapes and case. Comparing more paths than the
+	 * server takes is safe, as callers only skip a load. A data URI is
+	 * never the proxy and is not parsed (images and fonts of megabytes).
+	 */
+	Editor.prototype.isProxyUrl = function(url)
+	{
+		if (typeof url === 'string' && typeof PROXY_URL === 'string' &&
+			url.substring(0, 5).toLowerCase() != 'data:')
+		{
+			try
+			{
+				var base = document.baseURI || window.location.href;
+				var proxy = new URL(PROXY_URL, base);
+				var target = new URL(url, base);
+
+				var path = function(value)
+				{
+					try
+					{
+						value = decodeURIComponent(value);
+					}
+					catch (e)
+					{
+						// keeps an escape that does not decode
+					}
+
+					return value.replace(/\/{2,}/g, '/').replace(/\/+$/, '').toLowerCase();
+				};
+
+				return target.origin == proxy.origin &&
+					path(target.pathname) == path(proxy.pathname);
+			}
+			catch (e)
+			{
+				// Without URL (or a URL it cannot read) the prefix
+				return url.substring(0, PROXY_URL.length) == PROXY_URL;
+			}
+		}
+
+		return false;
+	};
+
+	/**
 	 * Returns the URL and mime type to be used for the given font.
 	 */
 	Editor.prototype.mapFontUrl = function(mime, url, fn)
 	{
-		if ((/^https?:\/\//.test(url)) && !this.isCorsEnabledForUrl(url))
+		if (this.isProxyFontUrl(url))
 		{
 			url = PROXY_URL + '?url=' + encodeURIComponent(url);
 		}
@@ -7104,11 +9261,20 @@
 	/**
 	 * For the fonts in CSS to be applied when rendering images on canvas, the actual
 	 * font data must be made available via a data URI encoding of the file.
+	 * If noProxy is a function then a font that is not in the cache and that
+	 * only the proxy could load (see isProxyFontUrl) or whose URL points to
+	 * the proxy already (see isProxyUrl) is not loaded: the CSS keeps its
+	 * URL, nothing is cached for it and noProxy is called with the URL (the
+	 * size estimate of the export dialog, see EditorUi.exportSvg). then is
+	 * called once, after every font of the CSS was seen, also where a load
+	 * ends before it returns (an error of loadUrl). A URL that
+	 * Graph.isValidFontUrl refuses is never loaded: the CSS keeps it.
 	 */
-    Editor.prototype.embedCssFonts = function(fontCss, then)
+    Editor.prototype.embedCssFonts = function(fontCss, then, noProxy)
     {
         var parts = fontCss.split('url(');
         var waiting = 0;
+        var looping = true;
 		
         if (this.cachedFonts == null) 
         {
@@ -7118,7 +9284,7 @@
 
         var finish = mxUtils.bind(this, function()
         {
-            if (waiting == 0)
+            if (waiting == 0 && !looping)
             {
                 // Constructs string
                 var result = [parts[0]];
@@ -7126,9 +9292,21 @@
                 for (var j = 1; j < parts.length; j++)
                 {
                     var idx = parts[j].indexOf(')');
-                    result.push('url("');
-                    result.push(this.cachedFonts[Editor.trimCssUrl(parts[j].substring(0, idx))]);
-                    result.push('"' + parts[j].substring(idx));
+                    var key = Editor.trimCssUrl(parts[j].substring(0, idx));
+                    var uri = this.cachedFonts[key];
+
+                    // A font that was not loaded (an error, noProxy or a URL
+                    // that isValidFontUrl refuses) keeps its CSS as it was:
+                    // url("<key>") would end a string that the url( is in,
+                    // eg. a font name, and the rest of the key would be CSS
+                    if (typeof uri === 'string' && uri != key && idx >= 0)
+                    {
+                    	result.push('url("' + uri + '"' + parts[j].substring(idx));
+                    }
+                    else
+                    {
+                    	result.push('url(' + parts[j]);
+                    }
                 }
 				
                 then(result.join(''));
@@ -7154,7 +9332,23 @@
                 {
                 	var cached = this.cachedFonts[url];
 
-                    if (cached == null)
+                	// A URL that Graph.isValidFontUrl refuses is not loaded and
+                	// keeps its CSS as it was: the CSS is split at each url(,
+                	// so a url( in a font name (font-family) or in CSS that was
+                	// not checked is a URL here, and the desktop app would read
+                	// a local path from the disk (GHSA-fjgc-8xgj-rvh4). The URLs
+                	// of the configuration (fontCss) are allowed in this form.
+                	if (!Graph.isValidFontUrl(url))
+                	{
+                		return;
+                	}
+
+                    if (cached == null && typeof noProxy === 'function' &&
+                    	(this.isProxyFontUrl(url) || this.isProxyUrl(url)))
+                    {
+                    	noProxy(url);
+                    }
+                    else if (cached == null)
                     {
                         // Marks font as being fetched, concurrent calls wait
                         // for the result via the callbacks in the waiters list
@@ -7204,15 +9398,16 @@
 
 						this.mapFontUrl(mime, url, mxUtils.bind(this, function(realMime, realUrl)
 						{
-							// LATER: Remove cache-control header
-							this.loadUrl(realUrl, function(uri)
+							// The font goes into the export, so it is loaded without
+							// the cookies of this host (see loadUrlWithoutCookies)
+							this.loadUrlWithoutCookies(realUrl, function(uri)
 							{
 								fontDone(uri);
 							}, function(err)
 							{
 								// LATER: handle error, keeps external font URL
 								fontDone(url);
-							}, true, null, 'data:' + realMime + ';charset=utf-8;base64,');
+							}, true, 'data:' + realMime + ';charset=utf-8;base64,');
 						}));
                     }
                     else if (typeof cached != 'string')
@@ -7229,7 +9424,8 @@
                 }))(Editor.trimCssUrl(parts[i].substring(0, idx)), format);
             }
             
-            //In case all fonts are cached
+            // In case all fonts are cached or ended before their load returned
+            looping = false;
             finish();
         }
         else
@@ -7283,11 +9479,14 @@
     
     /**
      * Embeds the external fonts in the given font lookup. Default lookup
-     * is Graph.customFontElements.
+     * is Graph.customFontElements. The optional graph has the fonts of the
+     * file (extFonts), default is the graph of the editor. The optional
+     * noProxy is passed to embedCssFonts.
      */
-    Editor.prototype.embedExtFonts = function(callback, lookup)
+    Editor.prototype.embedExtFonts = function(callback, lookup, graph, noProxy)
     {
-    	var extFonts = this.graph.getCustomFonts(lookup);
+		graph = (graph != null) ? graph : this.graph;
+		var extFonts = graph.getCustomFonts(lookup);
 		
 		if (extFonts.length > 0)
 		{
@@ -7303,7 +9502,7 @@
 			{
 				if (waiting == 0)
 	            {
-					this.embedCssFonts(content.join(''), callback);
+					this.embedCssFonts(content.join(''), callback, noProxy);
 	            }
 			});
 			
@@ -8000,6 +10199,38 @@
 	};
 
 	/**
+	 * The most images of the grid that a PNG export draws, with the rows and
+	 * the columns at its edges: at small scales a tile of the grid holds more
+	 * tiles of the pattern, so that the export does not freeze the editor (the
+	 * tile of 40 units is 0.4 px at 1 %, 6.25 million images for 1000 x 1000
+	 * px took 25 s; 65,536 take about a quarter of a second in Chrome).
+	 */
+	Editor.exportGridMaxTiles = 65536;
+
+	/**
+	 * Returns the smallest distance in pixels between the images of the grid
+	 * of a PNG export of w x h pixels at which it draws at most
+	 * exportGridMaxTiles images. Each loop starts at most a tile and half a
+	 * pixel before the edge (the rounded phase of the origin) and draws less
+	 * than (w + 0.5) / d + 2 images at a distance of d, so the rows and the
+	 * columns at the edges count too, which a thin image has as many of as
+	 * tiles inside it (16,384 x 1 px at 0.5 px drew 131,080 images where its
+	 * area allowed 65,536, review of jgraph/drawio-dev#2007). Tolerance: half
+	 * a pixel more on each side (w + 1) for the sums of the loops. 0 if the
+	 * maximum is infinite.
+	 */
+	Editor.getExportGridMinStep = function(w, h)
+	{
+		var max = Math.max(16, Editor.exportGridMaxTiles);
+		var a = w + 1;
+		var b = h + 1;
+
+		// The positive root d of (a / d + 2) * (b / d + 2) = max, in the form
+		// that does not subtract two large numbers in its numerator
+		return a * b / (Math.sqrt((a + b) * (a + b) + (max - 4) * a * b) - (a + b));
+	};
+
+	/**
 	 *
 	 */
 	Editor.prototype.exportToCanvas = function(callback, width, imageCache, background, error, limitHeight,
@@ -8044,8 +10275,26 @@
 				bg = Editor.getDefaultPageBackgroundColor();
 			}
 
+			// Takes the crisp offset of strokes of Size: Page at the scale of the
+			// image, as the SVG is drawn at scale 1 and enlarged, so that strokes
+			// are where the page and its grid have them [jgraph/drawio-desktop#2614].
+			// The crop of the page is on whole units at its corner. The crop of the
+			// diagram and the selection is on whole units of their bounds, which the
+			// offset at scale 1 extends, so those sizes keep it: with the offset at
+			// the scale of the image, they cut the top and left strokes (B1 of the
+			// release check of 32.7.11, jgraph/drawio-dev#1949), and crops on pixels
+			// cut them at other zooms or did not match the size of the export
+			// dialogs (reviews of jgraph/drawio-dev#1961). With a width, the scale
+			// is not known before the SVG exists and the offset is taken at scale 1;
+			// a scale lowered by getMaxCanvasScale keeps it below half a pixel.
+			var imgExport = graph.createSvgImageExport();
+			imgExport.rasterScale = (width == null && scale != null &&
+				exportType == 'page') ? scale : 1;
+			// The image shows every dot of the flow cycle (see Graph.getSvg)
+			imgExport.staticFlowAnimation = true;
+
 			this.convertImages(graph.getSvg(null, null, border, noCrop, null, ignoreSelection,
-				null, null, null, addShadow, null, theme, exportType, cells),
+				null, imgExport, null, addShadow, null, theme, exportType, cells),
 				mxUtils.bind(this, function(svgRoot)
 			{
 				try
@@ -8148,34 +10397,61 @@
 						    {
 							    var view = graph.view;
 							    var curViewScale = view.scale;
+								// The grid of before at scale 1 in the color of the grid as it
+								// is, scaled with the image, in every theme and also where the
+								// editor draws the adaptive grid or the colors of its theme, so
+								// that the export does not depend on the theme of the editor
+								// [jgraph/drawio-desktop#2617]
 							    view.scale = 1; //Reset the scale temporary to generate unscaled grid image which is then scaled
-								var gridImage = btoa(unescape(encodeURIComponent(view.createSvgGrid(view.gridColor))));
 								// Steps by the size of the tile, which is the grid size if
-								// it is at least minGridSize (the loop ends as it is positive)
-								var phase = view.getGridLineDistance() * view.gridSteps * scale;
+								// it is at least minGridSize (the loop ends as it is positive),
+								// with repeat tiles of the pattern in each direction so that
+								// the loop draws at most exportGridMaxTiles images
+								var tile = view.getGridLineDistance(null, true) * view.gridSteps;
+								var repeat = Math.max(1, Math.ceil(Editor.getExportGridMinStep(w, h) /
+									(tile * scale)));
+								tile *= repeat;
+								// In the colors of the theme of the export, as the background,
+								// not of the system or the editor (the tile is an image of its
+								// own, see createSvgGrid)
+								var gridImage = btoa(unescape(encodeURIComponent(view.createSvgGrid(
+									view.gridColor, null, true, repeat, (theme == 'dark' &&
+									graph.getAdaptiveColors() != 'none') ? 'dark' : 'light'))));
+								var phase = tile * scale;
 								view.scale = curViewScale;
 								gridImage = 'data:image/svg+xml;base64,' + gridImage;
 				                
-				                var b = graph.getGraphBounds();
-								var tx = view.translate.x * curViewScale;
-								var ty = view.translate.y * curViewScale;
-								var x0 = tx + (b.x - tx) / curViewScale - border;
-								var y0 = ty + (b.y - ty) / curViewScale - border;
-								
+								// The tiles start at the origin of the diagram in the image,
+								// which getSvg records, as Size: Page, Selection Only and the
+								// strokes move it away from the corner of the bounds of the
+								// graph [jgraph/drawio-desktop#2611]
+								var origin = svgRoot.diagramOrigin;
+
+								// The corner of the bounds of the graph of before for an SVG
+								// without it (eg. of a getSvg that a plugin replaced)
+								if (origin == null)
+								{
+									var b = graph.getGraphBounds();
+									origin = new mxPoint(view.translate.x - b.x / curViewScale + border,
+										view.translate.y - b.y / curViewScale + border);
+								}
+
 								var background = new Image();
-		
+
 								background.onload = function()
 								{
 									try
 									{
-										var x = -Math.round(phase - mxUtils.mod((tx - x0) * scale, phase));
-										var y = -Math.round(phase - mxUtils.mod((ty - y0) * scale, phase));
+										var x = -Math.round(phase - mxUtils.mod(origin.x * scale, phase));
+										var y = -Math.round(phase - mxUtils.mod(origin.y * scale, phase));
 			
 										for (var i = x; i < w; i += phase)
 										{
 											for (var j = y; j < h; j += phase)
 											{
-												ctx.drawImage(background, i / scale, j / scale);	
+												// With the size of the tile, which Firefox would round
+												// (a tile of 40.5 units at 41, gridSize 10.125)
+												ctx.drawImage(background, i / scale, j / scale, tile, tile);
 											}
 										}
 									
@@ -8730,6 +11006,92 @@
 		};
 
 		/**
+		 * The named themes of the Style tab (the feature namedThemes) as the
+		 * Diagram tab of Fusion names them: Default and the Classic colors
+		 * (Editor.fusionClassicThemes, with their adjusted entries and
+		 * textDefault). With the configuration key styles its entries, each
+		 * with its name (Editor.getStyleThemeName) or Theme n, and one
+		 * Default (DiagramStylePanel.getNamedGraphStyles in Format.js).
+		 */
+		var diagramStylePanelGetNamedGraphStyles = DiagramStylePanel.prototype.getNamedGraphStyles;
+
+		DiagramStylePanel.prototype.getNamedGraphStyles = function()
+		{
+			var result = diagramStylePanelGetNamedGraphStyles.apply(this, arguments);
+
+			if (Editor.config != null && Editor.config.styles != null)
+			{
+				for (var i = 0; i < result.length; i++)
+				{
+					var s = Editor.styles[result[i].index];
+					var name = (s != null) ? Editor.getStyleThemeName(s.name) : null;
+
+					if (name != null)
+					{
+						result[i].name = name;
+					}
+				}
+			}
+			else if (Editor.styles != null && Editor.fusionClassicThemes != null)
+			{
+				result = [{name: mxResources.get('default'), index: 0}];
+
+				for (var i = 0; i < Editor.fusionClassicThemes.length; i++)
+				{
+					var t = Editor.fusionClassicThemes[i];
+
+					if (Editor.styles[t.index] != null)
+					{
+						result.push({name: mxResources.get(t.name), index: t.index,
+							entry: t.entry, textDefault: t.textDefault});
+					}
+				}
+			}
+
+			return result;
+		};
+
+		/**
+		 * The grid of the Style tab of Simple applies and shows a theme as
+		 * the named tiles of Simple did (the row namedThemes, on in Simple
+		 * online until 23 November 2026; Codex, PR 1525): a click is one edit
+		 * with the current styles of new cells (Format.CurrentStyleChange),
+		 * so undo and redo also give new cells the theme they had, a click
+		 * that changes nothing is no undo step and one on an empty page is
+		 * an undo step that does not modify the file; Teal and Navy of the
+		 * default themes give free text the default font color, also in the
+		 * preview, as the grid leaves the page white (textDefault of
+		 * Editor.fusionClassicThemes, not with the configuration key styles).
+		 * Classic, Sketch, Minimal and Atlas keep the grid of before
+		 * (DiagramStylePanel.getGraphStyleGridTheme in Format.js).
+		 */
+		DiagramStylePanel.prototype.getGraphStyleGridTheme = function(index, entry)
+		{
+			var theme = null;
+
+			if (Editor.getFeatureTheme() == 'simple')
+			{
+				theme = {index: index, entry: entry};
+
+				if ((Editor.config == null || Editor.config.styles == null) &&
+					Editor.fusionClassicThemes != null)
+				{
+					for (var i = 0; i < Editor.fusionClassicThemes.length; i++)
+					{
+						var t = Editor.fusionClassicThemes[i];
+
+						if (t.index == index && t.textDefault)
+						{
+							theme.textDefault = true;
+						}
+					}
+				}
+			}
+
+			return theme;
+		};
+
+		/**
 		 * Option is not visible in default theme.
 		 */
 	    DiagramFormatPanel.prototype.isMathOptionVisible = function(div)
@@ -8828,13 +11190,13 @@
 		};
 
 		mxCellRenderer.prototype.defaultVertexShape.prototype.customProperties = [
-	        {name: 'arcSize', dispName: 'Arc Size', type: 'float', min:0, defVal: mxConstants.LINE_ARCSIZE},
-	        {name: 'absoluteArcSize', dispName: 'Abs. Arc Size', type: 'bool', defVal: false},
+	        {name: 'arcSize', dispName: 'Arc size', type: 'float', min:0, defVal: mxConstants.LINE_ARCSIZE},
+	        {name: 'absoluteArcSize', dispName: 'Abs. arc size', type: 'bool', defVal: false},
 	        Editor.roundedPerimeterProperty,
-	        {name: 'footerSize', dispName: 'Footer Size', type: 'float', min: 0, defVal: 0},
+	        {name: 'footerSize', dispName: 'Footer size', type: 'float', min: 0, defVal: 0},
 	        // primary shows the color in the style panel (see getCustomColors)
 	        // for cells that actually have a footer
-	        {name: 'footerColor', dispName: 'Footer Color', type: 'color', defVal: null,
+	        {name: 'footerColor', dispName: 'Footer color', type: 'color', defVal: null,
 	        	primary: true, isVisible: function(state, format)
 	        	{
 	        		return mxUtils.getValue(state.style, 'footerSize', 0) > 0;
@@ -8842,10 +11204,10 @@
 	      ];
 
 		mxCellRenderer.defaultShapes['ellipse'].prototype.customProperties = [
-	        {name: 'centerRadius', dispName: 'Center Radius', type: 'float', min: 0, defVal: 0},
+	        {name: 'centerRadius', dispName: 'Center radius', type: 'float', min: 0, defVal: 0},
 	        // primary shows the color in the style panel (see getCustomColors)
 	        // for ellipses that actually have a center circle (UML final states)
-	        {name: 'centerColor', dispName: 'Center Color', type: 'color', defVal: null,
+	        {name: 'centerColor', dispName: 'Center color', type: 'color', defVal: null,
 	        	primary: true, isVisible: function(state, format)
 	        	{
 	        		return mxUtils.getValue(state.style, 'centerRadius', 0) > 0;
@@ -8862,14 +11224,14 @@
 
 		mxCellRenderer.defaultShapes['flexArrow'].prototype.customProperties = [
 	        {name: 'width', dispName: 'Width', type: 'float', min:0, defVal: 10},
-	        {name: 'startWidth', dispName: 'Start Width', type: 'float', min:0, defVal: 20},
-	        {name: 'endWidth', dispName: 'End Width', type: 'float', min:0, defVal: 20}
+	        {name: 'startWidth', dispName: 'Start width', type: 'float', min:0, defVal: 20},
+	        {name: 'endWidth', dispName: 'End width', type: 'float', min:0, defVal: 20}
 		];
 
 		mxCellRenderer.defaultShapes['taperedArrow'].prototype.customProperties = [
-	        {name: 'startWidth', dispName: 'Start Width', type: 'float', min:0,
+	        {name: 'startWidth', dispName: 'Start width', type: 'float', min:0,
 	        	defVal: mxCellRenderer.defaultShapes['taperedArrow'].prototype.defaultStartWidth},
-	        {name: 'endWidth', dispName: 'End Width', type: 'float', min:0,
+	        {name: 'endWidth', dispName: 'End width', type: 'float', min:0,
 	        	defVal: mxCellRenderer.defaultShapes['taperedArrow'].prototype.defaultEndWidth}
 		];
 
@@ -8879,148 +11241,148 @@
 		];
 
 		mxCellRenderer.defaultShapes['rhombus'].prototype.customProperties = [
-	        {name: 'arcSize', dispName: 'Arc Size', type: 'float', min:0, max: 50, defVal: mxConstants.LINE_ARCSIZE},
+	        {name: 'arcSize', dispName: 'Arc size', type: 'float', min:0, max: 50, defVal: mxConstants.LINE_ARCSIZE},
 	        Editor.roundedPerimeterProperty,
 	        {name: 'double', dispName: 'Double', type: 'bool', defVal: false}
 		];
 		
 		mxCellRenderer.defaultShapes['partialRectangle'].prototype.customProperties = [
-	        {name: 'top', dispName: 'Top Line', type: 'bool', defVal: true},
-	        {name: 'bottom', dispName: 'Bottom Line', type: 'bool', defVal: true},
-	        {name: 'left', dispName: 'Left Line', type: 'bool', defVal: true},
-	        {name: 'right', dispName: 'Right Line', type: 'bool', defVal: true}
+	        {name: 'top', dispName: 'Top line', type: 'bool', defVal: true},
+	        {name: 'bottom', dispName: 'Bottom line', type: 'bool', defVal: true},
+	        {name: 'left', dispName: 'Left line', type: 'bool', defVal: true},
+	        {name: 'right', dispName: 'Right line', type: 'bool', defVal: true}
         ];
 		
 		mxCellRenderer.defaultShapes['parallelogram'].prototype.customProperties = [
-	        {name: 'arcSize', dispName: 'Arc Size', type: 'float', min:0, defVal: mxConstants.LINE_ARCSIZE},
+	        {name: 'arcSize', dispName: 'Arc size', type: 'float', min:0, defVal: mxConstants.LINE_ARCSIZE},
 	        Editor.roundedPerimeterProperty,
-			{name: 'size', dispName: 'Slope Angle', type: 'float', min:0, max: 1, defVal: 0.2, isVisible: function(state)
+			{name: 'size', dispName: 'Slope angle', type: 'float', min:0, max: 1, defVal: 0.2, isVisible: function(state)
 			{
 				return mxUtils.getValue(state.style, 'fixedSize', '0') == '0';
 			}},
-	        {name: 'size', dispName: 'Slope Angle', type: 'float', min:0, defVal: 20, isVisible: function(state)
+	        {name: 'size', dispName: 'Slope angle', type: 'float', min:0, defVal: 20, isVisible: function(state)
 			{
 				return mxUtils.getValue(state.style, 'fixedSize', '0') == '1';
 			}}
 		];
 		
 		mxCellRenderer.defaultShapes['hexagon'].prototype.customProperties = [
-	        {name: 'arcSize', dispName: 'Arc Size', type: 'float', min:0, defVal: mxConstants.LINE_ARCSIZE},
+	        {name: 'arcSize', dispName: 'Arc size', type: 'float', min:0, defVal: mxConstants.LINE_ARCSIZE},
 	        Editor.roundedPerimeterProperty,
-			{name: 'size', dispName: 'Slope Angle', type: 'float', min:0, max: 1, defVal: 0.25, isVisible: function(state)
+			{name: 'size', dispName: 'Slope angle', type: 'float', min:0, max: 1, defVal: 0.25, isVisible: function(state)
 			{
 				return mxUtils.getValue(state.style, 'fixedSize', '0') == '0';
 			}},
-	        {name: 'size', dispName: 'Slope Angle', type: 'float', min:0, defVal: 25, isVisible: function(state)
+	        {name: 'size', dispName: 'Slope angle', type: 'float', min:0, defVal: 25, isVisible: function(state)
 			{
 				return mxUtils.getValue(state.style, 'fixedSize', '0') == '1';
 			}}
 		];
 		
 		mxCellRenderer.defaultShapes['triangle'].prototype.customProperties = [
-	        {name: 'arcSize', dispName: 'Arc Size', type: 'float', min:0, defVal: mxConstants.LINE_ARCSIZE},
+	        {name: 'arcSize', dispName: 'Arc size', type: 'float', min:0, defVal: mxConstants.LINE_ARCSIZE},
 	        Editor.roundedPerimeterProperty
 		];
 		
 		mxCellRenderer.defaultShapes['document'].prototype.customProperties = [
 	        {name: 'size', dispName: 'Size', type: 'float', defVal: 0.3, min:0, max:1},
-	        {name: 'arcSize', dispName: 'Arc Size', type: 'float', min:0, defVal: mxConstants.LINE_ARCSIZE},
-	        {name: 'boundedLbl', dispName: 'Bounded Label', type: 'bool', defVal: false}
+	        {name: 'arcSize', dispName: 'Arc size', type: 'float', min:0, defVal: mxConstants.LINE_ARCSIZE},
+	        {name: 'boundedLbl', dispName: 'Bounded label', type: 'bool', defVal: false}
 		];
 		
 		mxCellRenderer.defaultShapes['internalStorage'].prototype.customProperties = [
-	        {name: 'arcSize', dispName: 'Arc Size', type: 'float', min:0, defVal: mxConstants.LINE_ARCSIZE},
+	        {name: 'arcSize', dispName: 'Arc size', type: 'float', min:0, defVal: mxConstants.LINE_ARCSIZE},
 	        Editor.roundedPerimeterProperty,
-	        {name: 'dx', dispName: 'Left Line', type: 'float', min:0, defVal: 20},
-	        {name: 'dy', dispName: 'Top Line', type: 'float', min:0, defVal: 20}
+	        {name: 'dx', dispName: 'Left line', type: 'float', min:0, defVal: 20},
+	        {name: 'dy', dispName: 'Top line', type: 'float', min:0, defVal: 20}
 		];
 		
 		mxCellRenderer.defaultShapes['cube'].prototype.customProperties = [
 	        {name: 'size', dispName: 'Size', type: 'float', min:0, defVal:20 },
-	        {name: 'darkOpacity', dispName: 'Dark Opacity', type: 'float', min:-1, max:1, defVal:0 },
-	        {name: 'darkOpacity2', dispName: 'Dark Opacity 2', type: 'float', min:-1, max:1, defVal:0 },
-	        {name: 'boundedLbl', dispName: 'Bounded Label', type: 'bool', defVal: false}
+	        {name: 'darkOpacity', dispName: 'Dark opacity', type: 'float', min:-1, max:1, defVal:0 },
+	        {name: 'darkOpacity2', dispName: 'Dark opacity 2', type: 'float', min:-1, max:1, defVal:0 },
+	        {name: 'boundedLbl', dispName: 'Bounded label', type: 'bool', defVal: false}
 		];
 
 		mxCellRenderer.defaultShapes['cylinder'].prototype.customProperties = [
-	        {name: 'boundedLbl', dispName: 'Bounded Label', type: 'bool', defVal: false}
+	        {name: 'boundedLbl', dispName: 'Bounded label', type: 'bool', defVal: false}
 		];
 
 		mxCellRenderer.defaultShapes['cylinder3'].prototype.customProperties = [
-	        {name: 'boundedLbl', dispName: 'Bounded Label', type: 'bool', defVal: false}
+	        {name: 'boundedLbl', dispName: 'Bounded label', type: 'bool', defVal: false}
 		];
 
 		mxCellRenderer.defaultShapes['umlState'].prototype.customProperties = [
-	        {name: 'boundedLbl', dispName: 'Bounded Label', type: 'bool', defVal: false}
+	        {name: 'boundedLbl', dispName: 'Bounded label', type: 'bool', defVal: false}
 		];
 		
 		mxCellRenderer.defaultShapes['step'].prototype.customProperties = [
-			{name: 'arcSize', dispName: 'Arc Size', type: 'float', min:0, defVal: mxConstants.LINE_ARCSIZE},
+			{name: 'arcSize', dispName: 'Arc size', type: 'float', min:0, defVal: mxConstants.LINE_ARCSIZE},
 			Editor.roundedPerimeterProperty,
-	        {name: 'size', dispName: 'Notch Size', type: 'float', min:0, defVal:20},
-	        {name: 'fixedSize', dispName: 'Fixed Size', type: 'bool', defVal:true}
+	        {name: 'size', dispName: 'Notch size', type: 'float', min:0, defVal:20},
+	        {name: 'fixedSize', dispName: 'Fixed size', type: 'bool', defVal:true}
 		];
 		
 		mxCellRenderer.defaultShapes['trapezoid'].prototype.customProperties = [
-	        {name: 'arcSize', dispName: 'Arc Size', type: 'float', min:0, defVal: mxConstants.LINE_ARCSIZE},
+	        {name: 'arcSize', dispName: 'Arc size', type: 'float', min:0, defVal: mxConstants.LINE_ARCSIZE},
 	        Editor.roundedPerimeterProperty,
-	        {name: 'size', dispName: 'Slope Angle', type: 'float', min:0, max: 1, defVal: 0.2}
+	        {name: 'size', dispName: 'Slope angle', type: 'float', min:0, max: 1, defVal: 0.2}
 		];
 		
 		mxCellRenderer.defaultShapes['tape'].prototype.customProperties = [
 	        {name: 'size', dispName: 'Size', type: 'float', min:0, max:1, defVal:0.4 },
-	        {name: 'arcSize', dispName: 'Arc Size', type: 'float', min:0, defVal: mxConstants.LINE_ARCSIZE},
-	        {name: 'boundedLbl', dispName: 'Bounded Label', type: 'bool', defVal: false}
+	        {name: 'arcSize', dispName: 'Arc size', type: 'float', min:0, defVal: mxConstants.LINE_ARCSIZE},
+	        {name: 'boundedLbl', dispName: 'Bounded label', type: 'bool', defVal: false}
 		];
 		
 		mxCellRenderer.defaultShapes['note'].prototype.customProperties = [
-	        {name: 'size', dispName: 'Fold Size', type: 'float', min:0, defVal: 30},
-	        {name: 'darkOpacity', dispName: 'Dark Opacity', type: 'float', min:-1, max:1, defVal:0 },
+	        {name: 'size', dispName: 'Fold size', type: 'float', min:0, defVal: 30},
+	        {name: 'darkOpacity', dispName: 'Dark opacity', type: 'float', min:-1, max:1, defVal:0 },
 	    ];
 
 		mxCellRenderer.defaultShapes['note2'].prototype.customProperties = [
-	        {name: 'boundedLbl', dispName: 'Bounded Label', type: 'bool', defVal: false}
+	        {name: 'boundedLbl', dispName: 'Bounded label', type: 'bool', defVal: false}
 		];
 		
 		mxCellRenderer.defaultShapes['card'].prototype.customProperties = [
-	        {name: 'arcSize', dispName: 'Arc Size', type: 'float', min:0, defVal: mxConstants.LINE_ARCSIZE},
-	        {name: 'size', dispName: 'Cutoff Size', type: 'float', min:0, defVal: 30}
+	        {name: 'arcSize', dispName: 'Arc size', type: 'float', min:0, defVal: mxConstants.LINE_ARCSIZE},
+	        {name: 'size', dispName: 'Cutoff size', type: 'float', min:0, defVal: 30}
 	    ];
 		
 		mxCellRenderer.defaultShapes['callout'].prototype.customProperties = [
-	        {name: 'arcSize', dispName: 'Arc Size', type: 'float', min:0, defVal: mxConstants.LINE_ARCSIZE},
-	        {name: 'base', dispName: 'Callout Width', type: 'float', min:0, defVal: 20},
-	        {name: 'size', dispName: 'Callout Length', type: 'float', min:0, defVal: 30},
-	        {name: 'position', dispName: 'Callout Position', type: 'float', min:0, max:1, defVal: 0.5},
-	        {name: 'position2', dispName: 'Callout Tip Position', type: 'float', min:0, max:1, defVal: 0.5}
+	        {name: 'arcSize', dispName: 'Arc size', type: 'float', min:0, defVal: mxConstants.LINE_ARCSIZE},
+	        {name: 'base', dispName: 'Callout width', type: 'float', min:0, defVal: 20},
+	        {name: 'size', dispName: 'Callout length', type: 'float', min:0, defVal: 30},
+	        {name: 'position', dispName: 'Callout position', type: 'float', min:0, max:1, defVal: 0.5},
+	        {name: 'position2', dispName: 'Callout tip position', type: 'float', min:0, max:1, defVal: 0.5}
 	    ];
 
 		mxCellRenderer.defaultShapes['wedgeCallout'].prototype.customProperties = [
-	        {name: 'arcSize', dispName: 'Arc Size', type: 'float', min:0, defVal: mxConstants.LINE_ARCSIZE},
+	        {name: 'arcSize', dispName: 'Arc size', type: 'float', min:0, defVal: mxConstants.LINE_ARCSIZE},
 	        {name: 'tipX', dispName: 'Tip X', type: 'float', min:-100, max:100, defVal: -0.25},
 	        {name: 'tipY', dispName: 'Tip Y', type: 'float', min:-100, max:100, defVal: 1},
-	        {name: 'base', dispName: 'Callout Width', type: 'float', min:0, defVal: 20}
+	        {name: 'base', dispName: 'Callout width', type: 'float', min:0, defVal: 20}
 	    ];
 
 		mxCellRenderer.defaultShapes['folder'].prototype.customProperties = [
-	        {name: 'tabWidth', dispName: 'Tab Width', type: 'float'},
-	        {name: 'tabHeight', dispName: 'Tab Height', type: 'float'},
-	        {name: 'tabPosition', dispName: 'Tap Position', type: 'enum',
+	        {name: 'tabWidth', dispName: 'Tab width', type: 'float'},
+	        {name: 'tabHeight', dispName: 'Tab height', type: 'float'},
+	        {name: 'tabPosition', dispName: 'Tap position', type: 'enum',
 	        	enumList: [{val: 'left', dispName: 'Left'}, {val: 'right', dispName: 'Right'}]
 	        },
-	        {name: 'boundedLbl', dispName: 'Bounded Label', type: 'bool', defVal: false}
+	        {name: 'boundedLbl', dispName: 'Bounded label', type: 'bool', defVal: false}
 	    ];
 		
 		mxCellRenderer.defaultShapes['swimlane'].prototype.customProperties = [
-	        {name: 'arcSize', dispName: 'Arc Size', type: 'float', min:0, defVal: 15},
-	        {name: 'absoluteArcSize', dispName: 'Abs. Arc Size', type: 'bool', defVal: false},
-	        {name: 'startSize', dispName: 'Header Size', type: 'float'},
-	        {name: 'footerSize', dispName: 'Footer Size', type: 'float', min: 0, defVal: 0},
-			{name: 'swimlaneHead', dispName: 'Head Border', type: 'bool', defVal: true},
-			{name: 'swimlaneBody', dispName: 'Body Border', type: 'bool', defVal: true},
+	        {name: 'arcSize', dispName: 'Arc size', type: 'float', min:0, defVal: 15},
+	        {name: 'absoluteArcSize', dispName: 'Abs. arc size', type: 'bool', defVal: false},
+	        {name: 'startSize', dispName: 'Header size', type: 'float'},
+	        {name: 'footerSize', dispName: 'Footer size', type: 'float', min: 0, defVal: 0},
+			{name: 'swimlaneHead', dispName: 'Head border', type: 'bool', defVal: true},
+			{name: 'swimlaneBody', dispName: 'Body border', type: 'bool', defVal: true},
 	        {name: 'horizontal', dispName: 'Horizontal', type: 'bool', defVal: true},
-	        {name: 'separatorColor', dispName: 'Separator Color', type: 'color', defVal: null},
-	        {name: 'fixedHeader', dispName: 'Fixed Header', type: 'bool', defVal: true,
+	        {name: 'separatorColor', dispName: 'Separator color', type: 'color', defVal: null},
+	        {name: 'fixedHeader', dispName: 'Fixed header', type: 'bool', defVal: true,
 				getDefaultValue: function(state, format)
 				{
 					var shape = mxCellRenderer.defaultShapes[mxUtils.getValue(state.style, 'shape', '')];
@@ -9030,11 +11392,11 @@
 	    ];
 
 		mxCellRenderer.defaultShapes['table'].prototype.customProperties = [
-			{name: 'rowLines', dispName: 'Row Lines', type: 'bool', defVal: true},
-			{name: 'columnLines', dispName: 'Column Lines', type: 'bool', defVal: true},
-			{name: 'fixedRows', dispName: 'Fixed Rows', type: 'bool', defVal: false},
-			{name: 'resizeLast', dispName: 'Resize Last Column', type: 'bool', defVal: false},
-			{name: 'resizeLastRow', dispName: 'Resize Last Row', type: 'bool', defVal: false},
+			{name: 'rowLines', dispName: 'Row lines', type: 'bool', defVal: true},
+			{name: 'columnLines', dispName: 'Column lines', type: 'bool', defVal: true},
+			{name: 'fixedRows', dispName: 'Fixed rows', type: 'bool', defVal: false},
+			{name: 'resizeLast', dispName: 'Resize last column', type: 'bool', defVal: false},
+			{name: 'resizeLastRow', dispName: 'Resize last row', type: 'bool', defVal: false},
 			{name: 'tableRender', dispName: 'Borders', type: 'enum', defVal: 'separate',
 				enumList: [{val: 'separate', dispName: 'Separate'}, {val: 'collapsed', dispName: 'Collapsed'}]}].
 			concat(mxCellRenderer.defaultShapes['swimlane'].prototype.customProperties).
@@ -9049,7 +11411,7 @@
 	    ];
 		
 		mxCellRenderer.defaultShapes['ext'].prototype.customProperties = [
-	        {name: 'arcSize', dispName: 'Arc Size', type: 'float', min:0, defVal: 15},
+	        {name: 'arcSize', dispName: 'Arc size', type: 'float', min:0, defVal: 15},
 			{name: 'double', dispName: 'Double', type: 'bool', defVal: false},
 	        {name: 'margin', dispName: 'Indent', type: 'float', min: 0, defVal:0}
 	    ];
@@ -9060,28 +11422,28 @@
 	    ];
 		
 		mxCellRenderer.defaultShapes['image'].prototype.customProperties = [
-			{name: 'imageAspect', dispName: 'Fixed Image Aspect', type: 'bool', defVal:true}
+			{name: 'imageAspect', dispName: 'Fixed image aspect', type: 'bool', defVal:true}
 	    ];
 		
 		mxCellRenderer.defaultShapes['label'].prototype.customProperties = [
-			{name: 'imageAspect', dispName: 'Fixed Image Aspect', type: 'bool', defVal:true},
-			{name: 'imageAlign', dispName: 'Image Align', type: 'enum',
+			{name: 'imageAspect', dispName: 'Fixed image aspect', type: 'bool', defVal:true},
+			{name: 'imageAlign', dispName: 'Image align', type: 'enum',
 				enumList: [{val: 'left', dispName: 'Left'}, 
 						   {val: 'center', dispName: 'Center'}, 
 						   {val: 'right', dispName: 'Right'}], defVal: 'left'},
-			{name: 'imageVerticalAlign', dispName: 'Image Vertical Align', type: 'enum',
+			{name: 'imageVerticalAlign', dispName: 'Image vertical align', type: 'enum',
 				enumList: [{val: 'top', dispName: 'Top'}, 
 					       {val: 'middle', dispName: 'Middle'}, 
 					       {val: 'bottom', dispName: 'Bottom'}], defVal: 'middle'},
-	        {name: 'imageWidth', dispName: 'Image Width', type: 'float', min:0, defVal: 24},
-	        {name: 'imageHeight', dispName: 'Image Height', type: 'float', min:0, defVal: 24},
-	        {name: 'arcSize', dispName: 'Arc Size', type: 'float', min:0, defVal: 12},
-	        {name: 'absoluteArcSize', dispName: 'Abs. Arc Size', type: 'bool', defVal: false},
+	        {name: 'imageWidth', dispName: 'Image width', type: 'float', min:0, defVal: 24},
+	        {name: 'imageHeight', dispName: 'Image height', type: 'float', min:0, defVal: 24},
+	        {name: 'arcSize', dispName: 'Arc size', type: 'float', min:0, defVal: 12},
+	        {name: 'absoluteArcSize', dispName: 'Abs. arc size', type: 'bool', defVal: false},
 	        Editor.roundedPerimeterProperty,
-	        {name: 'footerSize', dispName: 'Footer Size', type: 'float', min: 0, defVal: 0},
+	        {name: 'footerSize', dispName: 'Footer size', type: 'float', min: 0, defVal: 0},
 	        // primary shows the color in the style panel (see getCustomColors)
 	        // for cells that actually have a footer
-	        {name: 'footerColor', dispName: 'Footer Color', type: 'color', defVal: null,
+	        {name: 'footerColor', dispName: 'Footer color', type: 'color', defVal: null,
 	        	primary: true, isVisible: function(state, format)
 	        	{
 	        		return mxUtils.getValue(state.style, 'footerSize', 0) > 0;
@@ -9090,31 +11452,31 @@
 		
 		mxCellRenderer.defaultShapes['dataStorage'].prototype.customProperties = [
 	        {name: 'size', dispName: 'Size', type: 'float', min:0, max:1, defVal:0.1 },
-	        {name: 'arcSize', dispName: 'Arc Size', type: 'float', min:0, defVal: mxConstants.LINE_ARCSIZE}
+	        {name: 'arcSize', dispName: 'Arc size', type: 'float', min:0, defVal: mxConstants.LINE_ARCSIZE}
 		];
 		
 		mxCellRenderer.defaultShapes['or'].prototype.customProperties = [
-	        {name: 'arcSize', dispName: 'Arc Size', type: 'float', min:0, defVal: mxConstants.LINE_ARCSIZE}
+	        {name: 'arcSize', dispName: 'Arc size', type: 'float', min:0, defVal: mxConstants.LINE_ARCSIZE}
 		];
 		
 		mxCellRenderer.defaultShapes['xor'].prototype.customProperties = [
-	        {name: 'arcSize', dispName: 'Arc Size', type: 'float', min:0, defVal: mxConstants.LINE_ARCSIZE}
+	        {name: 'arcSize', dispName: 'Arc size', type: 'float', min:0, defVal: mxConstants.LINE_ARCSIZE}
 		];
 		
 		mxCellRenderer.defaultShapes['manualInput'].prototype.customProperties = [
 	        {name: 'size', dispName: 'Size', type: 'float', min:0, defVal:30 },
-	        {name: 'arcSize', dispName: 'Arc Size', type: 'float', min:0, defVal: 20},
-	        {name: 'boundedLbl', dispName: 'Bounded Label', type: 'bool', defVal: false}
+	        {name: 'arcSize', dispName: 'Arc size', type: 'float', min:0, defVal: 20},
+	        {name: 'boundedLbl', dispName: 'Bounded label', type: 'bool', defVal: false}
 		];
 		
 		mxCellRenderer.defaultShapes['loopLimit'].prototype.customProperties = [
 	        {name: 'size', dispName: 'Size', type: 'float', min:0, defVal:20 },
-	        {name: 'arcSize', dispName: 'Arc Size', type: 'float', min:0, defVal: 20}
+	        {name: 'arcSize', dispName: 'Arc size', type: 'float', min:0, defVal: 20}
 		];
 		
 		mxCellRenderer.defaultShapes['offPageConnector'].prototype.customProperties = [
 	        {name: 'size', dispName: 'Size', type: 'float', min:0, defVal:38 },
-	        {name: 'arcSize', dispName: 'Arc Size', type: 'float', min:0, defVal: 20}
+	        {name: 'arcSize', dispName: 'Arc size', type: 'float', min:0, defVal: 20}
 		];
 		
 		mxCellRenderer.defaultShapes['display'].prototype.customProperties = [
@@ -9122,13 +11484,13 @@
 		];
 		
 		mxCellRenderer.defaultShapes['singleArrow'].prototype.customProperties = [
-	        {name: 'arrowWidth', dispName: 'Arrow Width', type: 'float', min: 0, max: 1, defVal: 0.3 },
-	        {name: 'arrowSize', dispName: 'Arrowhead Length', type: 'float', min: 0, max: 1, defVal: 0.2 }
+	        {name: 'arrowWidth', dispName: 'Arrow width', type: 'float', min: 0, max: 1, defVal: 0.3 },
+	        {name: 'arrowSize', dispName: 'Arrowhead length', type: 'float', min: 0, max: 1, defVal: 0.2 }
 		];
 		
 		mxCellRenderer.defaultShapes['doubleArrow'].prototype.customProperties = [
-	        {name: 'arrowWidth', dispName: 'Arrow Width', type: 'float', min: 0, max: 1, defVal: 0.3 },
-	        {name: 'arrowSize', dispName: 'Arrowhead Length', type: 'float', min: 0, max: 1, defVal: 0.2 }
+	        {name: 'arrowWidth', dispName: 'Arrow width', type: 'float', min: 0, max: 1, defVal: 0.3 },
+	        {name: 'arrowSize', dispName: 'Arrowhead length', type: 'float', min: 0, max: 1, defVal: 0.2 }
 		];
 		
 		mxCellRenderer.defaultShapes['cross'].prototype.customProperties = [
@@ -9154,18 +11516,18 @@
 				{val:'umlControl', dispName: 'Control'},
 				]},
 			{name: 'size', dispName:'Height', type:'float', defVal:40, min:0},
-			{name: 'lifelineMirror', dispName:'Mirror Head', type:'bool', defVal:false}
+			{name: 'lifelineMirror', dispName:'Mirror head', type:'bool', defVal:false}
 		];
 		
 		mxCellRenderer.defaultShapes['umlFrame'].prototype.customProperties = [
-			{name: 'width', dispName:'Title Width', type:'float', defVal:60, min:0},
-			{name: 'height', dispName:'Title Height', type:'float', defVal:30, min:0}
+			{name: 'width', dispName:'Title width', type:'float', defVal:60, min:0},
+			{name: 'height', dispName:'Title height', type:'float', defVal:30, min:0}
 		];
 
 		// Space between the lanes of a tie (see mxGraphView.updateTieLayout)
 		mxCellRenderer.defaultShapes['tie'].prototype.customProperties = [
-			{name: 'tieSpacing', dispName: 'Spacing', type: 'float', min: 0, max: 100,
-				defVal: Graph.prototype.defaultTieSpacing}
+			{name: 'tieSpacing', dispName: 'Spacing', type: 'float', min: 0,
+				max: Graph.prototype.maxTieSpacing, defVal: Graph.prototype.defaultTieSpacing}
 		];
 
 		/**
@@ -9531,6 +11893,15 @@
 				return input;
 			};
 			
+			// The name of an option of a list as the panel shows it: the options
+			// of a list of names (the products of a library, enumNames) are names
+			function getOptionName(prop, op)
+			{
+				var name = mxResources.get(op.dispName, null, op.dispName);
+
+				return (prop.enumNames) ? name : that.getPropertyName(name, prop);
+			};
+
 			function createPropertyRow(pName, pValue, prop, isOdd, flipBkg)
 			{
 				var pDiplayName = prop.dispName;
@@ -9550,9 +11921,12 @@
 				
 				var td = document.createElement('td');
 				td.className = 'gePropRowCell';
-				var label = mxResources.get(pDiplayName, null, pDiplayName);
+				var label = that.getPropertyName((prop.dispKey != null && prop.index == null) ?
+					mxResources.get(prop.dispKey, null, pDiplayName) :
+					mxResources.get(pDiplayName, null, pDiplayName), prop);
 				mxUtils.write(td, label);
-				td.setAttribute('title', label);
+				td.setAttribute('title', (prop.dispHint != null) ?
+					mxResources.get(prop.dispHint, null, label) : label);
 
 				// Array items use the text of their parent row for filtering
 				row.filterText = (prop.parentRow != null && prop.parentRow.filterText != null) ?
@@ -9604,7 +11978,7 @@
 						
 						if (op.val == pValue)
 						{
-							mxUtils.write(valueDiv, mxResources.get(op.dispName, null, op.dispName));
+							mxUtils.write(valueDiv, getOptionName(prop, op));
 							break;
 						}
 					}
@@ -9636,7 +12010,7 @@
 							var op = pEnumList[i];
 							var opElem = document.createElement('option');
 							opElem.value = mxUtils.htmlEntities(op.val);
-							mxUtils.write(opElem, mxResources.get(op.dispName, null, op.dispName));
+							mxUtils.write(opElem, getOptionName(prop, op));
 							select.appendChild(opElem);
 
 							if (op.val == null)
@@ -9681,7 +12055,7 @@
 
 								if (op.val == effectiveVal)
 								{
-									mxUtils.write(valueDiv, mxResources.get(op.dispName, null, op.dispName));
+									mxUtils.write(valueDiv, getOptionName(prop, op));
 									break;
 								}
 							}
@@ -9784,6 +12158,27 @@
 							// value (an empty value came back as 0, not auto).
 							var type = pType;
 
+							// A property that can be unset (clearToDefault) writes
+							// nothing for a field left untouched or holding text
+							// that is no number (badInput, its value is empty): it
+							// shows the default where the key is unset or the
+							// selected cells differ (mergeStyle), so writing it
+							// would replace their values or the default
+							if (prop.clearToDefault && (!edited ||
+								(input.validity != null && input.validity.badInput)))
+							{
+								return false;
+							}
+
+							// A cleared value removes the key where the property
+							// allows it (clearToDefault): its default applies again
+							if (prop.clearToDefault && inputVal.trim().length == 0)
+							{
+								applyStyleVal(pName, null, prop, null, input);
+
+								return;
+							}
+
 							// A cleared value means AUTO for auto-capable properties
 							// (jettySize) — only an explicitly entered 0 means 0 —
 							// and 0 for the other numeric types.
@@ -9837,14 +12232,20 @@
 						{
 							if (e.keyCode == 13)
 							{
-								setInputVal();
 								//set value triggers a redraw of the panel which removes the input
+								if (setInputVal() === false)
+								{
+									// Nothing to write: closes the field as a blur does
+									input.blur();
+								}
 							}
 						});
 
 						// Escape cancels the edit before the focus goes back to the
 						// diagram, which would apply the value (see EditorUi.keydownHandler)
 						var cancelled = false;
+						// Whether the value was typed in (see clearToDefault)
+						var edited = false;
 
 						mxEvent.addListener(input, 'keydown', function(e)
 						{
@@ -9858,6 +12259,7 @@
 						mxEvent.addListener(input, 'input', function()
 						{
 							cancelled = false;
+							edited = true;
 						});
 
 						input.focus();
@@ -9865,11 +12267,7 @@
 						//FF calls blur on focus! so set the event after focusing
 						mxEvent.addListener(input, 'blur', function()
 						{
-							if (!cancelled)
-							{
-								setInputVal();
-							}
-							else
+							if (cancelled || setInputVal() === false)
 							{
 								// Shows the value without the input as before the click
 								valueDiv.innerHTML = mxUtils.htmlEntities(
@@ -10095,7 +12493,8 @@
 							{
 								var propVal = state.style[dependentProps[i]];
 								dependentPropsDefVal.push(properties[dependentProps[i]].subDefVal);
-								dependentPropsVals.push(propVal != null? propVal.split(',') : []);
+								// A list of one number is a number in the style
+								dependentPropsVals.push(propVal != null? String(propVal).split(',') : []);
 							}
 						}
 						
@@ -10573,10 +12972,27 @@
 
 	/**
 	 * Font URLs that are allowed to point at the local filesystem. Populated
-	 * from the configuration (customFonts, defaultFonts, fontCss) by
-	 * Editor.addAllowedFontUrl. Null prototype as the keys are URLs.
+	 * from the configuration (customFonts, defaultFonts, fontCss) and from
+	 * Graph.fontMapping by Editor.addAllowedFontUrl. Null prototype as the
+	 * keys are URLs.
 	 */
 	Graph.allowedFontUrls = Object.create(null);
+
+	// The fonts of Graph.fontMapping are files of the app, and STYLE_PATH can
+	// be a path from the root (eg. /drawio/styles), so they are allowed in the
+	// form that embedCssFonts reads them
+	(function()
+	{
+		for (var key in Graph.fontMapping)
+		{
+			var parts = Graph.fontMapping[key].split('url(');
+
+			for (var i = 1; i < parts.length; i++)
+			{
+				Editor.addAllowedFontUrl(Editor.trimCssUrl(parts[i].substring(0, parts[i].indexOf(')'))));
+			}
+		}
+	})();
 
 	/**
 	 * Returns true if the given font URL may be loaded. Font URLs come from
@@ -10600,14 +13016,59 @@
 			return true;
 		}
 
+		// The SVG export with Embed Fonts reads the URL again from the CSS
+		// that it writes for it (embedExtFonts, then embedCssFonts): it splits
+		// the CSS at each url(, so a url( in the URL is one more URL that it
+		// loads, and it strips white space and quotes that the URL parser
+		// keeps (NBSP, U+FEFF, ' and "). So "'file:///etc/passwd" was a
+		// relative URL here and the export read /etc/passwd in the desktop
+		// app. The URL that the export loads must be allowed as well.
+		return url.toLowerCase().indexOf('url(') < 0 && Graph.isAllowedFontUrl(url) &&
+			Graph.isAllowedFontUrl(Graph.getExportedFontUrl(url));
+	};
+
+	/**
+	 * Returns the URL that the SVG export with Embed Fonts loads for the given
+	 * font URL: embedExtFonts writes it as url("...") with escapeCssString, and
+	 * embedCssFonts reads it up to the first ) with trimCssUrl.
+	 */
+	Graph.getExportedFontUrl = function(url)
+	{
+		var css = '"' + Graph.escapeCssString(url) + '"';
+		var end = css.indexOf(')');
+
+		return Editor.trimCssUrl((end >= 0) ? css.substring(0, end) : css);
+	};
+
+	/**
+	 * Returns true if the given URL is http(s), data: or relative as the URL
+	 * parser sees it (see isValidFontUrl).
+	 */
+	Graph.isAllowedFontUrl = function(url)
+	{
 		// The check must run on the string the URL parser will see, not the
 		// raw one: leading and trailing C0 controls and spaces are stripped
 		// and tab, LF and CR are removed anywhere in the URL, so " file:..."
 		// and "file<tab>:..." would otherwise read as relative URLs here and
 		// still be fetched as file: URLs. Spaces inside the URL are kept as
-		// they are legal in a relative path.
-		var test = url.replace(/^[\x00-\x20]+/, '').replace(
-			/[\x00-\x20]+$/, '').replace(/[\t\n\r]/g, '');
+		// they are legal in a relative path. The ends are found with loops:
+		// [\x00-\x20]+$ read such a run again from each of its positions,
+		// which is quadratic in the run (2 s to open a cell whose fontSource
+		// has 40,000 spaces inside).
+		var start = 0;
+		var end = url.length;
+
+		while (start < end && url.charCodeAt(start) <= 0x20)
+		{
+			start++;
+		}
+
+		while (end > start && url.charCodeAt(end - 1) <= 0x20)
+		{
+			end--;
+		}
+
+		var test = url.substring(start, end).replace(/[\t\n\r]/g, '');
 
 		// Anything with a scheme other than http(s) and data: is refused,
 		// which covers file: and Windows drive letters (C:\...), and so is
@@ -11731,7 +14192,8 @@
 	
 	Graph.prototype.getSvg = function(background, scale, border, nocrop, crisp,
 		ignoreSelection, showText, imgExport, linkTarget, hasShadow,
-		incExtFonts, theme, exportType, cells, noCssClass, disableLinks, grid)
+		incExtFonts, theme, exportType, cells, noCssClass, disableLinks, grid,
+		optimize)
 	{
 		// Sizes the export crop to the rendered MathJax output rather than the
 		// raw formula source. Export paths that build a temporary graph (and the
@@ -11774,10 +14236,13 @@
 
 			// Writes only known themes into the style as the theme can come from
 			// the embed protocol or the export request (auto for other values)
-			theme = (this.getAdaptiveColors() == 'none') ? 'light' :
-				((theme == 'light' || theme == 'dark') ? theme : 'light dark');
+			theme = this.getExportColorScheme(theme);
 			style += ' color-scheme: ' + theme + ';';
 			result.setAttribute('style', style);
+
+			// SVG images show the scheme of the export also where the browser
+			// does not pass it into them (WebKit) [jgraph/drawio#5869]
+			Graph.writeSvgImageColorSchemes(result, theme);
 		}
 		
 		var extFontCss = (incExtFonts) ? this.getExtFontCss() : '';
@@ -11795,11 +14260,14 @@
 			result.getElementsByTagName('defs')[0].appendChild(style);
 		}
 
-		// Converts background pages to subtrees
+		// Converts background pages to subtrees. This inlines every SVG image
+		// of the page before the export does, so the images rename their tags
+		// and layers here if the export writes those of the diagram (Tags and
+		// Layers, see createSvgImageExport; Claude on jgraph/drawio-dev#1962)
 		if (Editor.replaceSvgDataUris && this.backgroundImage != null &&
 			this.backgroundImage.originalSrc != null)
 		{
-			EditorUi.embedSvgImages(result);
+			EditorUi.embedSvgImages(result, imgExport != null && imgExport.addTags == true);
 			this.updateFileBaseLinks(result);
 		}
 
@@ -12723,6 +15191,128 @@
 	};
 
 	/**
+	 * Duration in ms of the zoom transitions of the buttons of presentation
+	 * mode, the new Lightbox and the new Viewer (see animateViewChange).
+	 */
+	Graph.zoomTransitionDuration = 300;
+
+	/**
+	 * Returns the scale and translate of the view that is shown: those of the
+	 * view, or during a transition of the view state (see
+	 * transitionViewState) those of its current frame, which the CSS
+	 * transform of the canvas or its SVG element maps to the view.
+	 */
+	Graph.prototype.getShownViewState = function()
+	{
+		var view = this.view;
+		var result = {scale: view.scale, translate: view.translate.clone()};
+		var node = view.getCanvas();
+
+		if (this.stopViewStateTransition != null && node != null)
+		{
+			var svg = node.ownerSVGElement;
+
+			if (svg != null && svg.style.transform != '')
+			{
+				node = svg;
+			}
+
+			// The computed transform is the one of the current frame
+			var m = /^matrix\(([^)]*)\)$/.exec(mxUtils.getCurrentStyle(node).transform);
+			var v = (m != null) ? m[1].split(',') : [];
+
+			if (v.length == 6)
+			{
+				var k = parseFloat(v[0]);
+				var s = k * view.scale;
+				var dx = parseFloat(v[4]);
+				var dy = parseFloat(v[5]);
+
+				if (s > 0 && isFinite(s) && isFinite(dx) && isFinite(dy))
+				{
+					result = {scale: s, translate: new mxPoint(
+						view.translate.x + dx / s, view.translate.y + dy / s)};
+				}
+			}
+		}
+
+		return result;
+	};
+
+	/**
+	 * Applies the given change of the view at once and transitions from the
+	 * previous view with an ease-out (see transitionViewState), as the zoom
+	 * buttons of presentation mode: the change of the scroll position of the
+	 * container is part of the previous translate. During a transition the
+	 * previous view is its current frame (see getShownViewState), so a
+	 * change that reverses it does not jump to its end first. The duration
+	 * is zoomTransitionDuration by default; with prefers-reduced-motion, or a
+	 * duration of 0, the change has no transition.
+	 */
+	Graph.prototype.animateViewChange = function(change, duration)
+	{
+		var container = this.container;
+		var shown = this.getShownViewState();
+		var s0 = shown.scale;
+		var tr0 = shown.translate;
+		var left = container.scrollLeft;
+		var top = container.scrollTop;
+		change();
+
+		duration = (duration != null) ? duration : Graph.zoomTransitionDuration;
+
+		if (duration > 0 && !(window.matchMedia != null &&
+			window.matchMedia('(prefers-reduced-motion: reduce)').matches))
+		{
+			this.transitionViewState(s0, new mxPoint(
+				tr0.x + (container.scrollLeft - left) / s0,
+				tr0.y + (container.scrollTop - top) / s0), duration);
+		}
+	};
+
+	/**
+	 * Returns true if the view is at actual size (100 %). A Fit button that
+	 * toggles between actual size and fit, as the one of presentation mode,
+	 * fits the diagram next if this returns true and zooms to 100 %
+	 * otherwise, and its icon and tooltip say which (see toggleActualSize).
+	 */
+	Graph.prototype.isActualSize = function()
+	{
+		return Math.abs(this.view.scale - 1) < 1e-4;
+	};
+
+	/**
+	 * Toggles the view between actual size and the given fit with the
+	 * transition of animateViewChange: fit is called at actual size (see
+	 * isActualSize), actualSize otherwise (default zoomTo(1)), then the
+	 * optional done function inside the same change, eg. to update the
+	 * scrollbars.
+	 */
+	Graph.prototype.toggleActualSize = function(fit, actualSize, done, duration)
+	{
+		this.animateViewChange(mxUtils.bind(this, function()
+		{
+			if (this.isActualSize())
+			{
+				fit();
+			}
+			else if (actualSize != null)
+			{
+				actualSize();
+			}
+			else
+			{
+				this.zoomTo(1);
+			}
+
+			if (done != null)
+			{
+				done();
+			}
+		}), duration);
+	};
+
+	/**
 	 * Transient toggle visibility — flips each cell's DOM opacity between
 	 * 0 and 1 without touching the model. Used by custom-action / animation
 	 * `toggle` steps when `transient !== false` (the default). Effects
@@ -12837,6 +15427,23 @@
 				this.redrawTransientStyle(state);
 			}
 		}
+
+		this.updateTransientFlowSlots(key);
+	};
+
+	/**
+	 * Retimes the flow cycle after a transient change of the given key of
+	 * the flow animation, eg. a new duration, a slot or flowAnimation itself
+	 * (see Graph.updateFlowSlots), as the paints of the changed edges use
+	 * the cycle of before. Called by setCellStylesTransient and
+	 * toggleCellStylesTransient.
+	 */
+	Graph.prototype.updateTransientFlowSlots = function(key)
+	{
+		if (typeof key === 'string' && key.substring(0, 13) == 'flowAnimation')
+		{
+			this.updateFlowSlots();
+		}
 	};
 
 	/**
@@ -12916,16 +15523,25 @@
 	 * Graph.nextToggleStyleValue for the value semantics. Like
 	 * mxGraph.toggleCellStyles, the first cell decides the target state for
 	 * all cells so a toggle link moves every cell in lockstep; `defaultValue`
-	 * is what a missing key counts as.
+	 * is what a missing key counts as. If inView is true then the style is
+	 * changed only in this view (see Graph.setCellStylesInView).
 	 */
-	Graph.prototype.toggleCellStyleValues = function(key, value, defaultValue, cells)
+	Graph.prototype.toggleCellStyleValues = function(key, value, defaultValue, cells, inView)
 	{
 		if (cells != null && cells.length > 0)
 		{
 			var current = mxUtils.getValue(this.getCurrentCellStyle(cells[0]),
 				key, defaultValue);
-			this.setCellStyles(key, Graph.nextToggleStyleValue(
-				current, value, defaultValue), cells);
+			var next = Graph.nextToggleStyleValue(current, value, defaultValue);
+
+			if (inView)
+			{
+				this.setCellStylesInView(key, next, cells);
+			}
+			else
+			{
+				this.setCellStyles(key, next, cells);
+			}
 		}
 	};
 
@@ -12964,6 +15580,8 @@
 				this.redrawTransientStyle(state);
 			}
 		}
+
+		this.updateTransientFlowSlots(key);
 	};
 
 	/**
@@ -13001,6 +15619,36 @@
 				{
 					updatingModel = false;
 					this.model.endUpdate();
+				}
+			});
+
+			// Model path of the show, hide and toggle steps (toggle if visible
+			// is null). In a diagram that cannot be edited (a locked file or a
+			// read-only window, see isCellViewLocal) the cells are shown and
+			// hidden only in this view, as the layers in the Layers window: a
+			// model change would mark the file as modified, save and sync it.
+			// The style and toggleStyle steps below do the same. The changes
+			// of earlier steps are ended first, so that the view applies the
+			// steps in order.
+			var setVisible = mxUtils.bind(this, function(cells, visible)
+			{
+				if (this.isCellViewLocal())
+				{
+					endUpdate();
+					this.setCellsVisibleInView(cells, visible);
+				}
+				else
+				{
+					beginUpdate();
+
+					if (visible == null)
+					{
+						this.toggleCells(cells);
+					}
+					else
+					{
+						this.setCellsVisible(cells, visible);
+					}
 				}
 			});
 
@@ -13255,12 +15903,11 @@
 					{
 						if (!isTransient(action.toggle))
 						{
-							beginUpdate();
 							// Model path: resolve layers to the layer cell
 							// itself so its `visible` is toggled (cascading
 							// to descendants), not each child's flag.
-							this.toggleCells(this.getCellsForAction(
-								action.toggle, true, true));
+							setVisible(this.getCellsForAction(
+								action.toggle, true, true), null);
 						}
 						else
 						{
@@ -13281,11 +15928,10 @@
 						}
 						else
 						{
-							beginUpdate();
 							// Layers → the layer cell itself, so its `visible`
 							// is set (cascading to children) instead of each
 							// descendant's flag.
-							this.setCellsVisible(this.getCellsForAction(
+							setVisible(this.getCellsForAction(
 								action.show, true, true), true);
 						}
 					}
@@ -13301,8 +15947,7 @@
 						}
 						else
 						{
-							beginUpdate();
-							this.setCellsVisible(this.getCellsForAction(
+							setVisible(this.getCellsForAction(
 								action.hide, true, true), false);
 						}
 					}
@@ -13318,9 +15963,22 @@
 
 						if (!isTransient(action.toggleStyle))
 						{
-							beginUpdate();
+							// Only in this view if the diagram cannot be
+							// edited (see setVisible above)
+							var toggleInView = this.isCellViewLocal();
+
+							if (toggleInView)
+							{
+								endUpdate();
+							}
+							else
+							{
+								beginUpdate();
+							}
+
 							this.toggleCellStyleValues(action.toggleStyle.key,
-								toggleValue, defValue, toggleStyleCells);
+								toggleValue, defValue, toggleStyleCells,
+								toggleInView);
 						}
 						else
 						{
@@ -13335,9 +15993,20 @@
 
 						if (!isTransient(action.style))
 						{
-							beginUpdate();
-							this.setCellStyles(action.style.key,
-								action.style.value, styleCells);
+							// Only in this view if the diagram cannot be
+							// edited (see setVisible above)
+							if (this.isCellViewLocal())
+							{
+								endUpdate();
+								this.setCellStylesInView(action.style.key,
+									action.style.value, styleCells);
+							}
+							else
+							{
+								beginUpdate();
+								this.setCellStyles(action.style.key,
+									action.style.value, styleCells);
+							}
 						}
 						else
 						{
@@ -13950,7 +16619,40 @@
 			(cell == this.model.getRoot() ||
 			!this.isAllTagsHidden(this.getTagsForCell(cell)));
 	};
-  
+
+	/**
+	 * Invalidates a cell whose tags change its visibility with its
+	 * descendants and the edges connected to these, as for a cell that is
+	 * hidden or shown in the model (see mxGraph.removeStateForCell). The
+	 * validation then removes or creates their states and updates the edges
+	 * that end at them or at a visible ancestor or collapsed cell above them
+	 * (see mxGraphView.getVisibleTerminal). A change of the value only
+	 * invalidates the cell itself.
+	 */
+	var graphProcessChange = Graph.prototype.processChange;
+	Graph.prototype.processChange = function(change)
+	{
+		graphProcessChange.apply(this, arguments);
+
+		if (change instanceof mxValueChange && this.hiddenTags.length > 0)
+		{
+			// The previous value is the value that the change replaced
+			var prev = change.previous;
+			var tags = (prev != null && typeof prev === 'object' &&
+				typeof prev.getAttribute === 'function') ?
+				prev.getAttribute('tags') : null;
+
+			// Cells outside of the model need no check, which would walk all
+			// ancestors of each cell, as their descendants are not validated
+			// (see mxGraphView.getValidationVisibility)
+			if (this.isAllTagsHidden(tags || '') !=
+				this.isAllTagsHidden(this.getTagsForCell(change.cell)))
+			{
+				this.view.invalidate(change.cell, true, true);
+			}
+		}
+	};
+
 	/**
 	 * Returns the tags for the given cell as a string.
 	 */
@@ -14535,6 +17237,7 @@
 	mxStencilRegistry.libraries['bootstrap'] = [SHAPES_PATH + '/mxBootstrap.js', SHAPES_PATH + '/mxBasic.js', STENCIL_PATH + '/bootstrap.xml'];
 	mxStencilRegistry.libraries['gmdl'] = [SHAPES_PATH + '/mxGmdl.js', STENCIL_PATH + '/gmdl.xml'];
 	mxStencilRegistry.libraries['gcp2'] = [SHAPES_PATH + '/mxGCP2.js', STENCIL_PATH + '/gcp2.xml'];
+	mxStencilRegistry.libraries['cloudflare'] = [SHAPES_PATH + '/mxCloudflare.js', STENCIL_PATH + '/cloudflare.xml'];
 	mxStencilRegistry.libraries['ibm'] = [SHAPES_PATH + '/mxIBM.js', STENCIL_PATH + '/ibm.xml'];
 	mxStencilRegistry.libraries['ibmcloud'] = [STENCIL_PATH + '/ibm_cloud.xml'];
 	mxStencilRegistry.libraries['cabinets'] = [SHAPES_PATH + '/mxCabinets.js', STENCIL_PATH + '/cabinets.xml'];
@@ -14625,6 +17328,10 @@
 	{
 		var graph = editorUi.editor.graph;
 		var div = document.createElement('div');
+		// The PDF of the Export dialog (see showExportFormatDialog in
+		// PreviewDialog.js), which stores its settings as the last export
+		var exportPdf = typeof editorUi.isExportPending === 'function' &&
+			editorUi.isExportPending('pdf');
 		// Flex column so the footer buttons stay pinned at the bottom and the
 		// content area scrolls if the dialog is capped by viewport max-height.
 		div.style.display = 'flex';
@@ -15062,6 +17769,30 @@
 
 		optionsSection.appendChild(shadowsRow);
 
+		// Skip empty pages: leaves out the sheets with nothing on them, also
+		// all sheets of a page without shapes [jgraph/drawio#5881]. Only for
+		// printing (fn == null), the PDF of the export service has no such
+		// option, and off by default.
+		var skipEmptyInput = document.createElement('input');
+		skipEmptyInput.setAttribute('type', 'checkbox');
+		skipEmptyInput.setAttribute('id', 'gePrintDlgSkipEmpty');
+		skipEmptyInput.style.marginRight = '8px';
+		skipEmptyInput.checked = fn == null && editorUi.lastPrintSkipEmptyPages == true;
+
+		if (fn == null)
+		{
+			var skipEmptyRow = document.createElement('div');
+			skipEmptyRow.className = 'geDialogCheckRow';
+			skipEmptyRow.appendChild(skipEmptyInput);
+
+			var span = document.createElement('label');
+			span.setAttribute('for', 'gePrintDlgSkipEmpty');
+			mxUtils.write(span, mxResources.get('skipEmptyPages', null, 'Skip empty pages'));
+			skipEmptyRow.appendChild(span);
+
+			optionsSection.appendChild(skipEmptyRow);
+		}
+
 		// Transparent background
 		var transparentInput = document.createElement('input');
 		transparentInput.setAttribute('type', 'checkbox');
@@ -15170,8 +17901,24 @@
 			editorUi.lastPrintTransparent = transparentInput.checked;
 			editorUi.lastPrintInclude = includeInput.checked;
 			editorUi.lastPrintIcons = iconsInput.checked;
+
+			// Only where the dialog has the option, so that the PDF of the
+			// export service keeps the choice of Print
+			if (fn == null)
+			{
+				editorUi.lastPrintSkipEmptyPages = skipEmptyInput.checked;
+			}
+
 			editorUi.lastPrintSheetsAcross = sheetsAcrossInput.value;
 			editorUi.lastPrintSheetsDown = sheetsDownInput.value;
+
+			// The PDF of the Export dialog stores its format and settings as the
+			// last export once they are written here, as printing without an
+			// export service (fn == null) calls this after the click (doPreview)
+			if (print && exportPdf && typeof editorUi.storeLastExport === 'function')
+			{
+				editorUi.storeLastExport('pdf');
+			}
 
 			var args = {};
 			args.border = parseInt(borderInput.value);
@@ -15190,6 +17937,7 @@
 			args.pageView = pageViewRadio.checked;
 			args.crop = cropRadio.checked;
 			args.fit = fitRadio.checked;
+			args.skipEmptyPages = fn == null && skipEmptyInput.checked;
 
 			return (fn != null) ? fn(!print, args) : editorUi.print(!print, args);
 		};
@@ -15305,12 +18053,34 @@
 
 				if (div.parentNode == dialog.container)
 				{
-					editorUi.editor.removeListener(removeListener);
 					editorUi.removeListener(updateDarkMode);
+
+					// Removed after the event, as a listener that removes itself
+					// while the event is fired skips the next listener (the one
+					// of the preview of the sheets, see createPrintLayout)
+					window.setTimeout(function()
+					{
+						editorUi.editor.removeListener(removeListener);
+					}, 0);
 				}
 			};
 
 			editorUi.editor.addListener('hideDialog', removeListener);
+		}
+
+		// Print with a preview of the sheets and the paper on the Preview
+		// template in Classic, Simple, Sketch, Minimal and Atlas (Fusion has
+		// its own layout, see createSimplePrintLayout), also for the PDF of the
+		// Export dialog (see createExportLayout), else the PDF export keeps
+		// this dialog; in the chromeless view only in the new lightbox
+		// (isChromelessPreviewEnabled)
+		if (((fn == null && Editor.isPrintPreviewEnabled()) || exportPdf) && (!editorUi.editor.isChromelessView() ||
+			(typeof editorUi.isChromelessPreviewEnabled === 'function' && editorUi.isChromelessPreviewEnabled())) &&
+			typeof PreviewDialog !== 'undefined' && typeof editorUi.createPrintLayout === 'function' &&
+			PreviewDialog.getSkin() == PreviewDialog.skins.classic &&
+			editorUi.createPrintLayout(div, fn != null) != null)
+		{
+			this.width = PreviewDialog.printWidth;
 		}
 
 		this.container = div;
@@ -15541,7 +18311,7 @@
 
 	/**
 	 * True when two steps differ only by their cell reference and can run as
-	 * a single parallel batch (e.g. three "Fade In" picks on a multi-cell
+	 * a single parallel batch (e.g. three "Fade in" picks on a multi-cell
 	 * selection). wait/flow steps don't batch — flow is instant anyway and
 	 * waits have no cell to fan out. Shared by the engine (batching) and the
 	 * dialog (UI grouping) so both stay in sync.
