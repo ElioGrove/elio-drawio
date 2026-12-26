@@ -40,7 +40,34 @@ export async function onRequest({ request, env, next }) {
     response.headers.set('X-Content-Type-Options', 'nosniff');
     return response;
   }
-  const denied = await passwordGate(request, env);
+  let denied;
+  try {
+    denied = await passwordGate(request, env);
+  } catch (error) {
+    console.error(
+      JSON.stringify({
+        event: 'auth_middleware_failed',
+        method: request.method,
+        pathname: url.pathname,
+        name: error?.name || 'Error',
+      }),
+    );
+    const headers = {
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+      'Referrer-Policy': 'no-referrer',
+    };
+    if (url.pathname.startsWith('/api/')) {
+      return Response.json({ error: '认证服务暂时不可用，请重试。' }, { status: 503, headers });
+    }
+    return new Response('认证服务暂时不可用，请重试。', {
+      status: 503,
+      headers: {
+        ...headers,
+        'Content-Type': 'text/plain; charset=utf-8',
+      },
+    });
+  }
   if (denied) return denied;
   const upstream = await next();
   const response = new Response(upstream.body, upstream);

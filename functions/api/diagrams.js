@@ -97,7 +97,12 @@ async function diagrams(request, bucket, url) {
 
   if (method === 'GET') {
     const object = await bucket.get(key);
-    return object && !object.customMetadata?.deleted ? xmlResponse(object) : failure('流程图不存在。', 404);
+    if (!object) return failure('流程图不存在。', 404);
+    if (object.customMetadata?.deleted) {
+      await object.body?.cancel();
+      return failure('流程图不存在。', 404);
+    }
+    return xmlResponse(object);
   }
 
   if (method === 'POST' && id === null) {
@@ -118,10 +123,18 @@ async function diagrams(request, bucket, url) {
   if (['PUT', 'PATCH', 'DELETE'].includes(method) && id !== null) {
     const etag = request.headers.get('If-Match');
     if (!etag || !/^"[a-f0-9]{32}"$/.test(etag)) return failure('缺少当前版本。', 428);
+    const nextName = method === 'PATCH' ? diagramName(url) : null;
+    if (method === 'PATCH' && !nextName) return failure('请输入有效的文件名。', 400);
     const existing = method === 'PATCH' ? await bucket.get(key) : await bucket.head(key);
-    if (!existing || existing.customMetadata?.deleted) return failure('流程图不存在。', 404);
+    if (!existing || existing.customMetadata?.deleted) {
+      await existing?.body?.cancel();
+      return failure('流程图不存在。', 404);
+    }
     const conflict = () => failure('云端已有新版本。请刷新列表或重新打开流程图后重试。', 412);
-    if (existing.httpEtag !== etag) return conflict();
+    if (existing.httpEtag !== etag) {
+      await existing.body?.cancel();
+      return conflict();
+    }
     const options = {
       onlyIf: { etagMatches: etag.slice(1, -1) },
       customMetadata: { ...existing.customMetadata }
@@ -132,9 +145,7 @@ async function diagrams(request, bucket, url) {
       options.customMetadata = { deleted: 'true' };
       contents = crypto.randomUUID();
     } else if (method === 'PATCH') {
-      const name = diagramName(url);
-      if (!name) return failure('请输入有效的文件名。', 400);
-      options.customMetadata.name = name;
+      options.customMetadata.name = nextName;
       contents = await existing.arrayBuffer();
     } else {
       const { bytes, error } = await readDiagram(request);

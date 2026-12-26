@@ -29,17 +29,7 @@ async function recordLoginFailure(db, ipKey, now) {
   const minute = Math.floor(now / globalWindowMs);
   const globalKey = 'global:' + minute;
   const globalUntil = (minute + 1) * globalWindowMs;
-  const existing = await db
-    .prepare('SELECT window,count FROM password_attempts WHERE ip=?')
-    .bind(ipKey)
-    .first();
-  const count = !existing || now - existing.window > decayMs ? 1 : existing.count + 1;
-  const nextWindow =
-    count >= 15
-      ? now + longLockMs
-      : count >= 5 && count % 5 === 0
-        ? now + shortLockMs
-        : now;
+  const decayBefore = now - decayMs;
   await db.batch([
     db
       .prepare(
@@ -48,9 +38,9 @@ async function recordLoginFailure(db, ipKey, now) {
       .bind(globalKey, globalUntil),
     db
       .prepare(
-        'INSERT INTO password_attempts(ip,window,count) VALUES(?,?,?) ON CONFLICT(ip) DO UPDATE SET window=excluded.window, count=excluded.count',
+        'INSERT INTO password_attempts(ip,window,count) VALUES(?,?,1) ON CONFLICT(ip) DO UPDATE SET count=CASE WHEN password_attempts.window<? THEN 1 ELSE password_attempts.count+1 END, window=MAX(password_attempts.window, CASE WHEN password_attempts.window<? THEN excluded.window WHEN password_attempts.count+1>=15 THEN ? WHEN password_attempts.count+1>=5 AND (password_attempts.count+1)%5=0 THEN ? ELSE excluded.window END)',
       )
-      .bind(ipKey, nextWindow, count),
+      .bind(ipKey, now, decayBefore, decayBefore, now + longLockMs, now + shortLockMs),
   ]);
 }
 const equalDigest = (left, right) => {
