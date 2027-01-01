@@ -1,2 +1,2 @@
-CREATE INDEX IF NOT EXISTS password_sessions_expires ON password_sessions(expires);
-CREATE INDEX IF NOT EXISTS password_attempts_window ON password_attempts(window);
+CREATE INDEX IF NOT EXISTS drawio_password_sessions_expires ON drawio_password_sessions(expires);
+CREATE INDEX IF NOT EXISTS drawio_password_attempts_window ON drawio_password_attempts(window);

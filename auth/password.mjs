@@ -14,8 +14,8 @@ const digest = (input) => crypto.subtle.digest('SHA-256', encoder.encode(input))
 async function checkLoginLimit(db, ipKey, now) {
   const globalKey = 'global:' + Math.floor(now / globalWindowMs);
   const [globalRow, ipRow] = await Promise.all([
-    db.prepare('SELECT window,count FROM password_attempts WHERE ip=?').bind(globalKey).first(),
-    db.prepare('SELECT window,count FROM password_attempts WHERE ip=?').bind(ipKey).first(),
+    db.prepare('SELECT window,count FROM drawio_password_attempts WHERE ip=?').bind(globalKey).first(),
+    db.prepare('SELECT window,count FROM drawio_password_attempts WHERE ip=?').bind(ipKey).first(),
   ]);
   if (globalRow && globalRow.count >= globalMaxFailures && globalRow.window > now) {
     return Math.max(1, Math.ceil((globalRow.window - now) / 1000));
@@ -33,12 +33,12 @@ async function recordLoginFailure(db, ipKey, now) {
   await db.batch([
     db
       .prepare(
-        'INSERT INTO password_attempts(ip,window,count) VALUES(?,?,1) ON CONFLICT(ip) DO UPDATE SET count=count+1, window=excluded.window',
+        'INSERT INTO drawio_password_attempts(ip,window,count) VALUES(?,?,1) ON CONFLICT(ip) DO UPDATE SET count=count+1, window=excluded.window',
       )
       .bind(globalKey, globalUntil),
     db
       .prepare(
-        'INSERT INTO password_attempts(ip,window,count) VALUES(?,?,1) ON CONFLICT(ip) DO UPDATE SET count=CASE WHEN password_attempts.window<? THEN 1 ELSE password_attempts.count+1 END, window=MAX(password_attempts.window, CASE WHEN password_attempts.window<? THEN excluded.window WHEN password_attempts.count+1>=15 THEN ? WHEN password_attempts.count+1>=5 AND (password_attempts.count+1)%5=0 THEN ? ELSE excluded.window END)',
+        'INSERT INTO drawio_password_attempts(ip,window,count) VALUES(?,?,1) ON CONFLICT(ip) DO UPDATE SET count=CASE WHEN drawio_password_attempts.window<? THEN 1 ELSE drawio_password_attempts.count+1 END, window=MAX(drawio_password_attempts.window, CASE WHEN drawio_password_attempts.window<? THEN excluded.window WHEN drawio_password_attempts.count+1>=15 THEN ? WHEN drawio_password_attempts.count+1>=5 AND (drawio_password_attempts.count+1)%5=0 THEN ? ELSE excluded.window END)',
       )
       .bind(ipKey, now, decayBefore, decayBefore, now + longLockMs, now + shortLockMs),
   ]);
@@ -139,7 +139,7 @@ export async function passwordGate(request, env) {
     if (request.method === 'GET') return logoutPage();
     if (request.method !== 'POST') return error(405, '请求方法不受支持', { Allow: 'GET, POST' });
     if (request.headers.get('Origin') !== url.origin) return error(403, '请求来源无效');
-    if (key) await db.prepare('DELETE FROM password_sessions WHERE id=?').bind(key).run();
+    if (key) await db.prepare('DELETE FROM drawio_password_sessions WHERE id=?').bind(key).run();
     return redirect('/', '', 0);
   }
   if (url.pathname === '/auth/login' && request.method === 'POST') {
@@ -187,15 +187,15 @@ export async function passwordGate(request, env) {
     }
     const session = hex(crypto.getRandomValues(new Uint8Array(32)));
     await db.batch([
-      db.prepare('DELETE FROM password_attempts WHERE ip=?').bind(ipKey),
+      db.prepare('DELETE FROM drawio_password_attempts WHERE ip=?').bind(ipKey),
       db
         .prepare(
-          "DELETE FROM password_attempts WHERE (ip LIKE 'global:%' AND window<=?) OR (ip NOT LIKE 'global:%' AND window<?)",
+          "DELETE FROM drawio_password_attempts WHERE (ip LIKE 'global:%' AND window<=?) OR (ip NOT LIKE 'global:%' AND window<?)",
         )
         .bind(now, now - decayMs),
-      db.prepare('DELETE FROM password_sessions WHERE expires<=?').bind(now),
+      db.prepare('DELETE FROM drawio_password_sessions WHERE expires<=?').bind(now),
       db
-        .prepare('INSERT INTO password_sessions(id,expires) VALUES(?,?)')
+        .prepare('INSERT INTO drawio_password_sessions(id,expires) VALUES(?,?)')
         .bind(await sessionKey(session, env.ADMIN_PASSWORD), now + age * 1000),
     ]);
     return redirect(library ? '/library/' : '/', session, age);
@@ -203,7 +203,7 @@ export async function passwordGate(request, env) {
   if (
     key &&
     (await db
-      .prepare('SELECT 1 FROM password_sessions WHERE id=? AND expires>?')
+      .prepare('SELECT 1 FROM drawio_password_sessions WHERE id=? AND expires>?')
       .bind(key, Date.now())
       .first())
   ) {
