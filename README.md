@@ -5,6 +5,8 @@
 This fork provides a local-first static deployment at **https://draw.thus.chat**.
 See [deployment instructions](docs/deployment.md) for the safe Pages build, feature boundaries, and upstream update process. Only generated `dist/` assets are published; server directories and OAuth credentials are excluded.
 
+- **云端存储与认证架构**：私有流程库文件存储在原生 R2 绑定 `DRAWIO_FILES`（桶名 `elio-drawio`）；整站密码登录与防爆破限流复用共享 D1 数据库 `elio-todo-auth`（绑定名 `DB`，与 `elio-todo` 共用同一个 D1 实例），并使用独立前缀表 `drawio_password_sessions`、`drawio_password_attempts` 与 `elio-todo` 隔离。详见 [私有流程库](docs/private-library.md)。
+
 ## About
 
 draw.io is a configurable diagramming and whiteboarding application, jointly owned and developed by draw.io Ltd (previously named JGraph) and draw.io AG. We also run a production deployment at https://app.diagrams.net.
